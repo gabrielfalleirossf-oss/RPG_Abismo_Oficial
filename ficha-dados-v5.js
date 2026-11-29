@@ -2,6 +2,7 @@ window.atualizarFichaV5=async function(personagem){
   const css=document.createElement("link");css.rel="stylesheet";css.href="../../../ficha-dados-v5.css?v=23";document.head.appendChild(css);
   const cssDefesa=document.createElement("link");cssDefesa.rel="stylesheet";cssDefesa.href="../../../ficha-defesa-v6.css";document.head.appendChild(cssDefesa);
   const auth=window.RPG_AUTH;
+  const ehMestre=auth?.perfil==="mestre";
   const origem=window.RPG_ORIGENS?.[personagem.origem]||{atributos:{}};
   const {data:nome,error}=await auth.cliente.rpc("nome_jogador_da_ficha",{ficha_id:personagem.id});
   document.querySelector("#jogador-ficha").textContent=nome||(!error&&auth.usuario.id===personagem.usuario_id?auth.acesso.nome_exibicao:"Nome indisponível — atualize o SQL");
@@ -24,8 +25,8 @@ window.atualizarFichaV5=async function(personagem){
   if(!pontos){pontos=document.createElement("div");pontos.id="pontos-atributo";pontos.className="pontos-atributo";pontos.innerHTML="<strong></strong><small>Pontos</small>";atributos.appendChild(pontos);pontos.querySelector("strong").textContent=personagem.pontos_atributo??0}
   const titulo=document.createElement("span");titulo.className="titulo-pentagrama";titulo.textContent="Atributos";atributos.appendChild(titulo);
   const alternar=document.createElement("button");alternar.type="button";alternar.className="alternar-testes-atributo";alternar.innerHTML='<span></span><small>Testes</small>';alternar.setAttribute("aria-label","Ativar testes de atributo");atributos.appendChild(alternar);
-  let testesAtivos=localStorage.getItem("rpg-testes-atributos")==="1";
-  const atualizarAlternador=()=>{const restantes=Number(pontos.querySelector("strong").textContent)||0;alternar.disabled=restantes>0;alternar.classList.toggle("ativo",testesAtivos&&restantes<=0);alternar.setAttribute("aria-pressed",String(testesAtivos&&restantes<=0));alternar.title=restantes>0?"Distribua todos os pontos antes de ativar os testes.":testesAtivos?"Desativar testes de atributo":"Ativar testes de atributo";atributos.classList.toggle("testes-atributos-ativos",testesAtivos&&restantes<=0)};
+  let testesAtivos=ehMestre||localStorage.getItem("rpg-testes-atributos")==="1";
+  const atualizarAlternador=()=>{const restantes=Number(pontos.querySelector("strong").textContent)||0,podeTestar=ehMestre||restantes<=0,ativo=testesAtivos&&podeTestar;alternar.disabled=!podeTestar;alternar.hidden=ehMestre;alternar.classList.toggle("ativo",ativo);alternar.setAttribute("aria-pressed",String(ativo));alternar.title=ehMestre?"Testes de atributo liberados para o Mestre":restantes>0?"Distribua todos os pontos antes de ativar os testes.":testesAtivos?"Desativar testes de atributo":"Ativar testes de atributo";atributos.classList.toggle("testes-atributos-ativos",ativo)};
   alternar.onclick=e=>{e.preventDefault();e.stopPropagation();if(alternar.disabled)return;testesAtivos=!testesAtivos;localStorage.setItem("rpg-testes-atributos",testesAtivos?"1":"0");atualizarAlternador()};
   const sincronizar=()=>{const restantes=Number(pontos.querySelector("strong").textContent)||0;titulo.hidden=restantes>0;pontos.classList.toggle("esgotado",restantes<=0);atualizarAlternador()};
   new MutationObserver(sincronizar).observe(pontos.querySelector("strong"),{childList:true,characterData:true,subtree:true});sincronizar();
@@ -61,7 +62,10 @@ window.atualizarFichaV5=async function(personagem){
   document.querySelectorAll("#lista-pericias button.pericia").forEach(botao=>{
     botao.addEventListener("click",evento=>{const nome=botao.querySelector("span").textContent;if(window.RPG_COMBATE_TURNO?.bloquearPericia(nome)){evento.preventDefault();evento.stopImmediatePropagation();return}evento.preventDefault();evento.stopImmediatePropagation();const bonus=(Number(botao.children[2]?.textContent)||0)+(Number(botao.children[3]?.textContent)||0),sigla=(botao.children[1]?.textContent||"").replace(/[()]/g,"").trim(),mapa={AGI:"agilidade",FOR:"forca",APT:"apt_magica",PRE:"presenca",RES:"resistencia"},valor=Number(document.querySelector(`.atributo[data-atributo="${mapa[sigla]}"] strong`)?.textContent)||0,quantidade=Math.min(5,Math.max(1,valor));rolar(20,quantidade,nome+": ",bonus,true)},{capture:true});
   });
-  document.querySelectorAll(".atributo[data-atributo]").forEach(botao=>botao.addEventListener("click",evento=>{if(!testesAtivos||alternar.disabled)return;if(window.RPG_COMBATE_TURNO?.bloquearDados())return;evento.preventDefault();evento.stopImmediatePropagation();const valor=Number(botao.querySelector("strong")?.textContent)||0,nome=botao.querySelector("small")?.textContent||"Atributo",quantidade=Math.min(5,Math.max(1,valor));rolar(20,quantidade,`Teste de ${nome}: `,0,true)},{capture:true}));
+  document.querySelectorAll(".atributo[data-atributo]").forEach(botao=>{
+    if(ehMestre){botao.disabled=false;botao.setAttribute("aria-label",`Rolar teste de ${botao.querySelector("small")?.textContent||"atributo"}`)}
+    botao.addEventListener("click",evento=>{if(evento.target.closest("input")||document.body.classList.contains("edicao-direta-mestre"))return;if((!testesAtivos||alternar.disabled)&&!ehMestre)return;if(window.RPG_COMBATE_TURNO?.bloquearDados())return;evento.preventDefault();evento.stopImmediatePropagation();const valor=Number(botao.querySelector("strong")?.textContent)||0,nome=botao.querySelector("small")?.textContent||"Atributo",quantidade=Math.min(5,Math.max(1,valor));rolar(20,quantidade,`Teste de ${nome}: `,0,true)},{capture:true})
+  });
   const dialog=document.createElement("dialog");dialog.className="modal-recurso";
   dialog.innerHTML='<form><header><h2>Dados personalizados</h2><button type="button" aria-label="Fechar">×</button></header><label>Quantidade de dados<input name="quantidade" type="number" min="1" max="100" value="1" required></label><label>Faces de cada dado<input name="faces" type="number" min="2" max="1000" value="20" required></label><footer><button class="botao principal" type="submit">Rolar dados</button></footer></form>';
   document.body.appendChild(dialog);personalizado.onclick=()=>dialog.showModal();dialog.querySelector('button[type="button"]').onclick=()=>dialog.close();

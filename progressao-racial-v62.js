@@ -1,5 +1,5 @@
 (()=>{
-if(!document.querySelector('link[data-artes-estagios="v68"]')){const l=document.createElement("link");l.rel="stylesheet";l.href="../../../estagios-artes-v66.css?v=68";l.dataset.artesEstagios="v68";document.head.appendChild(l)}
+if(!document.querySelector('link[data-artes-estagios="v84"]')){const l=document.createElement("link");l.rel="stylesheet";l.href="../../../estagios-artes-v66.css?v=84";l.dataset.artesEstagios="v84";document.head.appendChild(l)}
 const A=(atributos={},pericias={},recursos={})=>({atributos,pericias,recursos});
 const R={
  Uchiha:{cor:"#ef304f",descricao:"O sangue Uchiha carrega um poder ocular adormecido. Sua evolução começa somente quando o Sharingan desperta — antes disso, o personagem permanece em sua forma base.",etapas:[
@@ -41,8 +41,8 @@ const R={
  ]}
 };
 const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-const arteRaca=n=>`../../../assets/racas/${norm(n)}.webp?v=68`;
-const arteEtapa=(n,i)=>`../../../assets/estagios/${norm(n)}-${i}.webp?v=68`;
+const arteRaca=n=>`../../../assets/racas/${norm(n)}.webp?v=84`;
+const arteEtapa=(n,i)=>`../../../assets/estagios/${norm(n)}-${i}.webp?v=84`;
 function somar(p){const r=R[p?.raca],fim=Math.max(0,Math.min(Number(p?.etapa_raca)||0,(r?.etapas.length||1)-1)),out=A();if(!r)return out;for(let i=0;i<=fim;i++){const b=r.etapas[i][2];for(const k of ["atributos","pericias","recursos"])for(const [n,v] of Object.entries(b[k]||{}))out[k][n]=(out[k][n]||0)+Number(v||0)}return out}
 function icone(raca,i){const n=norm(raca),c=R[raca].cor;if(n==="uchiha"){if(i===0)return `<div class="sigilo-base">団</div>`;const t=i===4?8:i;return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#d9273f"/><circle cx="50" cy="50" r="18" fill="#05070b"/><circle cx="50" cy="50" r="8" fill="#d9273f"/>${Array.from({length:t},(_,x)=>`<circle cx="50" cy="18" r="6" fill="#05070b" transform="rotate(${x*360/t} 50 50)"/>`).join("")}</svg>`}if(n==="ghoul")return `<svg viewBox="0 0 100 100">${Array.from({length:i+1},(_,x)=>`<path d="M50 82 Q ${10+x*24} ${48-x*5}, ${22+x*19} 13" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round"/>`).join("")}<circle cx="50" cy="80" r="11" fill="#161a20"/></svg>`;if(n==="vampiro")return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="34" fill="${i===0?'#252b37':i===1?'#e6e4dc':i===2?'#b8122d':'#07090d'}"/><circle cx="${i===1?61:50}" cy="${i===3?50:42}" r="${i===1?34:i===3?25:0}" fill="#0b1018"/>${i===3?'<circle cx="50" cy="50" r="35" fill="none" stroke="#dc233d" stroke-width="7"/>':''}</svg>`;if(n==="kitsune")return `<svg viewBox="0 0 100 100">${Array.from({length:[2,4,6,9][i]},(_,x)=>`<path d="M50 77 Q ${10+x*(80/Math.max(1,[2,4,6,9][i]-1))} 45, ${14+x*(72/Math.max(1,[2,4,6,9][i]-1))} 17" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`).join("")}<path d="M38 75 L50 56 62 75Z" fill="#f6c36b"/></svg>`;if(n==="fada")return `<svg viewBox="0 0 100 100">${i?`<ellipse cx="${i>1?27:35}" cy="42" rx="${i>1?22:14}" ry="${i>1?31:21}" fill="none" stroke="${c}" stroke-width="5"/><ellipse cx="${i>1?73:65}" cy="42" rx="${i>1?22:14}" ry="${i>1?31:21}" fill="none" stroke="${c}" stroke-width="5"/>`:''}<circle cx="50" cy="54" r="10" fill="${c}"/>${i===3?'<circle cx="50" cy="50" r="43" fill="none" stroke="#f0d96b" stroke-width="3" stroke-dasharray="5 6"/>':''}</svg>`;return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${18+i*7}" fill="none" stroke="${c}" stroke-width="5"/><circle cx="50" cy="50" r="8" fill="${c}"/>${Array.from({length:3+i},(_,x)=>`<path d="M50 8 Q ${20+x*16} 50 50 92" fill="none" stroke="${c}" opacity=".45" stroke-width="3" transform="rotate(${x*360/(3+i)} 50 50)"/>`).join("")}</svg>`}
 const titulo=n=>({agilidade:"Agilidade",forca:"Força",apt_magica:"Aptidão Mágica",presenca:"Presença",resistencia:"Resistência",energia_max:"Energia Mágica máxima",sanidade_max:"Sanidade máxima"}[n]||n);
@@ -56,21 +56,8 @@ async function montar(){if(document.body.dataset.rpg!=="abismo")return;const pai
 }
 window.RPG_RACAS=R;window.RPG_bonusRacial=somar;window.RPG_textosBonusRacial=textos;
 document.addEventListener("DOMContentLoaded",()=>{
- let tentativas=0,emMontagem=false;
- const tentar=async()=>{
-  if(emMontagem)return;
-  emMontagem=true;
-  try{
-   await montar();
-   if(document.querySelector("#painel-descricao .progressao-racial-v62")){
-    clearInterval(repetir);
-    return;
-   }
-   if(++tentativas>=30)clearInterval(repetir);
-  }finally{
-   emMontagem=false;
-  }
- };
+ let tentativas=0;
+ const tentar=()=>{montar();if(++tentativas>=30)clearInterval(repetir)};
  const repetir=setInterval(tentar,400);
  setTimeout(tentar,80);
 });

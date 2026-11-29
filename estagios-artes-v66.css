@@ -86,3 +86,45 @@
   transform: scale(1.07);
   filter: drop-shadow(0 0 18px color-mix(in srgb, var(--raca-cor) 68%, transparent));
 }
+
+/* Exibe a composição completa em todas as proporções de tela. */
+.arte-etapa-v62 {
+  display: grid;
+  place-items: center;
+  height: clamp(190px, 12vw, 240px);
+  padding: 16px 18px 20px;
+}
+
+.arte-etapa-v62 img {
+  display: block;
+  width: 92% !important;
+  height: 92% !important;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain !important;
+  object-position: 50% 50% !important;
+  transform: scale(.94);
+  transform-origin: center;
+}
+
+.etapa-racial-v62:hover .arte-etapa-v62 img,
+.etapa-racial-v62.ativa .arte-etapa-v62 img {
+  transform: scale(.99);
+}
+
+@media (max-width: 700px) {
+  .arte-etapa-v62 {
+    height: clamp(150px, 37vw, 195px);
+    padding: 10px 10px 14px;
+  }
+}
+
+@media (max-width: 420px) {
+  .etapas-raciais-v62 {
+    grid-template-columns: 1fr;
+  }
+
+  .arte-etapa-v62 {
+    height: 210px;
+  }
+}
