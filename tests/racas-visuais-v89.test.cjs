@@ -75,7 +75,7 @@ test('invalid stages remain bounded to a valid image', () => {
 });
 test('does not replace photos for common, copied or unrelated racial abilities', () => {
   const { api } = fixture(), p = { raca: 'Ghoul' };
-  for (const h of [null, {}, { origem_habilidade: 'comum', chave_racial: 'controle-kagune' }, { origem_habilidade: 'copiada', chave_racial: 'controle-kagune' }, { origem_habilidade: 'racial', chave_racial: 'salto-kagune' }]) assert.equal(api.arteHabilidade(h, p), null);
+  for (const h of [null, {}, { origem_habilidade: 'comum', chave_racial: 'controle-kagune' }, { origem_habilidade: 'copiada', chave_racial: 'controle-kagune' }, { origem_habilidade: 'racial', chave_racial: 'outra-habilidade' }]) assert.equal(api.arteHabilidade(h, p), null);
   assert.equal(api.arteHabilidade({ origem_habilidade: 'racial', chave_racial: 'controle-kagune' }, { raca: 'Uchiha' }), null);
 });
 test('does not apply Ghoul graphics to Marvel', () => {
@@ -96,9 +96,10 @@ test('both Abismo pages load new module and cache-busted resource entrypoints', 
   for (const [file, script] of [['rpg/jogadores/ficha/index.html', 'personagem.js'], ['rpg/mestre/ficha/index.html', 'mestre-ficha-completa.js']]) {
     const text = fs.readFileSync(path.join(ROOT, file), 'utf8');
     assert.ok(text.includes('racas-visuais-v89.css?v=89'));
-    assert.ok(text.includes('racas-visuais-v89.js?v=89'));
-    assert.ok(text.includes(`${script}?v=91`));
-    assert.ok(fs.readFileSync(path.join(ROOT, script), 'utf8').includes('ficha-recursos.js?v=91'));
+    assert.ok(text.includes('racas-visuais-v89.js?v=92'));
+    assert.ok(text.includes(`${script}?v=92`));
+    assert.ok(text.includes('vontade-humana-v92.js?v=92'));
+    assert.ok(fs.readFileSync(path.join(ROOT, script), 'utf8').includes('ficha-recursos.js?v=92'));
   }
   for (const file of ['marvel/jogadores/ficha/index.html', 'marvel/mestre/ficha/index.html']) assert.ok(!fs.readFileSync(path.join(ROOT, file), 'utf8').includes('racas-visuais-v89'));
 });

@@ -36,7 +36,7 @@ window.iniciarRecursosFicha=async function(){
       botao.disabled=permanente||botao.getAttribute("aria-busy")==="true";
     });
   }
-  function habilidadeAtiva(h){const passiva=h.passiva===true||h.tipo_uso==="passiva";if(passiva)return true;if(h.chave_racial==="controle-kagune")return kaguneAtiva();return h.ativa===true}
+  function habilidadeAtiva(h){if(h.chave_racial==="vontade-humana")return window.RPG_VONTADE_HUMANA?.ativa===true;const passiva=h.passiva===true||h.tipo_uso==="passiva";if(passiva)return true;if(h.chave_racial==="controle-kagune")return kaguneAtiva();return h.ativa===true}
   function simboloHabilidade(h){if(h.passiva===true||h.tipo_uso==="passiva")return "◆";if(h.chave_racial==="controle-kagune")return "✦";return h.categoria_magica==="magia"?"✦":h.categoria_magica==="feitico"?"⌁":"⚔"}
   function renderizarEfeitosCombate(habilidades=habilidadesCarregadas){
     const coluna=document.querySelector("#painel-combate .ficha-identidade")||document.querySelector("#painel-combate .ficha-coluna");if(!coluna)return;
@@ -44,15 +44,15 @@ window.iniciarRecursosFicha=async function(){
     const lista=painel.querySelector(".lista-efeitos-v87"),ativos=(habilidades||[]).filter(habilidadeAtiva);lista.replaceChildren();
     if(!ativos.length){const vazio=document.createElement("span");vazio.className="efeitos-vazio-v87";vazio.textContent="Nenhuma passiva ou habilidade ativa.";lista.appendChild(vazio);return}
     ativos.forEach(h=>{
-      const passiva=h.passiva===true||h.tipo_uso==="passiva",icone=document.createElement("span"),arte=window.RPG_VISUAIS_RACIAIS?.arteHabilidade(h,personagem);
+      const passiva=h.chave_racial!=="vontade-humana"&&(h.passiva===true||h.tipo_uso==="passiva"),icone=document.createElement("span"),arte=window.RPG_VISUAIS_RACIAIS?.arteHabilidade(h,personagem);
       icone.className=`efeito-ativo-v87 ${passiva?"passiva":"habilidade"} ${h.origem_habilidade==="racial"?"racial":""} ${h.chave_racial==="controle-kagune"?"kagune":""}`;
       icone.title=`${h.nome} — ${passiva?"passiva ativa":"habilidade ativa"}`;
-      if(arte){
+      if(arte?.quantidade){
         icone.classList.add("mini-kagune-v91");icone.dataset.kagunes=String(arte.quantidade);
         const imagem=document.createElement("img");imagem.src=arte.url;imagem.alt="";imagem.setAttribute("aria-hidden","true");imagem.decoding="async";
         const quantidade=document.createElement("small");quantidade.textContent=String(arte.quantidade);quantidade.setAttribute("aria-hidden","true");
         icone.append(imagem,quantidade);icone.title=`${h.nome} — ${arte.quantidade} Kagune${arte.quantidade>1?"s":""} exposta${arte.quantidade>1?"s":""}${Number(personagem.etapa_raca)>=3?" · forma permanente":""}`;
-      }else icone.textContent=simboloHabilidade(h);
+      }else if(arte){icone.classList.add("mini-vontade-v92");const imagem=document.createElement("img");imagem.src=arte.url;imagem.alt="";imagem.setAttribute("aria-hidden","true");icone.append(imagem)}else icone.textContent=simboloHabilidade(h);
       icone.setAttribute("role","img");icone.setAttribute("aria-label",icone.title);lista.appendChild(icone);
     })
   }
@@ -71,10 +71,10 @@ window.iniciarRecursosFicha=async function(){
     for(const h of data){
       const arteRacial=window.RPG_VISUAIS_RACIAIS?.arteHabilidade(h,personagem),foto=arteRacial?.url||await urlFoto(h.foto_path),categoria=categorias[h.categoria_magica]?h.categoria_magica:"tecnica",uso=usos[h.tipo_uso]?h.tipo_uso:"acao",el=document.createElement("article");
       if(versao!==versaoHabilidades)return;
-      const origem=h.origem_habilidade||"comum",protegida=h.protegida===true,passiva=h.passiva===true||h.tipo_uso==="passiva";
+      const origem=h.origem_habilidade||"comum",protegida=h.protegida===true,passiva=h.chave_racial!=="vontade-humana"&&(h.passiva===true||h.tipo_uso==="passiva");
       el.className=`cartao-habilidade habilidade-v85${passiva?" passiva-v86":""}`;el.dataset.categoria=categoria;el.dataset.origem=origem;el.style.setProperty("--raca-cor",h.raca_origem==="Uchiha"?"#ef304f":h.raca_origem==="Ghoul"?"#c92735":"#37bdf2");
       el.dataset.chaveRacial=h.chave_racial||"";
-      if(arteRacial){el.classList.add("habilidade-kagune-v89");el.dataset.kagunes=String(arteRacial.quantidade)}
+      if(arteRacial){el.classList.add("habilidade-kagune-v89");if(arteRacial.quantidade)el.dataset.kagunes=String(arteRacial.quantidade)}
       if(foto)el.style.setProperty("--habilidade-fundo",`url("${foto}")`);
       const botaoCopia=ehMestre&&["copia-carmesim","copia-carmesim-aprimorada"].includes(h.chave_racial)?'<button class="botao registrar-copia-v86" type="button">Registrar cópia</button>':"";
       const instantanea=/^instant[aâ]nea$/i.test(String(h.duracao||"").trim()),podeAlternar=!passiva&&!instantanea&&!['copia-carmesim','copia-carmesim-aprimorada'].includes(h.chave_racial);
@@ -89,17 +89,18 @@ window.iniciarRecursosFicha=async function(){
       const usar=el.querySelector(".usar-habilidade");usar.disabled=passiva;usar.onclick=async()=>{
         if(passiva||usar.disabled)return;usar.disabled=true;usar.setAttribute("aria-busy","true");
         try{
+          if(h.chave_racial==="vontade-humana"){if(!window.RPG_VONTADE_HUMANA)throw new Error("Vontade Humana não carregou. Abra a ficha atualizada V92.");return await window.RPG_VONTADE_HUMANA.ativar()}
           if(h.chave_racial==="controle-kagune")return await window.RPG_RACIAL?.alternarKagune();
           if(window.RPG_RACIAL&&!await window.RPG_RACIAL.autorizarAcao("habilidade",h))return;
           if(podeAlternar)return await definirHabilidadeAtiva(h,!habilidadeAtiva(h),usar);
           mostrarMensagem(`${h.nome} preparada · ${usos[uso]} · custo ${h.custo_magico??0} PM · recarga ${h.recarga||"sem recarga"}.`,true);
         }catch(erro){mostrarMensagem(erro.message||"Não foi possível concluir a ação.")}
-        finally{usar.removeAttribute("aria-busy");usar.disabled=passiva;atualizarBotoesKagune()}
+        finally{usar.removeAttribute("aria-busy");usar.disabled=passiva;atualizarBotoesKagune();window.RPG_VONTADE_HUMANA?.renderizar()}
       };
       el.querySelector(".registrar-copia-v86")?.addEventListener("click",()=>window.RPG_RACIAL?.abrirCopia());
       el.querySelector(".editar-recurso-jogador")?.addEventListener("click",()=>modalCadastro("habilidade",h));el.querySelector(".excluir-recurso-jogador")?.addEventListener("click",()=>excluirRecurso("habilidade",h));fragmento.appendChild(el)
     }
-    if(versao!==versaoHabilidades)return;lista.replaceChildren(fragmento);atualizarBotoesKagune();
+    if(versao!==versaoHabilidades)return;lista.replaceChildren(fragmento);atualizarBotoesKagune();window.RPG_VONTADE_HUMANA?.renderizar();
     painelHab.classList.toggle("modo-edicao-mestre",editando&&abaAtiva==="habilidades")
   }
   async function carregarItens(){const gradeInv=document.querySelector("#grade-inventario"),{data,error}=await auth.cliente.from("itens_personagem").select("*").eq("personagem_id",id).order("criado_em");if(error){gradeInv.innerHTML='<p class="recurso-vazio">Execute database/ficha-recursos-schema.sql no Supabase.</p>';return}gradeInv.innerHTML="";for(const item of data){const foto=await urlFoto(item.foto_path),el=document.createElement("article");el.className="slot-item";el.innerHTML=`${foto?`<img src="${foto}" alt="">`:'<span class="item-vazio">◇</span>'}<h2></h2><strong></strong><p></p><button class="usar-item-v86" type="button">Usar item</button>${ehMestre?'<div class="acoes-item-jogador"><button class="editar-recurso-jogador" type="button">✎</button><button class="excluir-recurso-jogador" type="button">×</button></div>':""}`;el.querySelector("h2").textContent=item.nome;el.querySelector("strong").textContent=item.bonus||"Sem bônus";el.querySelector("p").textContent=item.descricao||"Sem descrição.";el.querySelector(".usar-item-v86").onclick=async()=>{if(window.RPG_RACIAL&&!await window.RPG_RACIAL.autorizarAcao("item"))return;mostrarMensagem(`${item.nome} foi preparado para uso.`,true)};el.querySelector(".editar-recurso-jogador")?.addEventListener("click",()=>modalCadastro("item",item));el.querySelector(".excluir-recurso-jogador")?.addEventListener("click",()=>excluirRecurso("item",item));gradeInv.appendChild(el)}for(let i=(data?.length||0);i<12;i++){const vazio=document.createElement("div");vazio.className="slot-item slot-vazio";vazio.innerHTML="<span>+</span>";gradeInv.appendChild(vazio)}painelInv.classList.toggle("modo-edicao-mestre",editando&&abaAtiva==="inventario")}
@@ -173,6 +174,7 @@ window.iniciarRecursosFicha=async function(){
   document.querySelector("#adicionar-habilidade")?.addEventListener("click",()=>modalCadastro("habilidade"));document.querySelector("#adicionar-item")?.addEventListener("click",()=>modalCadastro("item"));
   window.addEventListener("rpg:habilidade-adicionada",e=>{if(e.detail?.personagem_id===id)carregarHabilidades()});
   window.addEventListener("rpg:item-adicionado",e=>{if(e.detail?.personagem_id===id)carregarItens()});
+  window.addEventListener("rpg:vontade-humana-atualizada",()=>{renderizarEfeitosCombate();window.RPG_VONTADE_HUMANA?.renderizar()});
   window.addEventListener("rpg:ficha-atualizada",e=>{
     const atualizada=e.detail;if(atualizada?.id!==id)return;
     const trocarArte=(atualizada.raca!==undefined&&atualizada.raca!==personagem.raca)||(atualizada.etapa_raca!==undefined&&atualizada.etapa_raca!==personagem.etapa_raca);

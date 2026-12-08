@@ -46,8 +46,12 @@
   function arteHabilidade(habilidade, personagem) {
     if (document.body.dataset.rpg !== "abismo" ||
         normalizar(personagem?.raca) !== "ghoul" ||
-        habilidade?.origem_habilidade !== "racial" ||
-        habilidade.chave_racial !== "controle-kagune") return null;
+        habilidade?.origem_habilidade !== "racial") return null;
+    if (["salto-kagune", "vontade-humana"].includes(habilidade.chave_racial)) return {
+      url: arquivo(`ghoul/habilidades/${habilidade.chave_racial}-v92.webp`),
+      alt: habilidade.chave_racial === "salto-kagune" ? "Salto de Kagune — impulso com duas Kagunes" : "Vontade Humana — retomando o controle do instinto"
+    };
+    if (habilidade.chave_racial !== "controle-kagune") return null;
     const etapa = Number(personagem.etapa_raca);
     const quantidade = Math.min(4, Math.max(1, (Number.isFinite(etapa) ? Math.trunc(etapa) : 0) + 1));
     return {

@@ -52,10 +52,12 @@ function testeVontade(dificuldade,contexto="superar o instinto Ghoul"){
 async function autorizarAcao(tipo,detalhe=null){
   try{await buscarPersonagem()}catch(e){mensagem(e.message);return false}
   if(personagem?.raca!=="Ghoul")return true;
+  if(tipo==="habilidade"&&detalhe?.chave_racial==="vontade-humana")return numero(personagem.etapa_raca)>=2;
+  if(tipo==="habilidade"&&detalhe?.chave_racial==="salto-kagune"&&!ativa(personagem)&&numero(personagem.etapa_raca)<3){mensagem("O Salto de Kagune exige que as Kagunes estejam expostas.");return false}
+  if(numero(personagem.etapa_raca)>=2){await window.RPG_VONTADE_HUMANA?.atualizarStatus();if(window.RPG_VONTADE_HUMANA?.ativa)return true}
   const sanidade=numero(personagem.sanidade_atual),etapa=numero(personagem.etapa_raca);
   if(sanidade<=0){mensagem(`O instinto tomou ${personagem.nome}: com Sanidade zerada não é possível ${tipo==="defesa"?"se defender":tipo==="item"?"usar itens":"usar habilidades"}.`);return false}
-  if(tipo==="habilidade"&&detalhe?.chave_racial==="salto-kagune"&&!ativa(personagem)){mensagem("O Salto de Kagune exige que as Kagunes estejam expostas.");return false}
-  if(etapa===2&&ativa(personagem)&&(tipo==="habilidade"||tipo==="item")){mensagem("Com as três Kagunes expostas, o Ghoul não consegue usar itens ou habilidades. Recolha-as primeiro com um teste de Vontade 17.");return false}
+  if(etapa===2&&ativa(personagem)&&(tipo==="habilidade"||tipo==="item")){mensagem("Com as três Kagunes expostas, use Vontade Humana (1d20, 17+) para recuperar o controle nesta rodada, ou recolha-as com um teste de Vontade 17.");return false}
   if(sanidade<30)return testeVontade(15,tipo==="defesa"?"tentar se defender":tipo==="item"?"usar este item":"usar esta habilidade");
   return true;
 }
@@ -66,8 +68,10 @@ async function alternarKagune(){
   await buscarPersonagem();if(personagem.raca!=="Ghoul")return;
   const estavaAtiva=ativa(personagem),etapa=numero(personagem.etapa_raca),sanidade=numero(personagem.sanidade_atual);
   if(etapa>=3){mensagem("Na forma de Quatro Kagunes, os bônus são permanentes e a Sanidade permanece zerada.");return}
-  if(sanidade<=0){mensagem("Com a Sanidade zerada, o Ghoul perdeu o controle e não consegue manipular suas Kagunes.");return}
-  let aprovado=false;if(estavaAtiva&&etapa===2){aprovado=await testeVontade(17,"recolher as três Kagunes");if(!aprovado){mensagem("A fera resistiu: as três Kagunes continuam expostas.");return}}else if(sanidade<30){aprovado=await testeVontade(15,estavaAtiva?"recolher a Kagune":"expor a Kagune");if(!aprovado){mensagem("O instinto Ghoul venceu o teste de controle.");return}}
+  if(etapa>=2)await window.RPG_VONTADE_HUMANA?.atualizarStatus();
+  const humana=window.RPG_VONTADE_HUMANA?.ativa===true;
+  if(sanidade<=0&&!humana){mensagem("Com a Sanidade zerada, o Ghoul perdeu o controle e não consegue manipular suas Kagunes.");return}
+  let aprovado=humana;if(!humana&&estavaAtiva&&etapa===2){aprovado=await testeVontade(17,"recolher as três Kagunes");if(!aprovado){mensagem("A fera resistiu: as três Kagunes continuam expostas.");return}}else if(!humana&&sanidade<30){aprovado=await testeVontade(15,estavaAtiva?"recolher a Kagune":"expor a Kagune");if(!aprovado){mensagem("O instinto Ghoul venceu o teste de controle.");return}}
   const {data,error}=await auth.cliente.rpc("alternar_kagune",{personagem_alvo:id,teste_aprovado:aprovado});if(error){mensagem(error.message);return}
   gravado=true;await sincronizarFicha();
   mensagem(data?.ativa?`${data.quantidade} Kagune${data.quantidade>1?"s":""} exposta${data.quantidade>1?"s":""}. Bônus raciais ativados.`:"Kagunes recolhidas. Bônus temporários desativados.",true);
@@ -118,11 +122,11 @@ function painelEstado(){
 
 async function processarTurno(){
   if(!confronto?.id)return;if(processandoTurno){turnoPendente=true;return}processandoTurno=true;
-  try{const {data,error}=await auth.cliente.rpc("processar_turno_racial",{confronto_alvo:confronto.id});if(error)throw error;if(data?.personagem_id===id){await sincronizarFicha();mensagem(`Instinto Ghoul: +2 Vida${data.kagune_ativa?" e −5 Sanidade":""}.`,true)}}catch(erro){mensagem(erro.message)}finally{processandoTurno=false;if(turnoPendente){turnoPendente=false;queueMicrotask(processarTurno)}}
+  try{const {data,error}=await auth.cliente.rpc("processar_turno_racial",{confronto_alvo:confronto.id});if(error)throw error;if(data?.personagem_id===id){await sincronizarFicha();mensagem(`Instinto Ghoul: +${data.vida_recuperada??2} Vida${data.vontade_humana?" · Vontade Humana impediu a perda de Sanidade":data.sanidade_perdida>0?` e −${data.sanidade_perdida} Sanidade`:data.sanidade_perdida===undefined&&data.kagune_ativa?" e −5 Sanidade":""}.`,true)}}catch(erro){mensagem(erro.message)}finally{processandoTurno=false;window.dispatchEvent(new CustomEvent("rpg:confronto-racial-atualizado"));if(turnoPendente){turnoPendente=false;queueMicrotask(processarTurno)}}
 }
 async function observarCombate(){
   const {data}=await auth.cliente.from("confrontos").select("*").eq("ativo",true).or(`personagem_a_id.eq.${id},personagem_b_id.eq.${id}`).order("criado_em",{ascending:false}).limit(1).maybeSingle();confronto=data;if(confronto)processarTurno();
-  canal=auth.cliente.channel(`racial-v86-${id}`).on("postgres_changes",{event:"UPDATE",schema:"public",table:"confrontos",filter:`rpg=eq.${personagem.rpg}`},payload=>{if(payload.new?.id!==confronto?.id)return;confronto=payload.new;return processarTurno()}).subscribe();
+  canal=auth.cliente.channel(`racial-v86-${id}`).on("postgres_changes",{event:"*",schema:"public",table:"confrontos",filter:`rpg=eq.${personagem.rpg}`},payload=>{const novo=payload.new;if(!novo||(novo.id!==confronto?.id&&novo.personagem_a_id!==id&&novo.personagem_b_id!==id))return;confronto=novo.ativo?novo:null;window.dispatchEvent(new CustomEvent("rpg:confronto-racial-atualizado"));return processarTurno()}).subscribe();
 }
 async function iniciar(){
   if(document.body.dataset.rpg!=="abismo"||!id)return;auth=await esperar();

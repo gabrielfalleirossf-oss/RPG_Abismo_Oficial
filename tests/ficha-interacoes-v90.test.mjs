@@ -8,6 +8,14 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pause = () => new Promise(r => setTimeout(r, 5));
 async function until(fn) { for(let i=0;i<300;i++){if(fn())return;await pause()}throw Error('Timeout waiting for DOM state'); }
 const clone = x => JSON.parse(JSON.stringify(x));
+async function rolarHumana(f,dado=17){
+ f.setDado(dado);const button=f.d.querySelector('[data-chave-racial="vontade-humana"] .usar-habilidade');
+ await until(()=>button&&!button.disabled);button.click();
+ await until(()=>f.d.querySelector('[data-rolar-vontade]'));
+ const roll=f.d.querySelector('[data-rolar-vontade]');roll.click();roll.click();
+ await until(()=>!roll.disabled&&(roll.textContent==='Concluir'||roll.textContent==='Fechar'));
+ return {button,roll};
+}
 
 async function fixture(role='jogador',race='Ghoul',stage=0,stored=null,combat=false) {
   const section=role==='mestre'?'mestre':'jogadores';
@@ -17,7 +25,9 @@ async function fixture(role='jogador',race='Ghoul',stage=0,stored=null,combat=fa
   let failRpc=null,failRead=false,failAfterWrite=false,confronto=combat?{id:'combate',personagem_a_id:'teste',ativo:true,versao:1,pendente:false}:null;
   const rpcCalls=[],channels=[],errors=[];
   const comum={id:'comum',personagem_id:'teste',nome:'Barreira',origem_habilidade:'comum',categoria_magica:'magia',tipo_uso:'acao',duracao:'3 turnos',recarga:'2 turnos',ativa:false};
-  const habilidades=()=>[...(row.raca==='Ghoul'?[{id:'kagune',personagem_id:'teste',nome:'Expor Kagune',origem_habilidade:'racial',raca_origem:'Ghoul',chave_racial:'controle-kagune',categoria_magica:'tecnica',tipo_uso:'acao_reacao',duracao:'Enquanto estiver exposta',recarga:'Sem recarga',protegida:true}]:[]),comum];
+  let rodada=1,tentativa=null,rodadaAtiva=null,dadoVontade=17,perdaRodada=0;
+  const vontadeStatus=()=>({possui:row.raca==='Ghoul'&&row.etapa_raca>=2,ativa:row.raca==='Ghoul'&&row.etapa_raca>=2&&rodadaAtiva===rodada,rodada,rodada_combate:rodada,recarga_restante:Math.max(0,(tentativa??-3)+3-rodada),disponivel:tentativa===null||tentativa+3<=rodada,confronto_id:confronto?.ativo?confronto.id:null,pode_avancar:!confronto?.ativo});
+  const habilidades=()=>[...(row.raca==='Ghoul'?[{id:'kagune',personagem_id:'teste',nome:'Expor Kagune',origem_habilidade:'racial',raca_origem:'Ghoul',chave_racial:'controle-kagune',categoria_magica:'tecnica',tipo_uso:'acao_reacao',duracao:'Enquanto estiver exposta',recarga:'Sem recarga',protegida:true},...(row.etapa_raca>=1?[{id:'salto',personagem_id:'teste',nome:'Salto de Kagune',origem_habilidade:'racial',raca_origem:'Ghoul',chave_racial:'salto-kagune',categoria_magica:'tecnica',tipo_uso:'acao',duracao:'Instantânea',protegida:true}]:[]),...(row.etapa_raca>=2?[{id:'vontade',personagem_id:'teste',nome:'Vontade Humana',origem_habilidade:'racial',raca_origem:'Ghoul',chave_racial:'vontade-humana',categoria_magica:'tecnica',tipo_uso:'acao',duracao:'Até o fim da rodada atual',recarga:'3 rodadas',passiva:false,ativa:false,protegida:true}]:[])]:[]),comum];
   function query(table){
     const q={};let change=null,applied=false;
     for(const name of ['select','eq','neq','order','limit','in','or'])q[name]=()=>q;
@@ -34,6 +44,13 @@ async function fixture(role='jogador',race='Ghoul',stage=0,stored=null,combat=fa
     rpcCalls.push({name,args});await pause();
     if(failRpc===name){failRpc=null;return {data:null,error:{message:'Falha simulada'}}}
     let data=null;
+    if(name==='obter_vontade_humana_v92')data=vontadeStatus();
+    if(name==='ativar_vontade_humana_v92'){
+      if(!vontadeStatus().disponivel)return {data:null,error:{message:'Em recarga'}};
+      tentativa=rodada;rodadaAtiva=dadoVontade>=17?rodada:null;const restaurado=dadoVontade>=17?perdaRodada:0;row.sanidade_atual+=restaurado;perdaRodada=0;
+      data={...vontadeStatus(),dado:dadoVontade,sucesso:dadoVontade>=17,restaurado};
+    }
+    if(name==='avancar_rodada_racial_v92'){rodada++;data=vontadeStatus()}
     if(name==='nome_jogador_da_ficha')data='Jogador de teste';
     if(name==='alternar_kagune'){row.estado_racial={kagune_ativa:!row.estado_racial.kagune_ativa,kagunes_expostas:row.etapa_raca+1};data={ativa:row.estado_racial.kagune_ativa,quantidade:row.etapa_raca+1};if(failAfterWrite){failRead=true;failAfterWrite=false}}
     if(name==='definir_habilidade_ativa'){comum.ativa=args.nova_ativa;data=true}
@@ -59,14 +76,84 @@ async function fixture(role='jogador',race='Ghoul',stage=0,stored=null,combat=fa
     else append(node);
     return node;
   };
-  for(const file of ['racas-visuais-v89.js','ficha-interacoes-v90.js','progressao-racial-v62.js','sistema-racial-v87.js',role==='mestre'?'mestre-ficha-completa.js':'personagem.js'])evaluate(file);
+  for(const file of ['racas-visuais-v89.js','ficha-interacoes-v90.js','progressao-racial-v62.js','sistema-racial-v87.js','vontade-humana-v92.js',role==='mestre'?'mestre-ficha-completa.js':'personagem.js'])evaluate(file);
   d.dispatchEvent(new w.Event('DOMContentLoaded'));
   await until(()=>d.querySelector('#form-dados.dados-novos')&&d.querySelector('.progressao-racial-v62')&&d.querySelector('#fantasma-ficha-v90')&&d.querySelector('.habilidade-v85'));
   await pause();
   const emit=async(table,data)=>{for(const c of channels)for(const l of c.listeners)if(l.filter.table===table)await l.cb({new:clone(data)})};
-  return {w,d,api:w.RPG_FICHA_ESTADO,get row(){return row},rpcCalls,errors,get reloads(){return reloads},fail:name=>{failRpc=name},failRead:()=>{failRead=true},failAfterWrite:()=>{failAfterWrite=true},emit,setConfronto:value=>{confronto=value},async close(){await w.happyDOM.close()}};
+  return {w,d,api:w.RPG_FICHA_ESTADO,get row(){return row},rpcCalls,errors,get reloads(){return reloads},fail:name=>{failRpc=name},failRead:()=>{failRead=true},failAfterWrite:()=>{failAfterWrite=true},emit,setConfronto:value=>{confronto=value},setDado:dado=>{dadoVontade=dado},setPerda:perda=>{perdaRodada=perda},advanceServer:()=>{rodada++},nextRound:async()=>{rodada++;await w.RPG_VONTADE_HUMANA.atualizarStatus()},async close(){await w.happyDOM.close()}};
 }
 
+for(const role of ['jogador','mestre']) {
+ test(`${role}: V92 arts load, Vontade isn't passive, and success refunds sanity without reload`,async()=>{
+  const f=await fixture(role,'Ghoul',2);try{
+   const card=f.d.querySelector('[data-chave-racial="vontade-humana"]'),salto=f.d.querySelector('[data-chave-racial="salto-kagune"]');
+   assert.match(card.querySelector('img').src,/vontade-humana-v92.webp$/);assert.match(salto.querySelector('img').src,/salto-kagune-v92.webp$/);assert.equal(card.classList.contains('passiva-v86'),false);assert.equal(f.d.querySelector('.mini-vontade-v92'),null);
+   f.d.querySelector('[data-aba="habilidades"]').click();const notas=f.d.querySelector('textarea[name="anotacoes"],textarea[data-field="anotacoes"]');notas.value='Continuo escrevendo';
+   const resultado=f.d.querySelector('#resultado-dados');resultado.textContent='Total: 19';f.setPerda(5);
+   f.w.Math.random=()=>{throw Error('Não pode sortear Vontade no cliente')};
+   const {button,roll}=await rolarHumana(f,17);assert.match(f.d.querySelector('.vontade-resultado-v92').textContent,/17.*SUCESSO.*5 Sanidade/);
+   assert.equal(f.row.sanidade_atual,85);assert.equal(f.rpcCalls.filter(c=>c.name==='ativar_vontade_humana_v92').length,1);
+   assert.ok(f.d.querySelector('.mini-vontade-v92 img'));assert.equal(f.d.querySelector('.mini-vontade-v92 small'),null);
+   assert.equal(f.d.querySelector('[data-chave-racial="vontade-humana"]'),card);assert.equal(notas.value,'Continuo escrevendo');assert.equal(resultado.textContent,'Total: 19');assert.equal(f.d.querySelector('#painel-habilidades').hidden,false);
+   roll.click();assert.equal(button.disabled,true);assert.equal(f.reloads,0);assert.deepEqual(f.errors,[]);
+  }finally{await f.close()}
+ });
+ test(`${role}: V92 effect expires, cooldown survives status refresh and returns at round N+3`,async()=>{
+  const f=await fixture(role,'Ghoul',2);try{
+   const {button,roll}=await rolarHumana(f);roll.click();await f.w.RPG_VONTADE_HUMANA.atualizarStatus();assert.equal(button.disabled,true);
+   await f.nextRound();assert.equal(f.d.querySelector('.mini-vontade-v92'),null);assert.match(button.textContent,/2 rodada/);
+   await f.nextRound();assert.match(button.textContent,/1 rodada/);assert.equal(button.disabled,true);
+   await f.nextRound();assert.match(button.textContent,/Rolar Vontade/);assert.equal(button.disabled,false);assert.equal(f.reloads,0);
+  }finally{await f.close()}
+ });
+ test(`${role}: V92 passing overrides three-Kagune blocks and zero-sanity defenses, but only this round`,async()=>{
+  const f=await fixture(role,'Ghoul',2);try{
+   f.row.sanidade_atual=0;f.row.estado_racial={kagune_ativa:true,kagunes_expostas:3};f.api.atualizar(f.row);
+   assert.equal(await f.w.RPG_RACIAL.autorizarAcao('habilidade',{chave_racial:'vontade-humana'}),true);
+   const {roll}=await rolarHumana(f);roll.click();
+   for(const tipo of ['defesa','item','habilidade'])assert.equal(await f.w.RPG_RACIAL.autorizarAcao(tipo),true);
+   await f.nextRound();assert.equal(await f.w.RPG_RACIAL.autorizarAcao('defesa'),false);assert.equal(f.reloads,0);
+  }finally{await f.close()}
+ });
+}
+test('V92: failed 16 never enables powers, consumes cooldown and offers no generic toggle',async()=>{
+ const f=await fixture('jogador','Ghoul',2);try{
+  f.row.estado_racial={kagune_ativa:true};f.api.atualizar(f.row);const {roll,button}=await rolarHumana(f,16);
+  assert.match(f.d.querySelector('.vontade-resultado-v92').textContent,/16.*FALHA/);assert.equal(f.d.querySelector('.mini-vontade-v92'),null);roll.click();assert.match(button.textContent,/3 rodada/);assert.equal(button.disabled,true);
+  assert.equal(await f.w.RPG_RACIAL.autorizarAcao('item'),false);assert.equal(f.rpcCalls.filter(c=>c.name==='definir_habilidade_ativa').length,0);assert.equal(f.reloads,0);
+ }finally{await f.close()}
+});
+test('V92: cancellation does not roll or consume the attempt',async()=>{
+ const f=await fixture('jogador','Ghoul',2);try{
+  const b=f.d.querySelector('[data-chave-racial="vontade-humana"] .usar-habilidade');b.click();await until(()=>f.d.querySelector('.vontade-modal-v92'));f.d.querySelector('.vontade-modal-v92 [data-cancelar]').click();assert.equal(b.disabled,false);assert.equal(f.rpcCalls.filter(c=>c.name==='ativar_vontade_humana_v92').length,0);
+ }finally{await f.close()}
+});
+test('V92: a failed request cannot be retried inside the same dialog',async()=>{
+ const f=await fixture('jogador','Ghoul',2);try{
+  f.fail('ativar_vontade_humana_v92');const {roll}=await rolarHumana(f);assert.match(f.d.querySelector('.vontade-resultado-v92').textContent,/Falha simulada/);roll.click();assert.equal(f.rpcCalls.filter(c=>c.name==='ativar_vontade_humana_v92').length,1);assert.equal(f.d.querySelector('.vontade-modal-v92'),null);assert.equal(f.reloads,0);
+ }finally{await f.close()}
+});
+test('V92: fourth-form success unlocks Salto without needing a temporary Kagune flag',async()=>{
+ const f=await fixture('jogador','Ghoul',3);try{
+  f.row.sanidade_atual=0;f.api.atualizar(f.row);const {roll}=await rolarHumana(f);roll.click();assert.equal(await f.w.RPG_RACIAL.autorizarAcao('habilidade',{chave_racial:'salto-kagune'}),true);assert.equal(f.row.estado_racial.kagune_ativa,false);
+ }finally{await f.close()}
+});
+test('V92: missing SQL fails closed with an actionable configuration message',async()=>{
+ const f=await fixture('jogador','Ghoul',2);try{
+  f.fail('obter_vontade_humana_v92');await f.w.RPG_VONTADE_HUMANA.atualizarStatus();const b=f.d.querySelector('[data-chave-racial="vontade-humana"] .usar-habilidade');assert.equal(b.disabled,true);assert.equal(f.w.RPG_VONTADE_HUMANA.ativa,false);assert.match(b.textContent,/Configuração/);
+ }finally{await f.close()}
+});
+test('V92: manual round control works in training without changing the active tab',async()=>{
+ const f=await fixture('mestre','Ghoul',2);try{
+  const {roll}=await rolarHumana(f);roll.click();f.d.querySelector('[data-aba="descricao"]').click();const b=f.d.querySelector('.vontade-estado-v92 button');assert.equal(b.hidden,false);b.click();await until(()=>!b.disabled);assert.equal(f.w.RPG_VONTADE_HUMANA.ativa,false);assert.equal(f.w.RPG_VONTADE_HUMANA.status.recarga_restante,2);assert.equal(f.d.querySelector('#painel-descricao').hidden,false);assert.equal(f.reloads,0);
+ }finally{await f.close()}
+});
+test('V92: a round advanced in another sheet expires the icon through realtime, without refresh',async()=>{
+ const f=await fixture('jogador','Ghoul',2);try{
+  const {roll,button}=await rolarHumana(f);roll.click();assert.ok(f.d.querySelector('.mini-vontade-v92'));f.advanceServer();await f.emit('ghoul_vontade_v92',{personagem_id:'teste'});assert.equal(f.w.RPG_VONTADE_HUMANA.ativa,false);assert.equal(f.d.querySelector('.mini-vontade-v92'),null);assert.match(button.textContent,/2 rodada/);assert.equal(f.reloads,0);
+ }finally{await f.close()}
+});
 for(const role of ['jogador','mestre']) {
  test(`${role}: ghost cycles, storage persists, text/images are not made transparent`,async()=>{
   const f=await fixture(role);try{
