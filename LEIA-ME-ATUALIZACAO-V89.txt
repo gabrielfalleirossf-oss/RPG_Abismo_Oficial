@@ -1,0 +1,29 @@
+ABISMO — Fundos das raças + imagens de Expor Kagune
+
+Este é um pacote de atualização, não o site completo.
+
+1. Extraia o ZIP em uma pasta separada.
+2. Copie o conteúdo extraído para a RAIZ DA PASTA LOCAL DO REPOSITÓRIO
+   RPG_Abismo_Oficial, a mesma pasta exibida pelo GitHub Desktop.
+   Preserve as subpastas. Aceite substituir os arquivos de mesmo nome.
+   Não apague os outros arquivos do projeto.
+3. No GitHub Desktop, revise os arquivos e faça o commit:
+   Corrige fundos das racas e adiciona artes da Kagune por estagio
+4. Clique em Push origin e aguarde a Cloudflare concluir a implantação.
+5. Abra a ficha novamente. Se necessário, atualize com Ctrl + F5.
+
+Não precisa executar SQL ou alterar o Supabase.
+Este arquivo não publica o site automaticamente.
+
+Incluído:
+- Cenários das seis raças, na ficha do jogador e do mestre.
+- Artes de 1, 2, 3 e 4 Kagunes, selecionadas pela etapa racial (0 a 3).
+- Enquadramento 3:1 sem cortar os tentáculos.
+- Versões novas de cache para os módulos atualizados.
+
+Os testes de lógica passaram. A validação visual no navegador ainda deve
+ser feita após a publicação; não houve acesso ao navegador de testes aqui.
+As regras, bônus, custos e dados dos personagens não foram alterados.
+
+Detalhes e testes opcionais:
+docs/ATUALIZACAO-VISUAIS-RACIAIS-V89.md

@@ -20,6 +20,7 @@ window.iniciarRecursosFicha=async function(){
   painelDesc.id="painel-descricao";painelDesc.classList.add("painel-recurso-ficha");
   let {data:personagem}=await auth.cliente.from("personagens").select("*").eq("id",id).eq("rpg",rpg).maybeSingle();
   if(!personagem)return;
+  window.RPG_VISUAIS_RACIAIS?.aplicar(personagem);
   if(!ehMestre)painelDesc.innerHTML=montarDescricao(personagem);else painelDesc.innerHTML=montarDescricaoMestreDireta(personagem);
   let abaAtiva="combate",editando=false,habilidadesCarregadas=[];
   const trocar=nome=>{if(editando&&!confirm("Cancelar a edição atual e trocar de aba?"))return;if(editando)cancelarEdicao();abaAtiva=nome;document.querySelectorAll(".painel-recurso-ficha").forEach(p=>p.hidden=p.id!==`painel-${nome}`);abas.querySelectorAll(".ficha-aba").forEach(b=>b.classList.toggle("ativa",b.dataset.aba===nome))};
@@ -47,15 +48,16 @@ window.iniciarRecursosFicha=async function(){
     if(!data.length){lista.innerHTML='<p class="recurso-vazio">Nenhuma habilidade adicionada pelo Mestre.</p>';return}
     const categorias={magia:"Magia",feitico:"Feitiço",tecnica:"Técnica"},usos={acao:"Ação",reacao:"Reação",acao_reacao:"Ação/Reação",passiva:"Passiva"},origens={comum:"Habilidade especial",racial:"Habilidade racial",copiada:"Cópia Carmesim"};
     for(const h of data){
-      const foto=await urlFoto(h.foto_path),categoria=categorias[h.categoria_magica]?h.categoria_magica:"tecnica",uso=usos[h.tipo_uso]?h.tipo_uso:"acao",el=document.createElement("article");
+      const arteRacial=window.RPG_VISUAIS_RACIAIS?.arteHabilidade(h,personagem),foto=arteRacial?.url||await urlFoto(h.foto_path),categoria=categorias[h.categoria_magica]?h.categoria_magica:"tecnica",uso=usos[h.tipo_uso]?h.tipo_uso:"acao",el=document.createElement("article");
       const origem=h.origem_habilidade||"comum",protegida=h.protegida===true,passiva=h.passiva===true||h.tipo_uso==="passiva";
       el.className=`cartao-habilidade habilidade-v85${passiva?" passiva-v86":""}`;el.dataset.categoria=categoria;el.dataset.origem=origem;el.style.setProperty("--raca-cor",h.raca_origem==="Uchiha"?"#ef304f":h.raca_origem==="Ghoul"?"#c92735":"#37bdf2");
+      if(arteRacial){el.classList.add("habilidade-kagune-v89");el.dataset.kagunes=String(arteRacial.quantidade)}
       if(foto)el.style.setProperty("--habilidade-fundo",`url("${foto}")`);
       const botaoCopia=ehMestre&&["copia-carmesim","copia-carmesim-aprimorada"].includes(h.chave_racial)?'<button class="botao registrar-copia-v86" type="button">Registrar cópia</button>':"";
       const instantanea=/^instant[aâ]nea$/i.test(String(h.duracao||"").trim()),podeAlternar=!passiva&&!instantanea&&!['copia-carmesim','copia-carmesim-aprimorada'].includes(h.chave_racial);
       const textoUso=passiva?"Passiva narrativa":h.chave_racial==="controle-kagune"?"Controlar Kagune":podeAlternar?(habilidadeAtiva(h)?"Desativar habilidade":"Ativar habilidade"):"Usar habilidade";
       el.innerHTML=`<div class="habilidade-arte-v85"><div class="habilidade-selos-v85"><span class="habilidade-selo-v85 categoria"></span><span class="habilidade-selo-v85 uso"></span></div>${foto?'<img alt="">':'<span class="habilidade-icone-v85">✦</span>'}</div><div class="habilidade-corpo-v85"><header class="habilidade-cabecalho-v85"><small>${origens[origem]||origens.comum}</small><h2></h2></header><p class="habilidade-descricao-v85"></p><dl class="habilidade-metricas-v85"><div class="mana"><dt>Custo mágico</dt><dd></dd></div><div><dt>Duração</dt><dd></dd></div><div class="recarga"><dt>Recarga</dt><dd></dd></div></dl><div class="habilidade-legado-v85"></div><div class="acoes-recurso-jogador"><button class="botao usar-habilidade" type="button">${textoUso}</button>${botaoCopia}${ehMestre&&!protegida?'<button class="botao editar-recurso-jogador" type="button">Editar</button><button class="botao excluir-recurso-jogador" type="button">Apagar</button>':""}</div></div>`;
-      if(foto)el.querySelector(".habilidade-arte-v85 img").src=foto;
+      if(foto){const imagem=el.querySelector(".habilidade-arte-v85 img");imagem.src=foto;if(arteRacial)imagem.alt=arteRacial.alt}
       el.querySelector(".habilidade-selo-v85.categoria").textContent=categorias[categoria];el.querySelector(".habilidade-selo-v85.uso").textContent=usos[uso];el.querySelector("h2").textContent=h.nome;el.querySelector(".habilidade-descricao-v85").textContent=h.descricao||"Sem descrição.";
       const valores=el.querySelectorAll(".habilidade-metricas-v85 dd");valores[0].textContent=h.custo_magico===null||h.custo_magico===undefined?"Sem custo":`${Number(h.custo_magico)} PM`;valores[1].textContent=h.duracao||"Instantânea";valores[2].textContent=h.recarga||"Sem recarga";
       const legado=el.querySelector(".habilidade-legado-v85");
@@ -100,6 +102,12 @@ window.iniciarRecursosFicha=async function(){
   document.querySelector("#adicionar-habilidade")?.addEventListener("click",()=>modalCadastro("habilidade"));document.querySelector("#adicionar-item")?.addEventListener("click",()=>modalCadastro("item"));
   window.addEventListener("rpg:habilidade-adicionada",e=>{if(e.detail?.personagem_id===id)carregarHabilidades()});
   window.addEventListener("rpg:item-adicionado",e=>{if(e.detail?.personagem_id===id)carregarItens()});
+  window.addEventListener("rpg:ficha-atualizada",e=>{
+    const atualizada=e.detail;if(atualizada?.id!==id)return;
+    const trocarArte=(atualizada.raca!==undefined&&atualizada.raca!==personagem.raca)||(atualizada.etapa_raca!==undefined&&atualizada.etapa_raca!==personagem.etapa_raca);
+    personagem={...personagem,...atualizada};window.RPG_VISUAIS_RACIAIS?.aplicar(personagem);
+    if(trocarArte)carregarHabilidades();else renderizarEfeitosCombate();
+  });
   if(!ehMestre)configurarDescricao(personagem,urlFoto,mostrarMensagem);else{const foto=await urlFoto(personagem.foto_path),preview=painelDesc.querySelector("#foto-descricao-mestre");if(foto&&preview)preview.src=foto;document.querySelector("#editar-personagem")?.addEventListener("click",alternarEdicao);painelDesc.querySelector("#editar-identidade-mestre")?.addEventListener("click",editarDescricao)}
   await Promise.all([carregarHabilidades(),carregarItens()]);configurarResetMestre();trocar("combate");
   await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="../../../ficha-dados-v5.js?v=87";script.onload=resolve;script.onerror=reject;document.head.appendChild(script)});

@@ -1,0 +1,53 @@
+/* A single non-interactive scene behind every tab, for both sheet roles. */
+#cenario-racial-v89 {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: #02060b;
+  background-image: linear-gradient(180deg, #02060b24, #02060b52), var(--cenario-racial-v89);
+  background-position: center, center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+/* The old grid has an opaque base and would otherwise conceal the scene. */
+body[data-rpg="abismo"][data-raca-visual] > .fundo { display: none; }
+body[data-rpg="abismo"][data-raca-visual] .pagina-ficha { position: relative; z-index: 1; }
+
+/* Keep manual colour choices; a race supplies the default accent only. */
+body[data-rpg="abismo"][data-raca-visual]:not([data-tema-ficha]) {
+  --accent: var(--raca-accent-v89);
+  --rgb: var(--raca-rgb-v89);
+}
+body[data-rpg="abismo"][data-raca-visual] .ficha-topo {
+  background: linear-gradient(180deg, #02060b9e, #02060b42);
+}
+body[data-rpg="abismo"][data-raca-visual] .ficha-coluna {
+  background: linear-gradient(145deg, #02070bc7, #010409ad) !important;
+  backdrop-filter: blur(2px);
+}
+body[data-rpg="abismo"][data-raca-visual] .painel-alternativo,
+body[data-rpg="abismo"][data-raca-visual] .editor-descricao-jogador {
+  background: linear-gradient(145deg, #02070bb8, #0104099e);
+}
+body[data-rpg="abismo"][data-raca-visual] #painel-descricao > .editor-descricao-jogador {
+  background: #02070b63;
+}
+
+/* Match the full 3:1 illustration: never crop off a kagune to fill a card. */
+.cartao-habilidade.habilidade-kagune-v89 .habilidade-arte-v85 {
+  height: auto;
+  aspect-ratio: 3 / 1;
+}
+.cartao-habilidade.habilidade-kagune-v89 .habilidade-arte-v85 img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  filter: none;
+}
+@media (max-width: 600px) {
+  .cartao-habilidade.habilidade-kagune-v89 .habilidade-selos-v85 { inset: 7px 7px auto; }
+  .cartao-habilidade.habilidade-kagune-v89 .habilidade-selo-v85 { padding: 5px; font-size: .55rem; }
+}
