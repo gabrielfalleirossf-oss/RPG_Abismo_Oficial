@@ -5,4 +5,57 @@
 /* V34 — controles de prévia da animação de confronto */
 .acoes-escudo-topo{display:flex;align-items:center;gap:9px}.acoes-escudo-topo #testar-animacao{border-color:#55caff;background:linear-gradient(135deg,rgba(85,202,255,.2),rgba(85,202,255,.06))}.acoes-escudo-topo #testar-animacao:hover{background:#167eae}.tema-marvel~* .acoes-escudo-topo #testar-animacao,body[data-rpg="marvel"] .acoes-escudo-topo #testar-animacao{border-color:#ff3948;background:linear-gradient(135deg,rgba(255,57,72,.24),rgba(255,57,72,.07))}@media(max-width:560px){.acoes-escudo-topo{width:100%;display:grid;grid-template-columns:1fr 1fr}.acoes-escudo-topo button{padding-inline:8px!important}}
 .acoes-escudo-topo #restaurar-todos{border-color:#43d59a;background:linear-gradient(135deg,rgba(67,213,154,.2),rgba(67,213,154,.06));color:#baffdf}.acoes-escudo-topo #restaurar-todos:hover{background:#177c59}.acoes-escudo-topo #limpar-historico{border-color:#e04b5f;background:linear-gradient(135deg,rgba(224,75,95,.2),rgba(224,75,95,.06));color:#ffb6c0}.acoes-escudo-topo #limpar-historico:hover{background:#8b2635}.acoes-escudo-topo button:disabled{opacity:.5;cursor:wait}
+/* V95 — Abismo: quatro mini fichas, mensagens em guia própria. */
+body[data-rpg="abismo"][data-master-page="lista"] .escudo-campanha{grid-template-columns:230px minmax(0,1fr);gap:20px}
+body[data-rpg="abismo"][data-master-page="lista"] .escudo-campanha>section{min-width:0}
+body[data-rpg="abismo"][data-master-page="lista"] #resumos-campanha{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+body[data-rpg="abismo"][data-master-page="lista"] #resumos-campanha .resumo-jogador{min-width:0;padding:14px}
+body[data-rpg="abismo"][data-master-page="lista"] #resumos-campanha .resumo-jogador>header{grid-template-columns:52px minmax(0,1fr);gap:10px;min-height:66px}
+body[data-rpg="abismo"][data-master-page="lista"] #resumos-campanha header img,
+body[data-rpg="abismo"][data-master-page="lista"] #resumos-campanha .resumo-foto-vazia{width:52px;height:66px}
+body[data-rpg="abismo"][data-master-page="lista"] #resumos-campanha h3{font-size:.9rem}
+body[data-rpg="abismo"][data-master-page="lista"] #resumos-campanha .resumo-atributos{gap:3px}
+body[data-rpg="abismo"][data-master-page="lista"] #resumos-campanha header p{overflow-wrap:anywhere}
+body[data-rpg="abismo"][data-master-page="lista"] .escudo-resumo-topo{flex-wrap:wrap}
+body[data-rpg="abismo"][data-master-page="lista"] .acoes-escudo-topo{flex-wrap:wrap}
+.painel-mensagens-v95[hidden],.badge-mensagens-v95[hidden]{display:none!important}
+.painel-mestre-abas button[data-painel="mensagens"]{display:inline-flex;align-items:center;gap:9px}
+.badge-mensagens-v95{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:999px;background:#c12d47;color:#fff;font:800 .72rem system-ui;box-shadow:0 0 12px #c12d4740}
+.painel-mestre-abas button:focus-visible,.painel-mensagens-v95 button:focus-visible{outline:2px solid var(--destaque,#55caff);outline-offset:-3px}
+.mensagens-layout-v95{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:24px;align-items:start}
+.mensagens-compor-v95{min-width:0;border:1px solid #294452;background:rgba(5,12,18,.92);padding:22px}
+.mensagens-compor-v95>header small{color:var(--destaque,#55caff);font-size:.65rem;letter-spacing:.16em;text-transform:uppercase}
+.mensagens-compor-v95 h2{font:700 1.3rem var(--fonte,Georgia);margin:8px 0 22px}
+.mensagens-compor-v95 .compor-v61{margin:0}
+.mensagens-compor-v95 .compor-v61 textarea{min-height:180px}
+.mensagens-compor-v95 .compor-v61 footer{flex-wrap:wrap}
+.mensagens-compor-v95 .compor-v61 output{flex:1 1 100%;overflow-wrap:anywhere}
+.mensagens-compor-v95 .enviar-v61{width:100%}
+.mensagens-ajuda-v95{margin:18px 0 0;color:#96a8b8;line-height:1.6;font-size:.75rem}
+#mensagens-central-v95{min-width:0}
+.painel-mensagens-v95 .central-mensagens-v61{position:static;max-height:none;min-width:0}
+.painel-mensagens-v95 .central-mensagens-v61>header{position:relative;padding-right:115px}
+.mensagens-atualizar-v95{position:absolute;right:16px;top:22px;border:1px solid #345466;background:#0b1923;color:#c6e8f5;padding:8px 10px;cursor:pointer;border-radius:4px}
+.painel-mensagens-v95 .central-lista-v61{min-height:260px;max-height:70vh;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.painel-mensagens-v95 .mensagem-v61 p{white-space:pre-wrap;overflow-wrap:anywhere}
+#mensagens-status-v95{color:#f0bd81;font-size:.85rem;overflow-wrap:anywhere}
+.sr-mensagens-v95{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+@media(max-width:1199px){
+ body[data-rpg="abismo"][data-master-page="lista"] .escudo-campanha{grid-template-columns:210px minmax(0,1fr)}
+ body[data-rpg="abismo"][data-master-page="lista"] #resumos-campanha{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:900px){
+ body[data-rpg="abismo"][data-master-page="lista"] .escudo-campanha{grid-template-columns:minmax(0,1fr)}
+ body[data-rpg="abismo"][data-master-page="lista"] .historico-mestre{position:static;max-height:300px}
+ body[data-rpg="abismo"][data-master-page="lista"] #resumos-campanha{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .mensagens-layout-v95{grid-template-columns:minmax(0,1fr)}
+ .mensagens-compor-v95 .compor-v61 textarea{min-height:110px}
+}
+@media(max-width:560px){
+ body[data-rpg="abismo"][data-master-page="lista"] #resumos-campanha{grid-template-columns:minmax(0,1fr)}
+ .mensagens-compor-v95{padding:16px}
+ .painel-mensagens-v95 .central-mensagens-v61>header{padding-right:16px}
+ .mensagens-atualizar-v95{position:static;margin-top:12px}
+ .painel-mensagens-v95 .central-filtros-v61{flex-wrap:wrap}
+}
 .confrontos-escudo{margin-bottom:34px;border:1px solid #3c4650;background:rgba(5,8,12,.68);padding:18px}.confrontos-escudo>.escudo-resumo-topo{margin-bottom:14px}.confrontos-escudo small{color:var(--destaque,#55caff);text-transform:uppercase;letter-spacing:.15em}.lista-confrontos-ativos{display:grid;gap:10px}.confronto-ativo-card{display:grid;grid-template-columns:1fr auto;align-items:center;gap:18px;border:1px solid #39434c;background:linear-gradient(135deg,#15191e,#090b0e);padding:15px}.confronto-ativo-card h3{margin:5px 0;font:700 1.05rem var(--fonte,Georgia)}.confronto-ativo-card p,.sem-confronto{margin:0;color:#929da8;font-size:.75rem}.confronto-ativo-card a{border:1px solid var(--destaque,#55caff);padding:10px 13px;color:#fff;text-decoration:none;font-weight:800;font-size:.75rem}.confronto-ativo-card a:hover{background:rgba(85,202,255,.18)}body[data-rpg="marvel"] .confronto-ativo-card a{border-color:#ff3948}@media(max-width:650px){.confronto-ativo-card{grid-template-columns:1fr}.confronto-ativo-card a{text-align:center}}

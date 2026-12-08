@@ -3,7 +3,8 @@
   "private": true,
   "devDependencies": { "happy-dom": "21.0.4", "@electric-sql/pglite": "0.6.2" },
   "scripts": {
-    "test": "node --test ficha-interacoes-v90.test.mjs racas-visuais-v89.test.cjs favicon-v91.test.cjs vontade-humana-v92.sql.test.mjs ghoul-passivas-v93.test.cjs",
+    "test": "node --test ficha-interacoes-v90.test.mjs racas-visuais-v89.test.cjs favicon-v91.test.cjs vontade-humana-v92.sql.test.mjs ghoul-passivas-v93.test.cjs mensagens-mestre-v95.test.mjs",
+    "test:mensagens": "node --test mensagens-mestre-v95.test.mjs",
     "test:interacoes": "node --test ficha-interacoes-v90.test.mjs",
     "test:sql": "node --test vontade-humana-v92.sql.test.mjs"
   }

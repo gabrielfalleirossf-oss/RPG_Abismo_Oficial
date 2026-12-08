@@ -1,11 +1,13 @@
 window.iniciarPainelMestreV7=async function(){
   const auth=window.RPG_AUTH,qs=new URLSearchParams(location.search),campanha=qs.get("campanha")||"Testes",rpg=document.body.dataset.rpg;
-  if(auth?.perfil!=="mestre")return;
-  const estilo=document.createElement("link");estilo.rel="stylesheet";estilo.href="../../../mestre-painel-v7.css?v=65";document.head.appendChild(estilo);const estiloConfronto=document.createElement("link");estiloConfronto.rel="stylesheet";estiloConfronto.href="../../../confronto-v9.css?v=36";document.head.appendChild(estiloConfronto);
+  if(auth?.perfil!=="mestre"||document.querySelector(".painel-mestre-abas"))return;
+  const mensagensEmGuia=rpg==="abismo";
+  const estilo=document.createElement("link");estilo.rel="stylesheet";estilo.href="../../../mestre-painel-v7.css?v=95";document.head.appendChild(estilo);const estiloConfronto=document.createElement("link");estiloConfronto.rel="stylesheet";estiloConfronto.href="../../../confronto-v9.css?v=36";document.head.appendChild(estiloConfronto);
   const main=document.querySelector(".pagina-mestre"),grade=document.querySelector("#grade-mestre"),cabecalho=document.querySelector(".mestre-cabecalho");
   const nav=document.createElement("nav");nav.className="painel-mestre-abas";nav.setAttribute("aria-label","Área da campanha");
-  for(const [chave,nome] of [["jogadores","Fichas dos jogadores"],["escudo","Escudo do Mestre"],["npcs","NPCs/Monstros"]]){
+  for(const [chave,nome] of [["jogadores","Fichas dos jogadores"],["escudo","Escudo do Mestre"],["npcs","NPCs/Monstros"],...(mensagensEmGuia?[["mensagens","Mensagens"]]:[])]){
     const b=document.createElement("button");b.type="button";b.dataset.painel=chave;b.textContent=nome;nav.appendChild(b);
+    if(chave==="mensagens"){const badge=document.createElement("span");badge.className="badge-mensagens-v95";badge.hidden=true;badge.setAttribute("aria-hidden","true");b.appendChild(badge);b.setAttribute("aria-controls","painel-mensagens-v95")}
   }
   cabecalho.after(nav);
   const escudo=document.createElement("section");escudo.className="escudo-campanha";escudo.hidden=true;
@@ -14,6 +16,13 @@ window.iniciarPainelMestreV7=async function(){
   const npcs=document.createElement("section");npcs.className="painel-npcs";npcs.hidden=true;
   npcs.innerHTML='<header class="escudo-resumo-topo"><div><h2>NPCs e Monstros</h2><p>Fichas privadas do Mestre — sem limite de pontos.</p></div><button id="novo-npc" type="button">+ Criar ficha</button></header><div id="grade-npcs" class="resumos-campanha"></div>';
   main.appendChild(npcs);
+  const painelMensagens=mensagensEmGuia?document.createElement("section"):null;
+  if(painelMensagens){
+    painelMensagens.id="painel-mensagens-v95";painelMensagens.className="painel-mensagens-v95";painelMensagens.hidden=true;
+    painelMensagens.setAttribute("aria-label","Mensagens da campanha");
+    painelMensagens.innerHTML='<div class="mensagens-layout-v95"><section class="mensagens-compor-v95"><header><small>Comunicação da campanha</small><h2>Enviar recado</h2></header><div id="mensagens-compor-v95"></div><p class="mensagens-ajuda-v95">As notificações são limpas ao visualizar as mensagens nesta guia. A leitura do mestre não altera a leitura dos jogadores.</p></section><div id="mensagens-central-v95"><p class="mensagens-vazio-v61">Carregando mensagens…</p></div></div><p id="mensagens-status-v95" role="status" aria-live="polite"></p>';
+    main.appendChild(painelMensagens);
+  }
   const atributos=[["agilidade","AGI"],["forca","FOR"],["apt_magica","APT"],["presenca","PRE"],["resistencia","RES"]];
   function somPrevia(){try{const C=window.AudioContext||window.webkitAudioContext,ctx=new C(),t=ctx.currentTime,g=ctx.createGain();g.connect(ctx.destination);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.07,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.65);const o=ctx.createOscillator();o.connect(g);o.type=rpg==="abismo"?"triangle":"sawtooth";o.frequency.setValueAtTime(rpg==="abismo"?950:180,t);o.frequency.exponentialRampToValueAtTime(rpg==="abismo"?180:1250,t+.38);o.start(t);o.stop(t+.7)}catch{}}
   function espadasPreviaSvg(){return '<div class="espadas espadas-realistas"><svg viewBox="0 0 900 600"><defs><linearGradient id="aco-prev-v35"><stop stop-color="#4a5861"/><stop offset=".2" stop-color="#f4fbff"/><stop offset=".48" stop-color="#879aa5"/><stop offset=".72" stop-color="#fff"/><stop offset="1" stop-color="#394851"/></linearGradient><linearGradient id="ouro-prev-v35" x2="1" y2="1"><stop stop-color="#5a3410"/><stop offset=".35" stop-color="#e9c16f"/><stop offset=".58" stop-color="#fff0a8"/><stop offset="1" stop-color="#654017"/></linearGradient><linearGradient id="couro-prev-v35" x2="1" y2="1"><stop stop-color="#120b08"/><stop offset=".5" stop-color="#704529"/><stop offset="1" stop-color="#17100c"/></linearGradient></defs><g class="espada-svg espada-svg-esq"><path class="lamina-sombra" d="M438 302 96 72 64 32 111 54 468 278Z"/><path class="lamina" d="M438 302 96 72 64 32 111 54 468 278Z" fill="url(#aco-prev-v35)"/><path class="fio" d="M64 32 438 302 111 54Z"/><path class="sulco" d="M105 63 424 286"/><path class="guarda" d="M423 310 472 260 492 280 443 330Z" fill="url(#ouro-prev-v35)"/><path class="cabo" d="M452 321 535 402 506 432 424 348Z" fill="url(#couro-prev-v35)"/><path class="enrolamento" d="m447 326 29 6m-17 10 29 6m-18 10 29 6m-18 10 29 6m-18 10 28 6m-17 10 21 5"/><circle class="pomo" cx="521" cy="417" r="22" fill="url(#ouro-prev-v35)"/></g><g class="espada-svg espada-svg-dir"><path class="lamina-sombra" d="M462 302 804 72 836 32 789 54 432 278Z"/><path class="lamina" d="M462 302 804 72 836 32 789 54 432 278Z" fill="url(#aco-prev-v35)"/><path class="fio" d="M836 32 462 302 789 54Z"/><path class="sulco" d="M795 63 476 286"/><path class="guarda" d="M477 310 428 260 408 280 457 330Z" fill="url(#ouro-prev-v35)"/><path class="cabo" d="M448 321 365 402 394 432 476 348Z" fill="url(#couro-prev-v35)"/><path class="enrolamento" d="m453 326-29 6m17 10-29 6m18 10-29 6m18 10-29 6m18 10-28 6m17 10-21 5"/><circle class="pomo" cx="379" cy="417" r="22" fill="url(#ouro-prev-v35)"/></g><g class="faiscas-v35"><path d="M450 265v-55M420 275l-35-43M480 275l35-43M412 303h-58M488 303h58M425 327l-42 38M475 327l42 38"/></g></svg><em></em><strong>CONFRONTO</strong></div>'}
@@ -117,14 +126,22 @@ window.iniciarPainelMestreV7=async function(){
     };
     dialog.addEventListener("close",()=>dialog.remove(),{once:true});document.body.appendChild(dialog);dialog.showModal();
   }
-  nav.querySelectorAll("button").forEach(b=>b.onclick=async()=>{
+  async function abrirPainel(chave){
+    const b=nav.querySelector('[data-painel="'+chave+'"]');if(!b)return;
     tab=b.dataset.painel;nav.querySelectorAll("button").forEach(el=>{el.classList.toggle("ativa",el===b);el.setAttribute("aria-pressed",String(el===b))});
     grade.hidden=tab!=="jogadores";escudo.hidden=tab!=="escudo";npcs.hidden=tab!=="npcs";
-    cabecalho.querySelector("h1").textContent=tab==="jogadores"?"Fichas dos jogadores":tab==="escudo"?"Escudo do Mestre":"NPCs/Monstros";
-    cabecalho.querySelector("p").textContent=tab==="jogadores"?"Selecione um personagem para abrir a ficha completa.":tab==="escudo"?"Visão da campanha · atualização em tempo real.":"Crie e edite suas criaturas e personagens livremente.";
+    if(painelMensagens)painelMensagens.hidden=tab!=="mensagens";
+    cabecalho.querySelector("h1").textContent=tab==="jogadores"?"Fichas dos jogadores":tab==="escudo"?"Escudo do Mestre":tab==="mensagens"?"Mensagens da campanha":"NPCs/Monstros";
+    cabecalho.querySelector("p").textContent=tab==="jogadores"?"Selecione um personagem para abrir a ficha completa.":tab==="escudo"?"Visão da campanha · atualização em tempo real.":tab==="mensagens"?"Recados e conversas da campanha · atualização em tempo real.":"Crie e edite suas criaturas e personagens livremente.";
+    main.dataset.abaMestre=tab;
+    document.dispatchEvent(new CustomEvent("rpg:aba-mestre-alterada",{detail:{rpg,campanha,aba:tab}}));
     if(tab==="escudo")await atualizar();if(tab==="npcs")await carregarNpcs();
-  });
-  nav.querySelector("button").classList.add("ativa");
+  }
+  nav.querySelectorAll("button").forEach(b=>b.onclick=()=>abrirPainel(b.dataset.painel));
+  nav.querySelectorAll("button").forEach((b,i)=>{b.classList.toggle("ativa",i===0);b.setAttribute("aria-pressed",String(i===0))});
+  main.dataset.abaMestre=tab;
+  window.RPG_PAINEL_MESTRE={abrir:abrirPainel,get aba(){return tab}};
+  document.dispatchEvent(new CustomEvent("rpg:painel-mestre-pronto"));
   document.querySelector("#novo-npc").onclick=()=>location.href="../npc/index.html?campanha="+encodeURIComponent(campanha);document.querySelector("#restaurar-todos").onclick=restaurarTodos;document.querySelector("#limpar-historico").onclick=limparHistorico;document.querySelector("#testar-animacao").onclick=previsualizarAnimacao;document.querySelector("#atualizar-escudo").onclick=atualizar;document.querySelector("#mais-historico").onclick=()=>carregarHistorico(true);
   const canalRolagens=auth.cliente.channel("rolagens-mestre-"+rpg+"-"+campanha)
     .on("postgres_changes",{event:"INSERT",schema:"public",table:"rolagens_campanha",filter:"rpg=eq."+rpg},payload=>{
