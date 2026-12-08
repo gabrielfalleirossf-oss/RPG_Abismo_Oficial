@@ -97,8 +97,8 @@ test('both Abismo pages load new module and cache-busted resource entrypoints', 
     const text = fs.readFileSync(path.join(ROOT, file), 'utf8');
     assert.ok(text.includes('racas-visuais-v89.css?v=89'));
     assert.ok(text.includes('racas-visuais-v89.js?v=89'));
-    assert.ok(text.includes(`${script}?v=90`));
-    assert.ok(fs.readFileSync(path.join(ROOT, script), 'utf8').includes('ficha-recursos.js?v=90'));
+    assert.ok(text.includes(`${script}?v=91`));
+    assert.ok(fs.readFileSync(path.join(ROOT, script), 'utf8').includes('ficha-recursos.js?v=91'));
   }
   for (const file of ['marvel/jogadores/ficha/index.html', 'marvel/mestre/ficha/index.html']) assert.ok(!fs.readFileSync(path.join(ROOT, file), 'utf8').includes('racas-visuais-v89'));
 });

@@ -41,3 +41,34 @@ body[data-rpg="abismo"][data-transparencia-ficha="0"] :is(.ficha-coluna, .painel
 #fantasma-ficha-v90:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
 .usar-habilidade[aria-busy="true"], .estado-racial-v86 button[aria-busy="true"] { cursor: wait; }
 @media (max-width: 700px) { #fantasma-ficha-v90 { right: 10px; top: 238px; width: 44px; height: 44px; } }
+
+/* V91: compact stage art replaces the generic active-Kagune symbol. */
+.lista-efeitos-v87 .efeito-ativo-v87.mini-kagune-v91 {
+  width: 114px;
+  height: 38px;
+  border-radius: 7px;
+  background: #08090e;
+  box-shadow: 0 0 12px #d52b4245;
+}
+.lista-efeitos-v87 .mini-kagune-v91::after { border-radius: 9px; }
+.mini-kagune-v91 img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 6px;
+}
+.mini-kagune-v91 small {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  display: grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  border: 1px solid #f25c72;
+  border-radius: 50%;
+  background: #15080d;
+  color: #fff;
+  font: 800 10px/1 Inter, sans-serif;
+}

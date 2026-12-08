@@ -27,7 +27,7 @@ window.iniciarRecursosFicha=async function(){
   const trocar=nome=>{if(editando&&!confirm("Cancelar a edição atual e trocar de aba?"))return;if(editando)cancelarEdicao();abaAtiva=nome;document.querySelectorAll(".painel-recurso-ficha").forEach(p=>p.hidden=p.id!==`painel-${nome}`);abas.querySelectorAll(".ficha-aba").forEach(b=>b.classList.toggle("ativa",b.dataset.aba===nome))};
   abas.querySelectorAll(".ficha-aba").forEach(b=>b.addEventListener("click",()=>trocar(b.dataset.aba)));
   async function urlFoto(path){if(!path)return "";const {data}=await auth.cliente.storage.from("personagens").createSignedUrl(path,3600);return data?.signedUrl||""}
-  function kaguneAtiva(){return personagem?.estado_racial?.kagune_ativa===true||personagem?.estado_racial?.kagune_ativa==="true"||personagem?.raca==="Ghoul"&&Number(personagem?.etapa_raca)>=3}
+  function kaguneAtiva(){return personagem?.raca==="Ghoul"&&(personagem?.estado_racial?.kagune_ativa===true||personagem?.estado_racial?.kagune_ativa==="true"||Number(personagem?.etapa_raca)>=3)}
   function atualizarBotoesKagune(){
     const permanente=personagem?.raca==="Ghoul"&&Number(personagem.etapa_raca)>=3;
     document.querySelectorAll('.cartao-habilidade[data-chave-racial="controle-kagune"] .usar-habilidade').forEach(botao=>{
@@ -43,7 +43,18 @@ window.iniciarRecursosFicha=async function(){
     let painel=coluna.querySelector(".efeitos-combate-v87");if(!painel){painel=document.createElement("section");painel.className="efeitos-combate-v87";painel.innerHTML='<header><span>Passivas e efeitos ativos</span><small>Estado atual</small></header><div class="lista-efeitos-v87"></div>';const cabecalho=coluna.querySelector(".identidade-cabecalho");cabecalho?.after(painel)}
     const lista=painel.querySelector(".lista-efeitos-v87"),ativos=(habilidades||[]).filter(habilidadeAtiva);lista.replaceChildren();
     if(!ativos.length){const vazio=document.createElement("span");vazio.className="efeitos-vazio-v87";vazio.textContent="Nenhuma passiva ou habilidade ativa.";lista.appendChild(vazio);return}
-    ativos.forEach(h=>{const passiva=h.passiva===true||h.tipo_uso==="passiva",icone=document.createElement("span");icone.className=`efeito-ativo-v87 ${passiva?"passiva":"habilidade"} ${h.origem_habilidade==="racial"?"racial":""} ${h.chave_racial==="controle-kagune"?"kagune":""}`;icone.textContent=simboloHabilidade(h);icone.title=`${h.nome} — ${passiva?"passiva ativa":"habilidade ativa"}`;icone.setAttribute("role","img");icone.setAttribute("aria-label",icone.title);lista.appendChild(icone)})
+    ativos.forEach(h=>{
+      const passiva=h.passiva===true||h.tipo_uso==="passiva",icone=document.createElement("span"),arte=window.RPG_VISUAIS_RACIAIS?.arteHabilidade(h,personagem);
+      icone.className=`efeito-ativo-v87 ${passiva?"passiva":"habilidade"} ${h.origem_habilidade==="racial"?"racial":""} ${h.chave_racial==="controle-kagune"?"kagune":""}`;
+      icone.title=`${h.nome} — ${passiva?"passiva ativa":"habilidade ativa"}`;
+      if(arte){
+        icone.classList.add("mini-kagune-v91");icone.dataset.kagunes=String(arte.quantidade);
+        const imagem=document.createElement("img");imagem.src=arte.url;imagem.alt="";imagem.setAttribute("aria-hidden","true");imagem.decoding="async";
+        const quantidade=document.createElement("small");quantidade.textContent=String(arte.quantidade);quantidade.setAttribute("aria-hidden","true");
+        icone.append(imagem,quantidade);icone.title=`${h.nome} — ${arte.quantidade} Kagune${arte.quantidade>1?"s":""} exposta${arte.quantidade>1?"s":""}${Number(personagem.etapa_raca)>=3?" · forma permanente":""}`;
+      }else icone.textContent=simboloHabilidade(h);
+      icone.setAttribute("role","img");icone.setAttribute("aria-label",icone.title);lista.appendChild(icone);
+    })
   }
   async function definirHabilidadeAtiva(h,novaAtiva,botao){
     botao.disabled=true;const {error}=await auth.cliente.rpc("definir_habilidade_ativa",{habilidade_alvo:h.id,nova_ativa:novaAtiva});botao.disabled=false;
@@ -166,7 +177,7 @@ window.iniciarRecursosFicha=async function(){
     const atualizada=e.detail;if(atualizada?.id!==id)return;
     const trocarArte=(atualizada.raca!==undefined&&atualizada.raca!==personagem.raca)||(atualizada.etapa_raca!==undefined&&atualizada.etapa_raca!==personagem.etapa_raca);
     personagem={...personagem,...atualizada};window.RPG_VISUAIS_RACIAIS?.aplicar(personagem);
-    if(trocarArte)carregarHabilidades();else renderizarEfeitosCombate();atualizarBotoesKagune();
+    renderizarEfeitosCombate();if(trocarArte)carregarHabilidades();atualizarBotoesKagune();
   });
   if(!ehMestre)configurarDescricao(personagem,urlFoto,mostrarMensagem);else{const foto=await urlFoto(personagem.foto_path),preview=painelDesc.querySelector("#foto-descricao-mestre");if(foto&&preview)preview.src=foto;document.querySelector("#editar-personagem")?.addEventListener("click",alternarEdicao);painelDesc.querySelector("#editar-identidade-mestre")?.addEventListener("click",editarDescricao)}
   await Promise.all([carregarHabilidades(),carregarItens()]);configurarResetMestre();trocar("combate");

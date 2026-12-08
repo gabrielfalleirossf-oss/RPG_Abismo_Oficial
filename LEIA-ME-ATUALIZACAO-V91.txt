@@ -1,0 +1,27 @@
+ABISMO — Miniatura da Kagune ativa + logo na guia do navegador
+
+Atualização sobre a V90 (fantasminha e ações sem recarregar).
+
+1. Extraia este ZIP em uma pasta separada.
+2. Copie seu conteúdo para a raiz da pasta local RPG_Abismo_Oficial.
+   Preserve as subpastas e substitua os arquivos de mesmo nome.
+   Não apague o restante do projeto.
+3. Faça o commit no GitHub Desktop:
+   Adiciona miniatura da Kagune ativa e favicon do Abismo
+4. Clique em Push origin e aguarde a implantação da Cloudflare.
+5. Abra uma nova guia do site. Use Ctrl + F5 uma vez se necessário.
+
+Não precisa executar SQL ou enviar imagens para o Supabase.
+Este pacote não publica o site automaticamente.
+
+A miniatura fica no painel de passivas abaixo do retrato e mostra
+a quantidade de Kagunes expostas. Some ao recolher e permanece
+na quarta forma. O retrato e as ações sem recarregamento são mantidos.
+
+A guia usa a logo original do Abismo nas páginas de entrada,
+login e Abismo. Os novos ícones estão em assets/icons/.
+
+45 testes automatizados passaram com dados simulados. Falta conferir
+a aparência no navegador após publicar.
+
+Detalhes: docs/MINIATURA-E-FAVICON-V91.md

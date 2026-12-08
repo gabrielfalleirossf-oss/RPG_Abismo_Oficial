@@ -203,3 +203,34 @@ test('master: editing with Kagune active does not store racial bonuses a second 
   await until(()=>!f.d.body.classList.contains('edicao-direta-mestre'));assert.equal(perception(),'+10');assert.equal(f.row.bonus_pericias['Percepção'],3);assert.equal(f.row.presenca,3);assert.equal(f.reloads,0);
  }finally{await f.close()}
 });
+for(const role of ['jogador','mestre']) {
+ test(`${role}: active-Kagune miniature appears below portrait and disappears on retraction without reload`,async()=>{
+  const f=await fixture(role);try{
+   const photo=f.d.querySelector('#foto-ficha'),roll=f.d.querySelector('#resultado-dados');roll.textContent='Total: 16';
+   assert.equal(f.d.querySelector('.mini-kagune-v91'),null);
+   f.d.querySelector('[data-aba="habilidades"]').click();const button=f.d.querySelector('[data-chave-racial="controle-kagune"] .usar-habilidade');button.click();
+   await until(()=>!button.disabled&&f.d.querySelector('.mini-kagune-v91 img'));
+   const miniature=f.d.querySelector('.mini-kagune-v91');assert.equal(miniature.dataset.kagunes,'1');assert.match(miniature.querySelector('img').src,/expor-kagune-1\.webp$/);
+   assert.equal(miniature.closest('.efeitos-combate-v87').previousElementSibling.className,'identidade-cabecalho');assert.match(miniature.getAttribute('aria-label'),/1 Kagune exposta/);
+   assert.equal(f.d.querySelector('#foto-ficha'),photo);assert.equal(roll.textContent,'Total: 16');assert.equal(f.d.querySelector('#painel-habilidades').hidden,false);
+   button.click();await until(()=>!button.disabled&&!f.d.querySelector('.mini-kagune-v91'));assert.equal(f.reloads,0);assert.deepEqual(f.errors,[]);
+  }finally{await f.close()}
+ });
+ test(`${role}: miniature uses each stage and remains visible for the permanent fourth form`,async()=>{
+  const f=await fixture(role);try{
+   for(let stage=0;stage<4;stage++){
+    f.row.etapa_raca=stage;f.row.estado_racial={kagune_ativa:stage<3};f.api.atualizar(f.row);
+    const miniature=f.d.querySelector('.mini-kagune-v91');assert.ok(miniature);assert.equal(miniature.dataset.kagunes,String(stage+1));assert.match(miniature.querySelector('img').src,new RegExp(`expor-kagune-${stage+1}\\.webp$`));
+   }
+   assert.match(f.d.querySelector('.mini-kagune-v91').title,/permanente/);assert.equal(f.reloads,0);
+  }finally{await f.close()}
+ });
+ test(`${role}: removing Kagune effect keeps other active-ability icons`,async()=>{
+  const f=await fixture(role);try{
+   const common=[...f.d.querySelectorAll('.cartao-habilidade')].find(x=>x.querySelector('h2').textContent==='Barreira').querySelector('.usar-habilidade');common.click();await until(()=>common.textContent==='Desativar habilidade'&&!common.disabled);
+   f.row.estado_racial={kagune_ativa:true};f.api.atualizar(f.row);assert.ok(f.d.querySelector('.mini-kagune-v91'));
+   f.row.estado_racial={kagune_ativa:false};f.api.atualizar(f.row);assert.equal(f.d.querySelector('.mini-kagune-v91'),null);
+   assert.ok([...f.d.querySelectorAll('.efeito-ativo-v87')].some(x=>x.title.includes('Barreira')));assert.equal(f.reloads,0);
+  }finally{await f.close()}
+ });
+}
