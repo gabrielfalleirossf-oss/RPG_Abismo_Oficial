@@ -3,6 +3,7 @@
 if(window.__RPG_SISTEMA_RACIAL_V87__)return;window.__RPG_SISTEMA_RACIAL_V87__=true;
 const qs=new URLSearchParams(location.search),id=qs.get("id");
 let auth=null,personagem=null,confronto=null,canal=null,processandoTurno=false,turnoPendente=false,alterandoKagune=false,iniciandoSessao=false;
+let resolverPronto;const pronto=new Promise(resolve=>{resolverPronto=resolve});
 const mestre=()=>auth?.perfil==="mestre";
 const numero=v=>Number(v)||0;
 const ativa=p=>p?.estado_racial?.kagune_ativa===true||p?.estado_racial?.kagune_ativa==="true";
@@ -53,7 +54,7 @@ async function autorizarAcao(tipo,detalhe=null){
   try{await buscarPersonagem()}catch(e){mensagem(e.message);return false}
   if(personagem?.raca!=="Ghoul")return true;
   if(tipo==="habilidade"&&detalhe?.chave_racial==="vontade-humana")return numero(personagem.etapa_raca)>=2;
-  if(tipo==="habilidade"&&detalhe?.chave_racial==="salto-kagune"&&!ativa(personagem)&&numero(personagem.etapa_raca)<3){mensagem("O Salto de Kagune exige que as Kagunes estejam expostas.");return false}
+  if(tipo==="habilidade"&&detalhe?.chave_racial==="salto-kagune"&&!ativa(personagem)){mensagem("O Salto de Kagune exige que as Kagunes estejam expostas.");return false}
   if(numero(personagem.etapa_raca)>=2){await window.RPG_VONTADE_HUMANA?.atualizarStatus();if(window.RPG_VONTADE_HUMANA?.ativa)return true}
   const sanidade=numero(personagem.sanidade_atual),etapa=numero(personagem.etapa_raca);
   if(sanidade<=0){mensagem(`O instinto tomou ${personagem.nome}: com Sanidade zerada não é possível ${tipo==="defesa"?"se defender":tipo==="item"?"usar itens":"usar habilidades"}.`);return false}
@@ -67,14 +68,18 @@ async function alternarKagune(){
   try{
   await buscarPersonagem();if(personagem.raca!=="Ghoul")return;
   const estavaAtiva=ativa(personagem),etapa=numero(personagem.etapa_raca),sanidade=numero(personagem.sanidade_atual);
-  if(etapa>=3){mensagem("Na forma de Quatro Kagunes, os bônus são permanentes e a Sanidade permanece zerada.");return}
+  if(etapa>=3){
+    const {data,error}=await auth.cliente.rpc("obter_configuracao_ghoul_v94",{personagem_alvo:id});
+    if(error||data?.versao!==94||!data.ok){mensagem("Atualização do banco pendente: execute database/GHOUL-CORRECAO-COMPLETA-V94-EXECUTAR.sql no Supabase antes de controlar as quatro Kagunes.");return}
+    if(!estavaAtiva&&!confirm("Expor as quatro Kagunes zerará sua Sanidade. Os bônus já são permanentes mesmo com elas recolhidas. Continuar?"))return;
+  }
   if(etapa>=2)await window.RPG_VONTADE_HUMANA?.atualizarStatus();
   const humana=window.RPG_VONTADE_HUMANA?.ativa===true;
   if(sanidade<=0&&!humana){mensagem("Com a Sanidade zerada, o Ghoul perdeu o controle e não consegue manipular suas Kagunes.");return}
   let aprovado=humana;if(!humana&&estavaAtiva&&etapa===2){aprovado=await testeVontade(17,"recolher as três Kagunes");if(!aprovado){mensagem("A fera resistiu: as três Kagunes continuam expostas.");return}}else if(!humana&&sanidade<30){aprovado=await testeVontade(15,estavaAtiva?"recolher a Kagune":"expor a Kagune");if(!aprovado){mensagem("O instinto Ghoul venceu o teste de controle.");return}}
   const {data,error}=await auth.cliente.rpc("alternar_kagune",{personagem_alvo:id,teste_aprovado:aprovado});if(error){mensagem(error.message);return}
   gravado=true;await sincronizarFicha();
-  mensagem(data?.ativa?`${data.quantidade} Kagune${data.quantidade>1?"s":""} exposta${data.quantidade>1?"s":""}. Bônus raciais ativados.`:"Kagunes recolhidas. Bônus temporários desativados.",true);
+  mensagem(data?.ativa?(etapa>=3?"Quatro Kagunes expostas. Sanidade zerada; bônus raciais permanentes mantidos.":`${data.quantidade} Kagune${data.quantidade>1?"s":""} exposta${data.quantidade>1?"s":""}. Bônus raciais ativados.`):(etapa>=3?"Kagunes recolhidas. Bônus permanentes mantidos; Sanidade pode ser recuperada normalmente, sem devolução automática.":"Kagunes recolhidas. Bônus temporários desativados."),true);
   }catch(erro){mensagem(`${gravado?"A Kagune foi alterada, mas a ficha não pôde ser atualizada: ":"Não foi possível controlar a Kagune: "}${erro.message}`)}
   finally{alterandoKagune=false;painelEstado()}
 }
@@ -108,9 +113,9 @@ function painelEstado(){
   const garantirBotao=()=>{if(!botao){botao=document.createElement("button");botao.type="button";p.appendChild(botao)}return botao};
   if(personagem.raca==="Ghoul"){
     const etapa=numero(personagem.etapa_raca),ligada=ativa(personagem),qtd=ligada?numero(personagem.estado_racial?.kagunes_expostas)||etapa+1:0,permanente=etapa>=3;
-    titulo.textContent="ESTADO DA KAGUNE";nome.textContent=permanente?"Predador completo":ligada?`${qtd} Kagune${qtd>1?"s":""} exposta${qtd>1?"s":""}`:"Kagune recolhida";
-    detalhe.textContent=permanente?"Bônus raciais permanentes · Sanidade zerada":ligada?"Bônus ativos · −5 Sanidade no início do turno":"Bônus raciais adormecidos";
-    garantirBotao();botao.textContent=permanente?"Forma permanente":ligada?"Recolher Kagune":"Expor Kagune";botao.disabled=permanente||alterandoKagune;botao.setAttribute("aria-busy",String(alterandoKagune));botao.setAttribute("aria-pressed",String(ligada||permanente));botao.onclick=alternarKagune;
+    titulo.textContent="ESTADO DA KAGUNE";nome.textContent=ligada?`${qtd} Kagune${qtd>1?"s":""} exposta${qtd>1?"s":""}`:permanente?"Quatro Kagunes recolhidas":"Kagune recolhida";
+    detalhe.textContent=permanente?(ligada?"Bônus permanentes · Sanidade zerada pela exposição":"Bônus permanentes · evoluir não zera Sanidade; expor as quatro zera"):ligada?"Bônus ativos · −5 Sanidade no início do turno":"Bônus raciais adormecidos";
+    garantirBotao();botao.textContent=ligada?"Recolher Kagune":permanente?"Expor 4 Kagunes · zera Sanidade":"Expor Kagune";botao.disabled=alterandoKagune;botao.setAttribute("aria-busy",String(alterandoKagune));botao.setAttribute("aria-pressed",String(ligada));botao.onclick=alternarKagune;
   }else if(personagem.raca==="Uchiha"){
     const etapa=numero(personagem.etapa_raca),nomes=["Sharingan adormecido","Sharingan de Um Tomoe","Cópia Carmesim","Cópia Carmesim Aprimorada","Mangekyou Sharingan"];
     titulo.textContent="ESTADO OCULAR";nome.textContent=nomes[etapa]||"Linagem Uchiha";
@@ -122,19 +127,25 @@ function painelEstado(){
 
 async function processarTurno(){
   if(!confronto?.id)return;if(processandoTurno){turnoPendente=true;return}processandoTurno=true;
-  try{const {data,error}=await auth.cliente.rpc("processar_turno_racial",{confronto_alvo:confronto.id});if(error)throw error;if(data?.personagem_id===id){await sincronizarFicha();mensagem(`Instinto Ghoul: +${data.vida_recuperada??2} Vida${data.vontade_humana?" · Vontade Humana impediu a perda de Sanidade":data.sanidade_perdida>0?` e −${data.sanidade_perdida} Sanidade`:data.sanidade_perdida===undefined&&data.kagune_ativa?" e −5 Sanidade":""}.`,true)}}catch(erro){mensagem(erro.message)}finally{processandoTurno=false;window.dispatchEvent(new CustomEvent("rpg:confronto-racial-atualizado"));if(turnoPendente){turnoPendente=false;queueMicrotask(processarTurno)}}
+  try{
+    const config=await auth.cliente.rpc("obter_configuracao_ghoul_v94",{personagem_alvo:id});
+    if(config.error||config.data?.versao!==94||!config.data.ok){mensagem("Atualização do banco pendente: execute GHOUL-CORRECAO-COMPLETA-V94-EXECUTAR.sql. Os efeitos automáticos antigos não serão executados por esta ficha.");return}
+    if(!confronto?.id)return;
+    const {data,error}=await auth.cliente.rpc("processar_turno_racial",{confronto_alvo:confronto.id});if(error)throw error;if(data?.personagem_id===id){await sincronizarFicha();mensagem(`Instinto Ghoul: +${data.vida_recuperada??2} Vida${data.vontade_humana?" · Vontade Humana impediu a perda de Sanidade":data.sanidade_perdida>0?` e −${data.sanidade_perdida} Sanidade`:data.sanidade_perdida===undefined&&data.kagune_ativa?" e −5 Sanidade":""}.`,true)}
+  }catch(erro){mensagem(erro.message)}finally{processandoTurno=false;window.dispatchEvent(new CustomEvent("rpg:confronto-racial-atualizado"));if(turnoPendente){turnoPendente=false;queueMicrotask(processarTurno)}}
 }
 async function observarCombate(){
   const {data}=await auth.cliente.from("confrontos").select("*").eq("ativo",true).or(`personagem_a_id.eq.${id},personagem_b_id.eq.${id}`).order("criado_em",{ascending:false}).limit(1).maybeSingle();confronto=data;if(confronto)processarTurno();
   canal=auth.cliente.channel(`racial-v86-${id}`).on("postgres_changes",{event:"*",schema:"public",table:"confrontos",filter:`rpg=eq.${personagem.rpg}`},payload=>{const novo=payload.new;if(!novo||(novo.id!==confronto?.id&&novo.personagem_a_id!==id&&novo.personagem_b_id!==id))return;confronto=novo.ativo?novo:null;window.dispatchEvent(new CustomEvent("rpg:confronto-racial-atualizado"));return processarTurno()}).subscribe();
 }
 async function iniciar(){
-  if(document.body.dataset.rpg!=="abismo"||!id)return;auth=await esperar();
-  try{await buscarPersonagem();const {error}=await auth.cliente.rpc("sincronizar_habilidades_raciais",{personagem_alvo:id});if(error)throw error;await buscarPersonagem();window.dispatchEvent(new CustomEvent("rpg:habilidade-adicionada",{detail:{personagem_id:id}}))}catch(e){console.error("Sistema racial V87:",e);mensagem(/sincronizar_habilidades_raciais/.test(e.message||"")?"Execute o arquivo RACAS-HABILIDADES-V87 no Supabase antes de usar o sistema racial.":e.message);return}
+  if(document.body.dataset.rpg!=="abismo"||!id){resolverPronto(false);return}auth=await esperar();
+  try{await buscarPersonagem();const {error}=await auth.cliente.rpc("sincronizar_habilidades_raciais",{personagem_alvo:id});if(error)throw error;await buscarPersonagem();window.dispatchEvent(new CustomEvent("rpg:habilidade-adicionada",{detail:{personagem_id:id}}))}catch(e){console.error("Sistema racial:",e);mensagem(/sincronizar_habilidades_raciais/.test(e.message||"")?"Execute GHOUL-CORRECAO-COMPLETA-V94-EXECUTAR.sql no Supabase (requer V92).":e.message);resolverPronto(false);return}
+  resolverPronto(true);
   painelEstado();observarCombate();
 }
 window.addEventListener("rpg:ficha-atualizada",e=>{if(e.detail?.id===id){personagem={...personagem,...e.detail};painelEstado()}});
 window.addEventListener("rpg:progressao-pronta",painelEstado);
-window.RPG_RACIAL={autorizarAcao,alternarKagune,abrirCopia,testeVontade,iniciarSessao,get personagem(){return personagem},get ocupado(){return alterandoKagune}};
+window.RPG_RACIAL={autorizarAcao,alternarKagune,abrirCopia,testeVontade,iniciarSessao,pronto,get personagem(){return personagem},get ocupado(){return alterandoKagune}};
 document.addEventListener("DOMContentLoaded",iniciar);
 })();

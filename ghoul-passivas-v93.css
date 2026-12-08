@@ -4,3 +4,6 @@
 .passiva-condicional-inativa-v93 .habilidade-selo-v85.uso{color:#aeb4c1;border-color:#62636d;background:#171920e6}
 .cartao-habilidade.passiva-v86 .usar-habilidade:disabled{cursor:default;opacity:1;color:#b8c3d0}
 .cartao-habilidade.passiva-v86:not(.passiva-condicional-inativa-v93) .usar-habilidade:disabled{color:#e1c8cb;border-color:#ad6270}
+.ghoul-banco-v94{border:1px solid #d4a15e;border-left:4px solid #d4a15e;background:#211911ee;color:#eee2d1;padding:1rem;margin-bottom:1.25rem;line-height:1.5}
+.ghoul-banco-v94 strong{color:#ffd396}.ghoul-banco-v94 p{margin:.65rem 0}.ghoul-banco-v94 code{display:block;overflow-wrap:anywhere;color:#fff;font-size:.85rem}.ghoul-banco-v94 button{border:1px solid #a78556;background:#342516;color:#fff;padding:.6rem 1rem;cursor:pointer}.ghoul-banco-v94 button:focus-visible{outline:2px solid white;outline-offset:3px}
+.ghoul-resumo-v94{display:block;margin-top:.5rem;color:#aeb8c5;font-size:.8rem;letter-spacing:.02em}

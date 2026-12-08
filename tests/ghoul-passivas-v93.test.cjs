@@ -37,6 +37,6 @@ test('V93: Vontade Humana suspende restrições, sem desligar regeneração ou P
  assert.equal(f.api.ativa(h('predador-completo'),{raca:'Ghoul',etapa_raca:3}),true);
 });
 test('V93: somente as duas fichas Abismo carregam o módulo e CSS próprios',()=>{
- for(const file of ['rpg/jogadores/ficha/index.html','rpg/mestre/ficha/index.html']){const html=fs.readFileSync(path.join(ROOT,file),'utf8');assert.ok(html.includes('ghoul-passivas-v93.js?v=93'));assert.ok(html.includes('ghoul-passivas-v93.css?v=93'))}
+ for(const file of ['rpg/jogadores/ficha/index.html','rpg/mestre/ficha/index.html']){const html=fs.readFileSync(path.join(ROOT,file),'utf8');assert.ok(html.includes('ghoul-passivas-v93.js?v=94'));assert.ok(html.includes('ghoul-passivas-v93.css?v=94'))}
  for(const file of ['marvel/jogadores/ficha/index.html','marvel/mestre/ficha/index.html'])assert.ok(!fs.readFileSync(path.join(ROOT,file),'utf8').includes('ghoul-passivas-v93'));
 });
