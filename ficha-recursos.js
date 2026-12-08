@@ -36,7 +36,16 @@ window.iniciarRecursosFicha=async function(){
       botao.disabled=permanente||botao.getAttribute("aria-busy")==="true";
     });
   }
-  function habilidadeAtiva(h){if(h.chave_racial==="vontade-humana")return window.RPG_VONTADE_HUMANA?.ativa===true;const passiva=h.passiva===true||h.tipo_uso==="passiva";if(passiva)return true;if(h.chave_racial==="controle-kagune")return kaguneAtiva();return h.ativa===true}
+  function habilidadeAtiva(h){if(window.RPG_GHOUL_PASSIVAS?.obter(h))return window.RPG_GHOUL_PASSIVAS.ativa(h,personagem);if(h.chave_racial==="vontade-humana")return window.RPG_VONTADE_HUMANA?.ativa===true;const passiva=h.passiva===true||h.tipo_uso==="passiva";if(passiva)return true;if(h.chave_racial==="controle-kagune")return kaguneAtiva();return h.ativa===true}
+  function atualizarPassivasGhoul(){
+    for(const h of habilidadesCarregadas){
+      const d=window.RPG_GHOUL_PASSIVAS?.obter(h);if(!d)continue;
+      const el=[...document.querySelectorAll('.cartao-habilidade[data-chave-racial]')].find(el=>el.dataset.chaveRacial===h.chave_racial);if(!el)continue;
+      const ativa=habilidadeAtiva(h),b=el.querySelector('.usar-habilidade');
+      el.classList.toggle('passiva-condicional-inativa-v93',!ativa);
+      b.disabled=true;b.textContent=ativa?'Passiva ativa · automática':'Passiva condicional · inativa';b.title=d.condicao;b.setAttribute('aria-pressed',String(ativa));
+    }
+  }
   function simboloHabilidade(h){if(h.passiva===true||h.tipo_uso==="passiva")return "◆";if(h.chave_racial==="controle-kagune")return "✦";return h.categoria_magica==="magia"?"✦":h.categoria_magica==="feitico"?"⌁":"⚔"}
   function renderizarEfeitosCombate(habilidades=habilidadesCarregadas){
     const coluna=document.querySelector("#painel-combate .ficha-identidade")||document.querySelector("#painel-combate .ficha-coluna");if(!coluna)return;
@@ -46,13 +55,14 @@ window.iniciarRecursosFicha=async function(){
     ativos.forEach(h=>{
       const passiva=h.chave_racial!=="vontade-humana"&&(h.passiva===true||h.tipo_uso==="passiva"),icone=document.createElement("span"),arte=window.RPG_VISUAIS_RACIAIS?.arteHabilidade(h,personagem);
       icone.className=`efeito-ativo-v87 ${passiva?"passiva":"habilidade"} ${h.origem_habilidade==="racial"?"racial":""} ${h.chave_racial==="controle-kagune"?"kagune":""}`;
+      icone.dataset.efeitoRacial=h.chave_racial||"";
       icone.title=`${h.nome} — ${passiva?"passiva ativa":"habilidade ativa"}`;
       if(arte?.quantidade){
         icone.classList.add("mini-kagune-v91");icone.dataset.kagunes=String(arte.quantidade);
         const imagem=document.createElement("img");imagem.src=arte.url;imagem.alt="";imagem.setAttribute("aria-hidden","true");imagem.decoding="async";
         const quantidade=document.createElement("small");quantidade.textContent=String(arte.quantidade);quantidade.setAttribute("aria-hidden","true");
         icone.append(imagem,quantidade);icone.title=`${h.nome} — ${arte.quantidade} Kagune${arte.quantidade>1?"s":""} exposta${arte.quantidade>1?"s":""}${Number(personagem.etapa_raca)>=3?" · forma permanente":""}`;
-      }else if(arte){icone.classList.add("mini-vontade-v92");const imagem=document.createElement("img");imagem.src=arte.url;imagem.alt="";imagem.setAttribute("aria-hidden","true");icone.append(imagem)}else icone.textContent=simboloHabilidade(h);
+      }else if(arte){icone.classList.add(window.RPG_GHOUL_PASSIVAS?.obter(h)?"mini-passiva-v93":"mini-vontade-v92");const imagem=document.createElement("img");imagem.src=arte.url;imagem.alt="";imagem.setAttribute("aria-hidden","true");icone.append(imagem)}else icone.textContent=simboloHabilidade(h);
       icone.setAttribute("role","img");icone.setAttribute("aria-label",icone.title);lista.appendChild(icone);
     })
   }
@@ -100,7 +110,7 @@ window.iniciarRecursosFicha=async function(){
       el.querySelector(".registrar-copia-v86")?.addEventListener("click",()=>window.RPG_RACIAL?.abrirCopia());
       el.querySelector(".editar-recurso-jogador")?.addEventListener("click",()=>modalCadastro("habilidade",h));el.querySelector(".excluir-recurso-jogador")?.addEventListener("click",()=>excluirRecurso("habilidade",h));fragmento.appendChild(el)
     }
-    if(versao!==versaoHabilidades)return;lista.replaceChildren(fragmento);atualizarBotoesKagune();window.RPG_VONTADE_HUMANA?.renderizar();
+    if(versao!==versaoHabilidades)return;lista.replaceChildren(fragmento);atualizarBotoesKagune();atualizarPassivasGhoul();window.RPG_VONTADE_HUMANA?.renderizar();
     painelHab.classList.toggle("modo-edicao-mestre",editando&&abaAtiva==="habilidades")
   }
   async function carregarItens(){const gradeInv=document.querySelector("#grade-inventario"),{data,error}=await auth.cliente.from("itens_personagem").select("*").eq("personagem_id",id).order("criado_em");if(error){gradeInv.innerHTML='<p class="recurso-vazio">Execute database/ficha-recursos-schema.sql no Supabase.</p>';return}gradeInv.innerHTML="";for(const item of data){const foto=await urlFoto(item.foto_path),el=document.createElement("article");el.className="slot-item";el.innerHTML=`${foto?`<img src="${foto}" alt="">`:'<span class="item-vazio">◇</span>'}<h2></h2><strong></strong><p></p><button class="usar-item-v86" type="button">Usar item</button>${ehMestre?'<div class="acoes-item-jogador"><button class="editar-recurso-jogador" type="button">✎</button><button class="excluir-recurso-jogador" type="button">×</button></div>':""}`;el.querySelector("h2").textContent=item.nome;el.querySelector("strong").textContent=item.bonus||"Sem bônus";el.querySelector("p").textContent=item.descricao||"Sem descrição.";el.querySelector(".usar-item-v86").onclick=async()=>{if(window.RPG_RACIAL&&!await window.RPG_RACIAL.autorizarAcao("item"))return;mostrarMensagem(`${item.nome} foi preparado para uso.`,true)};el.querySelector(".editar-recurso-jogador")?.addEventListener("click",()=>modalCadastro("item",item));el.querySelector(".excluir-recurso-jogador")?.addEventListener("click",()=>excluirRecurso("item",item));gradeInv.appendChild(el)}for(let i=(data?.length||0);i<12;i++){const vazio=document.createElement("div");vazio.className="slot-item slot-vazio";vazio.innerHTML="<span>+</span>";gradeInv.appendChild(vazio)}painelInv.classList.toggle("modo-edicao-mestre",editando&&abaAtiva==="inventario")}
@@ -174,12 +184,12 @@ window.iniciarRecursosFicha=async function(){
   document.querySelector("#adicionar-habilidade")?.addEventListener("click",()=>modalCadastro("habilidade"));document.querySelector("#adicionar-item")?.addEventListener("click",()=>modalCadastro("item"));
   window.addEventListener("rpg:habilidade-adicionada",e=>{if(e.detail?.personagem_id===id)carregarHabilidades()});
   window.addEventListener("rpg:item-adicionado",e=>{if(e.detail?.personagem_id===id)carregarItens()});
-  window.addEventListener("rpg:vontade-humana-atualizada",()=>{renderizarEfeitosCombate();window.RPG_VONTADE_HUMANA?.renderizar()});
+  window.addEventListener("rpg:vontade-humana-atualizada",()=>{renderizarEfeitosCombate();atualizarPassivasGhoul();window.RPG_VONTADE_HUMANA?.renderizar()});
   window.addEventListener("rpg:ficha-atualizada",e=>{
     const atualizada=e.detail;if(atualizada?.id!==id)return;
     const trocarArte=(atualizada.raca!==undefined&&atualizada.raca!==personagem.raca)||(atualizada.etapa_raca!==undefined&&atualizada.etapa_raca!==personagem.etapa_raca);
     personagem={...personagem,...atualizada};window.RPG_VISUAIS_RACIAIS?.aplicar(personagem);
-    renderizarEfeitosCombate();if(trocarArte)carregarHabilidades();atualizarBotoesKagune();
+    renderizarEfeitosCombate();if(trocarArte)carregarHabilidades();atualizarBotoesKagune();atualizarPassivasGhoul();
   });
   if(!ehMestre)configurarDescricao(personagem,urlFoto,mostrarMensagem);else{const foto=await urlFoto(personagem.foto_path),preview=painelDesc.querySelector("#foto-descricao-mestre");if(foto&&preview)preview.src=foto;document.querySelector("#editar-personagem")?.addEventListener("click",alternarEdicao);painelDesc.querySelector("#editar-identidade-mestre")?.addEventListener("click",editarDescricao)}
   await Promise.all([carregarHabilidades(),carregarItens()]);configurarResetMestre();trocar("combate");

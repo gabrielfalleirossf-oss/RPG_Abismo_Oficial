@@ -51,6 +51,11 @@
       url: arquivo(`ghoul/habilidades/${habilidade.chave_racial}-v92.webp`),
       alt: habilidade.chave_racial === "salto-kagune" ? "Salto de Kagune — impulso com duas Kagunes" : "Vontade Humana — retomando o controle do instinto"
     };
+    const passiva = window.RPG_GHOUL_PASSIVAS?.obter(habilidade);
+    if (passiva) return {
+      url: arquivo(`ghoul/passivas/${habilidade.chave_racial}-v93.webp`),
+      alt: `${passiva.nome} — passiva racial Ghoul`
+    };
     if (habilidade.chave_racial !== "controle-kagune") return null;
     const etapa = Number(personagem.etapa_raca);
     const quantidade = Math.min(4, Math.max(1, (Number.isFinite(etapa) ? Math.trunc(etapa) : 0) + 1));

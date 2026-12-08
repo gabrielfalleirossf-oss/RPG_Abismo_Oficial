@@ -30,6 +30,9 @@ await db.exec(fs.readFileSync(new URL('database/RACAS-HABILIDADES-V87-EXECUTAR.s
 const migration=fs.readFileSync(new URL('database/GHOUL-VONTADE-HUMANA-V92-EXECUTAR.sql',root),'utf8');
 await db.exec(migration);
 await db.exec(migration); // instalação repetível, inclusive rename da função base
+const migrationV93=fs.readFileSync(new URL('database/GHOUL-PASSIVAS-SALTO-V93-EXECUTAR.sql',root),'utf8');
+await db.exec(migrationV93);
+await db.exec(migrationV93);
 async function reset({combat=true,stage=2,sanity=80,exposed=true,campanha='Principal'}={}) {
   await db.exec(`truncate public.personagens cascade; truncate public.rolagens_campanha; select set_config('test.mestre','false',false);`);
   await q(`select set_config('test.uid',$1,false)`,[uid]);
@@ -49,9 +52,9 @@ async function nextRound(){
 test('V92: integração PostgreSQL da migração e regras raciais',async t=>{
  try {
   await t.test('converte passiva e preserva Expor Kagune e Salto',async()=>{
-    await reset();const hs=await q('select * from public.habilidades_personagem where personagem_id=$1 order by chave_racial',[pid]);assert.equal(hs.length,3);
+    await reset();const hs=await q('select * from public.habilidades_personagem where personagem_id=$1 order by chave_racial',[pid]);assert.equal(hs.filter(h=>!h.passiva).length,3);
     const h=hs.find(h=>h.chave_racial==='vontade-humana');assert.equal(h.passiva,false);assert.equal(h.ativa,false);assert.equal(h.tipo_uso,'acao');assert.match(h.recarga,/3 rodadas/);
-    await rpc('sincronizar_habilidades_raciais');assert.equal(await val(`select count(*)::int from public.habilidades_personagem where personagem_id=$1`,[pid]),3);
+    await rpc('sincronizar_habilidades_raciais');assert.equal(await val(`select count(*)::int from public.habilidades_personagem where personagem_id=$1 and not passiva`,[pid]),3);
   });
   await t.test('16 falha; uma tentativa consome recarga mesmo na falha',async()=>{
     await reset();await seedFor(16);const r=await rpc('ativar_vontade_humana_v92');assert.equal(r.dado,16);assert.equal(r.sucesso,false);assert.equal(r.ativa,false);assert.equal(r.recarga_restante,3);
@@ -134,7 +137,22 @@ test('V92: integração PostgreSQL da migração e regras raciais',async t=>{
     try{assert.equal(await val('select count(*)::int from public.ghoul_vontade_v92'),1);await q(`select set_config('test.uid',$1,false)`,[outro]);assert.equal(await val('select count(*)::int from public.ghoul_vontade_v92'),0);await q(`select set_config('test.mestre','true',false)`);assert.equal(await val('select count(*)::int from public.ghoul_vontade_v92'),1)}finally{await db.exec('reset role')}
   });
   await t.test('instalação sobre turno V87 já cobrado não desconta novamente',async()=>{
-    await reset();await q('insert into public.turnos_raciais_processados(confronto_id,versao,personagem_id) values($1,1,$2)',[cid,pid]);await db.exec(migration);assert.equal(await rpc('processar_turno_racial',cid),null);assert.equal(await sanity(),80);
+    await reset();await q('insert into public.turnos_raciais_processados(confronto_id,versao,personagem_id) values($1,1,$2)',[cid,pid]);await db.exec(migration);await db.exec(migrationV93);assert.equal(await rpc('processar_turno_racial',cid),null);assert.equal(await sanity(),80);
+  });
+  await t.test('V93: Salto é Ação/Reação e Vontade continua ativável',async()=>{
+    await reset();const hs=await q('select chave_racial,tipo_uso,passiva from habilidades_personagem where personagem_id=$1',[pid]);assert.equal(hs.find(h=>h.chave_racial==='salto-kagune').tipo_uso,'acao_reacao');assert.equal(hs.find(h=>h.chave_racial==='vontade-humana').passiva,false);
+  });
+  await t.test('V93: passivas por etapa, protegidas e sem duplicação',async()=>{
+    for(const [stage,keys]of [[0,['dieta-humanos','fome-descontrolada','regeneracao-natural','instinto-canibal','descontrolado']],[1,['dieta-humanos','fome-descontrolada','regeneracao-natural','instinto-canibal','descontrolado']],[2,['dieta-humanos','fome-descontrolada','regeneracao-natural','instinto-canibal','descontrolado','fera-enjaulada']],[3,['dieta-humanos','fome-descontrolada','regeneracao-natural','instinto-canibal','descontrolado','predador-completo']]]){
+      await reset({stage});const antes=await q('select id,chave_racial,protegida,tipo_uso from habilidades_personagem where personagem_id=$1 and passiva order by chave_racial',[pid]);assert.deepEqual(antes.map(h=>h.chave_racial),keys.sort());assert.ok(antes.every(h=>h.protegida&&h.tipo_uso==='passiva'));
+      await rpc('sincronizar_habilidades_raciais');const depois=await q('select id,chave_racial,protegida,tipo_uso from habilidades_personagem where personagem_id=$1 and passiva order by chave_racial',[pid]);assert.deepEqual(depois,antes);
+    }
+  });
+  await t.test('V93: sincronizar ou reaplicar SQL não apaga recarga/proteção nem cura',async()=>{
+    await reset();await seedFor(17);await rpc('ativar_vontade_humana_v92');const antes=await rpc('obter_vontade_humana_v92');await rpc('sincronizar_habilidades_raciais');await db.exec(migrationV93);const depois=await rpc('obter_vontade_humana_v92');assert.equal(depois.recarga_restante,antes.recarga_restante);assert.equal(depois.ativa,true);assert.equal(await sanity(),80);assert.equal(await val('select vida_atual from personagens where id=$1',[pid]),8);
+  });
+  await t.test('V93: trocar de raça retira só registros raciais, preservando habilidade comum',async()=>{
+    await reset();await q(`insert into habilidades_personagem(personagem_id,nome,origem_habilidade) values($1,'Magia comum','comum')`,[pid]);await q(`update personagens set raca='Uchiha',etapa_raca=2 where id=$1`,[pid]);const hs=await q('select * from habilidades_personagem where personagem_id=$1',[pid]);assert.ok(hs.some(h=>h.nome==='Magia comum'));assert.ok(hs.some(h=>h.chave_racial==='olho-ilusao'));assert.ok(!hs.some(h=>h.raca_origem==='Ghoul'));
   });
  } finally { await db.close(); }
 });

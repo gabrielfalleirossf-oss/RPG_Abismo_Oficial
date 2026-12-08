@@ -16,6 +16,7 @@ async function rolarHumana(f,dado=17){
  await until(()=>!roll.disabled&&(roll.textContent==='Concluir'||roll.textContent==='Fechar'));
  return {button,roll};
 }
+const passivaVisivel=(f,key)=>!!f.d.querySelector('.lista-efeitos-v87 [data-efeito-racial="'+key+'"]');
 
 async function fixture(role='jogador',race='Ghoul',stage=0,stored=null,combat=false) {
   const section=role==='mestre'?'mestre':'jogadores';
@@ -27,6 +28,7 @@ async function fixture(role='jogador',race='Ghoul',stage=0,stored=null,combat=fa
   const comum={id:'comum',personagem_id:'teste',nome:'Barreira',origem_habilidade:'comum',categoria_magica:'magia',tipo_uso:'acao',duracao:'3 turnos',recarga:'2 turnos',ativa:false};
   let rodada=1,tentativa=null,rodadaAtiva=null,dadoVontade=17,perdaRodada=0;
   const vontadeStatus=()=>({possui:row.raca==='Ghoul'&&row.etapa_raca>=2,ativa:row.raca==='Ghoul'&&row.etapa_raca>=2&&rodadaAtiva===rodada,rodada,rodada_combate:rodada,recarga_restante:Math.max(0,(tentativa??-3)+3-rodada),disponivel:tentativa===null||tentativa+3<=rodada,confronto_id:confronto?.ativo?confronto.id:null,pode_avancar:!confronto?.ativo});
+  const passivas=()=>row.raca!=='Ghoul'?[]:[['dieta-humanos','Dieta de Humanos',0],['fome-descontrolada','Fome Descontrolada',0],['regeneracao-natural','Regeneração Natural',0],['instinto-canibal','Instinto Canibal',0],['descontrolado','Descontrolado',0],['fera-enjaulada','Fera Enjaulada',2,2],['predador-completo','Predador Completo',3]].filter(([, ,min,max])=>row.etapa_raca>=min&&(max===undefined||row.etapa_raca<=max)).map(([key,nome])=>({id:key,personagem_id:'teste',nome,origem_habilidade:'racial',raca_origem:'Ghoul',chave_racial:key,categoria_magica:'tecnica',tipo_uso:'passiva',duracao:'Condicional ou permanente',recarga:'Automática',passiva:true,ativa:true,protegida:true}));
   const habilidades=()=>[...(row.raca==='Ghoul'?[{id:'kagune',personagem_id:'teste',nome:'Expor Kagune',origem_habilidade:'racial',raca_origem:'Ghoul',chave_racial:'controle-kagune',categoria_magica:'tecnica',tipo_uso:'acao_reacao',duracao:'Enquanto estiver exposta',recarga:'Sem recarga',protegida:true},...(row.etapa_raca>=1?[{id:'salto',personagem_id:'teste',nome:'Salto de Kagune',origem_habilidade:'racial',raca_origem:'Ghoul',chave_racial:'salto-kagune',categoria_magica:'tecnica',tipo_uso:'acao',duracao:'Instantânea',protegida:true}]:[]),...(row.etapa_raca>=2?[{id:'vontade',personagem_id:'teste',nome:'Vontade Humana',origem_habilidade:'racial',raca_origem:'Ghoul',chave_racial:'vontade-humana',categoria_magica:'tecnica',tipo_uso:'acao',duracao:'Até o fim da rodada atual',recarga:'3 rodadas',passiva:false,ativa:false,protegida:true}]:[])]:[]),comum];
   function query(table){
     const q={};let change=null,applied=false;
@@ -35,7 +37,7 @@ async function fixture(role='jogador',race='Ghoul',stage=0,stored=null,combat=fa
     const resolve=(single=false)=>{
       if(table==='personagens'&&failRead){failRead=false;return {data:null,error:{message:'Falha de leitura simulada'}}}
       if(change&&!applied&&table==='personagens'){Object.assign(row,change);applied=true}
-      const data=table==='personagens'?[row]:table==='habilidades_personagem'?habilidades():table==='confrontos'&&confronto?[confronto]:[];
+      const data=table==='personagens'?[row]:table==='habilidades_personagem'?[...habilidades().map(h=>h.chave_racial==='salto-kagune'?{...h,tipo_uso:'acao_reacao'}:h),...passivas()]:table==='confrontos'&&confronto?[confronto]:[];
       return {data:clone(single?(data[0]||null):data),error:null};
     };
     q.maybeSingle=q.single=async()=>resolve(true);q.then=(a,b)=>Promise.resolve(resolve()).then(a,b);return q;
@@ -76,7 +78,7 @@ async function fixture(role='jogador',race='Ghoul',stage=0,stored=null,combat=fa
     else append(node);
     return node;
   };
-  for(const file of ['racas-visuais-v89.js','ficha-interacoes-v90.js','progressao-racial-v62.js','sistema-racial-v87.js','vontade-humana-v92.js',role==='mestre'?'mestre-ficha-completa.js':'personagem.js'])evaluate(file);
+  for(const file of ['ghoul-passivas-v93.js','racas-visuais-v89.js','ficha-interacoes-v90.js','progressao-racial-v62.js','sistema-racial-v87.js','vontade-humana-v92.js',role==='mestre'?'mestre-ficha-completa.js':'personagem.js'])evaluate(file);
   d.dispatchEvent(new w.Event('DOMContentLoaded'));
   await until(()=>d.querySelector('#form-dados.dados-novos')&&d.querySelector('.progressao-racial-v62')&&d.querySelector('#fantasma-ficha-v90')&&d.querySelector('.habilidade-v85'));
   await pause();
@@ -152,6 +154,44 @@ test('V92: manual round control works in training without changing the active ta
 test('V92: a round advanced in another sheet expires the icon through realtime, without refresh',async()=>{
  const f=await fixture('jogador','Ghoul',2);try{
   const {roll,button}=await rolarHumana(f);roll.click();assert.ok(f.d.querySelector('.mini-vontade-v92'));f.advanceServer();await f.emit('ghoul_vontade_v92',{personagem_id:'teste'});assert.equal(f.w.RPG_VONTADE_HUMANA.ativa,false);assert.equal(f.d.querySelector('.mini-vontade-v92'),null);assert.match(button.textContent,/2 rodada/);assert.equal(f.reloads,0);
+ }finally{await f.close()}
+});
+for(const role of ['jogador','mestre']){
+ test(`${role}: V93 passives have independent art and cannot be clicked to gain healing`,async()=>{
+  const f=await fixture(role,'Ghoul',2);try{
+   await until(()=>f.d.querySelector('.cartao-habilidade[data-chave-racial="fera-enjaulada"]'));
+   const keys=['dieta-humanos','fome-descontrolada','regeneracao-natural','instinto-canibal','descontrolado','fera-enjaulada'],urls=[];
+   const antes=f.rpcCalls.length,vida=f.row.vida_atual,sanidade=f.row.sanidade_atual;
+   for(const key of keys){const card=f.d.querySelector('.cartao-habilidade[data-chave-racial="'+key+'"]'),button=card.querySelector('.usar-habilidade');assert.equal(button.disabled,true);assert.ok(card.classList.contains('passiva-v86'));assert.equal(card.querySelector('.editar-recurso-jogador'),null);urls.push(card.querySelector('img').src);button.click()}
+   assert.equal(new Set(urls).size,6);assert.equal(f.row.vida_atual,vida);assert.equal(f.row.sanidade_atual,sanidade);assert.equal(f.rpcCalls.length,antes);assert.ok(passivaVisivel(f,'regeneracao-natural'));assert.ok(passivaVisivel(f,'dieta-humanos'));assert.equal(passivaVisivel(f,'fome-descontrolada'),false);assert.equal(f.reloads,0);
+  }finally{await f.close()}
+ });
+ test(`${role}: V93 sanity thresholds update icons in place without changing tab or notes`,async()=>{
+  const f=await fixture(role,'Ghoul',2);try{
+   f.d.querySelector('[data-aba="habilidades"]').click();const card=f.d.querySelector('.cartao-habilidade[data-chave-racial="instinto-canibal"]'),note=f.d.querySelector('textarea[name="anotacoes"],textarea[data-field="anotacoes"]');note.value='Não perder';
+   for(const [sanidade,instinto,descontrole]of [[30,false,false],[29,true,false],[1,true,false],[0,false,true],[80,false,false]]){f.row.sanidade_atual=sanidade;f.api.atualizar(f.row);assert.equal(passivaVisivel(f,'instinto-canibal'),instinto);assert.equal(passivaVisivel(f,'descontrolado'),descontrole);assert.equal(card.querySelector('.usar-habilidade').textContent.includes('inativa'),!instinto)}
+   assert.equal(f.d.querySelector('.cartao-habilidade[data-chave-racial="instinto-canibal"]')===card,true);assert.equal(note.value,'Não perder');assert.equal(f.d.querySelector('#painel-habilidades').hidden,false);assert.equal(f.reloads,0);
+  }finally{await f.close()}
+ });
+ test(`${role}: V93 Kagune and Vontade change conditional passive images immediately`,async()=>{
+  const f=await fixture(role,'Ghoul',2);try{
+   f.row.sanidade_atual=20;f.row.estado_racial={kagune_ativa:true,kagunes_expostas:3};f.api.atualizar(f.row);
+   for(const key of ['fome-descontrolada','fera-enjaulada','instinto-canibal'])assert.equal(passivaVisivel(f,key),true);
+   const {roll}=await rolarHumana(f,17);roll.click();
+   for(const key of ['fome-descontrolada','fera-enjaulada','instinto-canibal'])assert.equal(passivaVisivel(f,key),false);
+   assert.ok(passivaVisivel(f,'regeneracao-natural'));assert.ok(f.d.querySelector('.mini-vontade-v92'));
+   await f.nextRound();for(const key of ['fome-descontrolada','fera-enjaulada','instinto-canibal'])assert.equal(passivaVisivel(f,key),true);assert.equal(f.reloads,0);
+  }finally{await f.close()}
+ });
+}
+test('V93: final form replaces Fera with Predador and preserves the original Kagune miniature',async()=>{
+ const f=await fixture('jogador','Ghoul',3);try{
+  assert.equal(f.d.querySelector('.cartao-habilidade[data-chave-racial="fera-enjaulada"]'),null);assert.ok(passivaVisivel(f,'predador-completo'));assert.ok(f.d.querySelector('.mini-kagune-v91[data-kagunes="4"]'));assert.equal(passivaVisivel(f,'fome-descontrolada'),false);assert.equal(f.reloads,0);
+ }finally{await f.close()}
+});
+test('V93: Salto card and its use message both say Ação/Reação',async()=>{
+ const f=await fixture('jogador','Ghoul',1);try{
+  f.row.estado_racial={kagune_ativa:true};f.api.atualizar(f.row);const card=f.d.querySelector('.cartao-habilidade[data-chave-racial="salto-kagune"]');assert.equal(card.querySelector('.habilidade-selo-v85.uso').textContent,'Ação/Reação');card.querySelector('.usar-habilidade').click();await until(()=>f.d.querySelector('#mensagem').textContent.includes('preparada'));assert.match(f.d.querySelector('#mensagem').textContent,/Ação\/Reação/);assert.equal(f.reloads,0);
  }finally{await f.close()}
 });
 for(const role of ['jogador','mestre']) {

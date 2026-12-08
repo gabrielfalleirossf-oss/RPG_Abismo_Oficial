@@ -1,0 +1,50 @@
+# Artes das passivas Ghoul V93
+
+Sete ilustrações próprias criadas por geração de imagens integrada (sem CLI/API externa), usando a arte de Vontade Humana V92 como referência visual. Estilo anime adulto, fantasia sombria, paleta preta/carmesim. Cada arte tem 2172 × 724 pixels, proporção 3:1 e versão WebP qualidade 91.
+
+Arquivos finais: `assets/ghoul/passivas/<chave>-v93.webp`. O site usa a composição inteira nos cartões (`object-fit: contain`) e uma miniatura compacta nos efeitos ativos. Nenhuma arte existente foi sobrescrita.
+
+## Prompts finais
+
+### dieta-humanos
+
+Destino: `assets/ghoul/passivas/dieta-humanos-v93.webp`.
+
+Use case: stylized-concept. Asset type: original ABISMO RPG Ghoul passive ability illustration, one standalone panoramic 3:1 landscape image with no text. Input image 1 is a visual style and character reference only, not an edit target. Match the reference's serious mature-anime linework, polished painterly shading, charcoal blacks, restrained crimson highlights, and adult male ghoul with tousled black hair and black high-collar coat. Keep the complete focal subject comfortably inside the central 80% with margins, compose for a readable small ability thumbnail. No letters, numbers, logos, UI, frame, watermark, gore, open wounds, dismemberment, nudity or extra characters. Primary request: Dieta de Humanos. A cinematic still life inside a dim medieval room: a simple black ceramic cup of steaming black coffee and a small fresh raw steak on a wooden plate, with a pale gloved adult hand resting near the cup and the black coat sleeve visible. The coffee is the main foreground focal point, soft crimson moonlight grazes the table, muted gray steam curls upward. Suggest a ghoul's restrictive diet without consumption, no blood puddle or human body parts. Distinct calm atmospheric composition, detailed ceramic and wood.
+
+### fome-descontrolada
+
+Destino: `assets/ghoul/passivas/fome-descontrolada-v93.webp`.
+
+Use case: stylized-concept. Asset type: original ABISMO RPG Ghoul passive ability illustration, one standalone panoramic 3:1 landscape image with no text. Input image 1 is a visual style and character reference only, not an edit target. Match the reference's serious mature-anime linework, polished painterly shading, charcoal blacks, restrained crimson highlights, and adult male ghoul with tousled black hair and black high-collar coat. Keep the complete focal subject comfortably inside the central 80% with margins, compose for a readable small ability thumbnail. No letters, numbers, logos, UI, frame, watermark, gore, open wounds, dismemberment, nudity or extra characters. Primary request: Fome Descontrolada, a racial drawback. Half-body three-quarter portrait of the reference adult ghoul struggling against hunger, gloved fists clenched at waist, sharp red iris in black sclera, jaw tense, subtle red vapor winding from behind shoulders. The atmosphere suggests hunger wearing down the mind, not a heroic power-up. A few dim scarlet wisps peel away from the face into darkness. No food, prey, victim, visible injury, literal chains, wings or weapons.
+
+### regeneracao-natural
+
+Destino: `assets/ghoul/passivas/regeneracao-natural-v93.webp`.
+
+Use case: stylized-concept. Asset type: original ABISMO RPG Ghoul passive ability illustration, one standalone panoramic 3:1 landscape image with no text. Input image 1 is a visual style and character reference only, not an edit target. Match the reference's serious mature-anime linework, polished painterly shading, charcoal blacks, restrained crimson highlights, and adult male ghoul with tousled black hair and black high-collar coat. Keep the complete focal subject comfortably inside the central 80% with margins, compose for a readable small ability thumbnail. No letters, numbers, logos, UI, frame, watermark, gore, open wounds, dismemberment, nudity or extra characters. Primary request: Regeneração Natural, supernatural gradual healing. Close cinematic view of the adult ghoul's pale hand and forearm extended from a black coat sleeve, with several tiny silver-crimson light filaments gathering along a faint already closed scratch and dissolving into smooth healthy skin. Include the adult's lower face calmly watching in soft background focus. The image must convey recovery, not injury or self-harm: skin intact, no wound or blood, no surgical tools. Restrained silver recovery light contrasts with crimson mist and dark fabric.
+
+### instinto-canibal
+
+Destino: `assets/ghoul/passivas/instinto-canibal-v93.webp`.
+
+Use case: stylized-concept. Asset type: original ABISMO RPG Ghoul passive ability illustration, one standalone panoramic 3:1 landscape image with no text. Input image 1 is a visual style and character reference only, not an edit target. Match the reference's serious mature-anime linework, polished painterly shading, charcoal blacks, restrained crimson highlights, and adult male ghoul with tousled black hair and black high-collar coat. Keep the complete focal subject comfortably inside the central 80% with margins, compose for a readable small ability thumbnail. No letters, numbers, logos, UI, frame, watermark, gore, open wounds, dismemberment, nudity or extra characters. Primary request: Instinto Canibal, loss of mental control at low sanity. Cinematic adult ghoul portrait, hand pressing against one temple, head slightly bowed but eye glaring outward, a human gray eye struggling against the reflection of an ominous crimson eye in a cracked dark mirror beside him. A clear inner conflict between human judgment and predatory impulse, black and crimson haze, serious tense emotion rather than a scream. Keep the face and reflection distinct and readable. No victim, consumption, gore or weapons.
+
+### descontrolado
+
+Destino: `assets/ghoul/passivas/descontrolado-v93.webp`.
+
+Use case: stylized-concept. Asset type: original ABISMO RPG Ghoul passive ability illustration, ONE standalone panoramic 3:1 landscape, NO text. Image 1 is a character, palette and rendering reference only, not an edit target. Same adult male ghoul with tousled black hair, pale skin, black high-collar coat, crimson irises in black sclera; same detailed serious mature-anime drawing and painterly shading. Dark charcoal and crimson atmosphere, shadowy medieval stone environment. Keep focal subject and every important tip comfortably inside central 80%, no edge cropping. Distinct polished composition readable as an ability thumbnail. No text, letters, numbers, logo, watermark, frames, UI, gore, torn skin, wounds, nudity or extra people. Primary request: Descontrolado, sanity exhausted and the predator taking over. Show the adult ghoul in a low feral crouch on shadowy medieval cobblestones, black coat sweeping outward, both crimson eyes burning in near-black sclera, snarling slightly without excessive teeth. A large abstract black predatory silhouette looms behind and blends with his own shadow; no literal monster second character. Restrained scarlet sparks and curling dark fog imply lost humanity. No Kagune required, no victim, no attacking or injury. Low camera, frightening but elegant, whole subject inside frame.
+
+### fera-enjaulada
+
+Destino: `assets/ghoul/passivas/fera-enjaulada-v93.webp`.
+
+Use case: stylized-concept. Asset type: original ABISMO RPG Ghoul passive ability illustration, ONE standalone panoramic 3:1 landscape, NO text. Image 1 is a character, palette and rendering reference only, not an edit target. Same adult male ghoul with tousled black hair, pale skin, black high-collar coat, crimson irises in black sclera; same detailed serious mature-anime drawing and painterly shading. Dark charcoal and crimson atmosphere, shadowy medieval stone environment. Keep focal subject and every important tip comfortably inside central 80%, no edge cropping. Distinct polished composition readable as an ability thumbnail. No text, letters, numbers, logo, watermark, frames, UI, gore, torn skin, wounds, nudity or extra people. Primary request: Fera Enjaulada, three Kagunes overwhelm human control. Show the same adult ghoul torso in three-quarter side view, shoulders hunched, one hand clenched at chest and head bowed in frustration. EXACTLY THREE separate long crimson chitinous ribbed Kagunes curve behind and around his silhouette like an enclosing cage made of his own body, three distinct pointed terminal tips, no branching and no literal metal bars or chains. He is imprisoned by instinct rather than physically wounded. Red haze wraps around the three tendrils, sharply readable in the panoramic composition, all tips within frame.
+
+### predador-completo
+
+Destino: `assets/ghoul/passivas/predador-completo-v93.webp`.
+
+Use case: stylized-concept. Asset type: original ABISMO RPG Ghoul passive ability illustration, ONE standalone panoramic 3:1 landscape, NO text. Image 1 is a character, palette and rendering reference only, not an edit target. Same adult male ghoul with tousled black hair, pale skin, black high-collar coat, crimson irises in black sclera; same detailed serious mature-anime drawing and painterly shading. Dark charcoal and crimson atmosphere, shadowy medieval stone environment. Keep focal subject and every important tip comfortably inside central 80%, no edge cropping. Distinct polished composition readable as an ability thumbnail. No text, letters, numbers, logo, watermark, frames, UI, gore, torn skin, wounds, nudity or extra people. Primary request: Predador Completo, a final-form Ghoul whose racial power is permanent even while appearing human. Center the same adult ghoul standing upright in calm ominous authority, head to mid-thigh, coat intact, hands resting at sides, utterly black sclera with small red irises, expression cold and unreadable. Behind the intact human silhouette appear EXACTLY FOUR ethereal crimson Kagune echoes in symmetrical open arcs, suggesting power integrated into his base form rather than an attack; four distinct pointed tips, two each side, no branches. Controlled red backlight against charcoal mist, monumental but not royal, no crown or armor. Focal figure and four tendrils completely inside wide canvas.
+

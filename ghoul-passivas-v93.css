@@ -1,0 +1,6 @@
+.efeito-ativo-v87.mini-passiva-v93{width:60px;height:46px;overflow:hidden;border-radius:.45rem;border-color:#b84d60;background:#110b12}
+.mini-passiva-v93 img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.cartao-habilidade.passiva-condicional-inativa-v93{border-color:#444752}
+.passiva-condicional-inativa-v93 .habilidade-selo-v85.uso{color:#aeb4c1;border-color:#62636d;background:#171920e6}
+.cartao-habilidade.passiva-v86 .usar-habilidade:disabled{cursor:default;opacity:1;color:#b8c3d0}
+.cartao-habilidade.passiva-v86:not(.passiva-condicional-inativa-v93) .usar-habilidade:disabled{color:#e1c8cb;border-color:#ad6270}
