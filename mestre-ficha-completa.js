@@ -5,6 +5,7 @@ const mestrePericias=[["Furtividade","AGI"],["Iniciativa","AGI"],["Investigaçã
 const mestreOrigens={Nerd:{pericias:{Medicina:2,"Sobrevivência":1,"Percepção":3,"Investigação":1},atributos:{presenca:3,apt_magica:2,forca:-2,agilidade:-2,resistencia:-2}},Lutador:{pericias:{Esquiva:2,HtH:3,Bloqueio:2},atributos:{agilidade:2,forca:1,apt_magica:-4}},Bodybuilder:{pericias:{Bloqueio:3,Vontade:3,Iniciativa:1},atributos:{forca:3,resistencia:2,agilidade:-2,apt_magica:-3}}};
 window.mestreOrigens=mestreOrigens;
 let mestreAuth,mestrePersonagem;
+window.addEventListener("rpg:ficha-atualizada",e=>{if(e.detail?.id===mestrePersonagem?.id)mestrePersonagem={...mestrePersonagem,...e.detail}});
 
 function aguardarAuthMestre(){if(window.RPG_AUTH)return Promise.resolve(window.RPG_AUTH);return new Promise(resolve=>document.addEventListener("rpg:auth-pronto",e=>resolve(e.detail),{once:true}))}
 function mensagemFichaMestre(texto,sucesso=false){const el=document.querySelector("#mensagem");el.textContent=texto;el.classList.toggle("sucesso",sucesso)}
@@ -43,7 +44,7 @@ async function salvarEdicaoMestre(e){
   e.preventDefault();const form=e.currentTarget,botao=document.querySelector("#salvar-editor");botao.disabled=true;botao.textContent="Salvando...";
   const numeros=["nivel","vida_atual","vida_max","experiencia","agilidade","forca","apt_magica","presenca","resistencia"],valores={nome:form.nome.value.trim(),origem:form.origem.value,historia:form.historia.value.trim(),personalidade:form.personalidade.value.trim(),objetivos:form.objetivos.value.trim(),anotacoes:form.anotacoes.value.trim()};numeros.forEach(c=>valores[c]=Math.max(0,Number(form.elements[c].value)||0));
   const {data,error}=await mestreAuth.cliente.from("personagens").update(valores).eq("id",mestrePersonagem.id).eq("rpg",mestreRpg).select("*").single();
-  if(error)mensagemFichaMestre(error.message||"Não foi possível salvar a ficha.");else{mestrePersonagem=data;aplicarFichaMestre(data);montarPericiasMestre();document.querySelector("#editor-mestre").close();mensagemFichaMestre("Alterações salvas pelo Mestre.",true)}
+  if(error)mensagemFichaMestre(error.message||"Não foi possível salvar a ficha.");else{mestrePersonagem=data;if(window.RPG_FICHA_ESTADO)window.RPG_FICHA_ESTADO.atualizar(data);else{aplicarFichaMestre(data);montarPericiasMestre()}document.querySelector("#editor-mestre").close();mensagemFichaMestre("Alterações salvas pelo Mestre.",true)}
   botao.disabled=false;botao.textContent="Salvar alterações";
 }
 async function iniciarFichaMestre(){
@@ -53,5 +54,5 @@ async function iniciarFichaMestre(){
   mestrePersonagem=data;aplicarFichaMestre(data);const foto=await fotoFichaMestre(data.foto_path);if(foto){const img=document.querySelector("#foto-ficha");img.src=foto;img.addEventListener("load",()=>document.querySelector("#retrato-vazio").hidden=true,{once:true})}
 }
 document.documentElement.addEventListener("pointermove",e=>{document.documentElement.style.setProperty("--mouse-x",`${e.clientX/innerWidth*100}%`);document.documentElement.style.setProperty("--mouse-y",`${e.clientY/innerHeight*100}%`)},{passive:true});
-async function carregarRecursosDaFichaMestre(){const estilo=document.createElement("link");estilo.rel="stylesheet";estilo.href="../../../ficha-recursos.css?v=89";document.head.appendChild(estilo);await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="../../../ficha-recursos.js?v=89";script.onload=resolve;script.onerror=reject;document.head.appendChild(script)});await window.iniciarRecursosFicha()}
+async function carregarRecursosDaFichaMestre(){const estilo=document.createElement("link");estilo.rel="stylesheet";estilo.href="../../../ficha-recursos.css?v=90";document.head.appendChild(estilo);await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="../../../ficha-recursos.js?v=90";script.onload=resolve;script.onerror=reject;document.head.appendChild(script)});await window.iniciarRecursosFicha()}
 document.addEventListener("DOMContentLoaded",async()=>{mestreAuth=await aguardarAuthMestre();configurarInterfaceMestre();await iniciarFichaMestre();montarPericiasMestre();await carregarRecursosDaFichaMestre()});

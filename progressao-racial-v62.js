@@ -52,17 +52,59 @@ function icone(raca,i){const n=norm(raca),c=R[raca].cor;if(n==="uchiha"){if(i===
 const titulo=n=>({agilidade:"Agilidade",forca:"Força",apt_magica:"Aptidão Mágica",presenca:"Presença",resistencia:"Resistência",energia_max:"Energia Mágica máxima",sanidade_max:"Sanidade máxima"}[n]||n);
 function textos(b){return [...Object.entries(b.atributos),...Object.entries(b.pericias),...Object.entries(b.recursos)].filter(([,v])=>v).map(([n,v])=>`${v>0?"+":""}${v} ${titulo(n)}`)}
 async function esperar(){if(window.RPG_AUTH)return window.RPG_AUTH;return new Promise(x=>document.addEventListener("rpg:auth-pronto",e=>x(e.detail),{once:true}))}
-async function montar(){if(document.body.dataset.rpg!=="abismo")return;const painel=document.querySelector("#painel-descricao");if(!painel||painel.querySelector(".progressao-racial-v62"))return;const alvo=painel.querySelector("#form-descricao")||painel.querySelector(".editor-descricao-jogador")||painel.firstElementChild;if(!alvo)return;const auth=await esperar(),id=new URLSearchParams(location.search).get("id");if(!id)return;const {data:p}=await auth.cliente.from("personagens").select("*").eq("id",id).maybeSingle();if(!p||!alvo.isConnected)return;document.querySelector(".raca-v60")?.remove();const atual=R[p.raca],pode=auth.perfil==="mestre"||p.campanha==="Testes";const s=document.createElement("section");s.className="progressao-racial-v62";s.dataset.raca=norm(p.raca);s.style.setProperty("--raca-cor",atual?.cor||"#37bdf2");s.style.setProperty("--raca-fundo",`url('${arteCenario(p.raca)}')`);s.innerHTML=`<header><div><span>Linagem do personagem</span><h2>${p.raca||"Raça ainda não definida"}</h2><p>${atual?.descricao||"Escolha uma raça para despertar sua progressão racial."}</p></div>${pode?'<button class="botao trocar-raca-v62" type="button">Escolher raça</button>':'<small>Na campanha principal, a raça e sua evolução são definidas pelo Mestre.</small>'}</header><div class="etapas-raciais-v62"></div><div class="bonus-raciais-v62"></div>`;alvo.after(s);
- const render=()=>{const r=R[p.raca],grade=s.querySelector(".etapas-raciais-v62"),bonus=s.querySelector(".bonus-raciais-v62");if(!r){grade.innerHTML="";bonus.innerHTML="";return}grade.innerHTML=r.etapas.map((e,i)=>`<button type="button" data-etapa="${i}" style="--arte-fundo:url('${arteEtapa(p.raca,i)}')" class="etapa-racial-v62 ${i===(Number(p.etapa_raca)||0)?'ativa':''}" ${pode?'':'disabled'}><span class="arte-etapa-v62"><img src="${arteEtapa(p.raca,i)}" alt="${e[0]}" loading="lazy"></span><small>${e[1]}</small><strong>${e[0]}</strong>${i===(Number(p.etapa_raca)||0)?'<em>Etapa atual</em>':''}</button>`).join("");const b=somar(p),lista=textos(b),kaguneInativa=p.raca==="Ghoul"&&(Number(p.etapa_raca)||0)<3&&!(p.estado_racial?.kagune_ativa===true||p.estado_racial?.kagune_ativa==="true");bonus.innerHTML=`<span>Bônus raciais ativos</span><div>${lista.length?lista.map(x=>`<strong>${x}</strong>`).join(""):kaguneInativa?'<em>Exponha a Kagune para ativar os bônus desta etapa.</em>':'<em>Esta etapa não concede bônus numéricos permanentes.</em>'}</div>`;grade.querySelectorAll("button").forEach(x=>x.onclick=()=>salvar(Number(x.dataset.etapa),p.raca))};
- async function salvar(etapa,raca){s.classList.add("salvando");const {error}=await auth.cliente.rpc("definir_progressao_racial",{personagem_alvo:p.id,nova_raca:raca,nova_etapa:etapa});if(error){alert(error.message);s.classList.remove("salvando");return}location.reload()}
- function seletor(){const d=document.createElement("dialog");d.className="modal-racas-v62 modal-racas-v87";d.innerHTML=`<form method="dialog"><header><div><small>Linagens de Abismo</small><h2>Escolha a raça</h2><p>A nova raça começa em sua etapa base. Os bônus antigos deixam de ser aplicados automaticamente.</p></div><button value="cancel" aria-label="Fechar">×</button></header><div>${Object.entries(R).map(([n,r])=>`<button type="button" data-raca="${n}" style="--raca-cor:${r.cor};--raca-arte:url('${arteRaca(n)}');--raca-cenario:url('${arteCenario(n)}')"><span class="retrato-raca-v64"><img src="${arteRaca(n)}" alt="Representação da raça ${n}"></span><span class="nome-raca-v87"><strong>${n}</strong><small>${r.etapas[0][0]}</small></span></button>`).join("")}</div></form>`;document.body.appendChild(d);d.querySelectorAll("[data-raca]").forEach(x=>{x.addEventListener("mouseenter",()=>{d.dataset.preview=norm(x.dataset.raca);d.style.setProperty("--preview-cor",R[x.dataset.raca]?.cor||"#37bdf2");d.style.setProperty("--preview-cenario",`url('${arteCenario(x.dataset.raca)}')`)});x.onclick=()=>salvar(0,x.dataset.raca)});d.addEventListener("close",()=>d.remove());d.showModal()}
- s.querySelector(".trocar-raca-v62")?.addEventListener("click",seletor);render();
+async function montar(){
+ if(document.body.dataset.rpg!=="abismo")return false;
+ const painel=document.querySelector("#painel-descricao");if(!painel)return false;if(painel.querySelector(".progressao-racial-v62"))return true;
+ const alvo=painel.querySelector("#form-descricao")||painel.querySelector(".editor-descricao-jogador")||painel.firstElementChild;if(!alvo)return false;
+ const auth=await esperar(),id=new URLSearchParams(location.search).get("id");if(!id)return false;
+ const {data:carregado}=await auth.cliente.from("personagens").select("*").eq("id",id).maybeSingle();if(!carregado||!alvo.isConnected)return false;
+ let p=carregado,salvando=false,assinatura="";
+ document.querySelector(".raca-v60")?.remove();
+ const s=document.createElement("section");s.className="progressao-racial-v62";
+ s.innerHTML='<header><div><span>Linagem do personagem</span><h2></h2><p></p></div><button class="botao trocar-raca-v62" type="button">Escolher raça</button><small data-aviso-raca>Na campanha principal, a raça e sua evolução são definidas pelo Mestre.</small></header><div class="etapas-raciais-v62"></div><div class="bonus-raciais-v62"></div>';alvo.after(s);
+ const avisar=mensagem=>{const el=document.querySelector("#mensagem");if(el)el.textContent=mensagem;else alert(mensagem)};
+ function render(){
+  const r=R[p.raca],pode=auth.perfil==="mestre"||p.campanha==="Testes",grade=s.querySelector(".etapas-raciais-v62"),bonus=s.querySelector(".bonus-raciais-v62");
+  s.dataset.raca=norm(p.raca);s.style.setProperty("--raca-cor",r?.cor||"#37bdf2");s.style.setProperty("--raca-fundo",r?`url('${arteCenario(p.raca)}')`:"none");
+  s.querySelector("h2").textContent=p.raca||"Raça ainda não definida";
+  s.querySelector("header p").textContent=r?.descricao||"Escolha uma raça para despertar sua progressão racial.";
+  s.querySelector(".trocar-raca-v62").hidden=!pode;s.querySelector("[data-aviso-raca]").hidden=pode;
+  if(!r){grade.replaceChildren();bonus.replaceChildren();assinatura="";return}
+  const novaAssinatura=`${p.raca}|${p.etapa_raca}|${pode}`;
+  if(assinatura!==novaAssinatura){
+   assinatura=novaAssinatura;
+   grade.innerHTML=r.etapas.map((e,i)=>`<button type="button" data-etapa="${i}" style="--arte-fundo:url('${arteEtapa(p.raca,i)}')" class="etapa-racial-v62 ${i===(Number(p.etapa_raca)||0)?'ativa':''}" ${pode?'':'disabled'}><span class="arte-etapa-v62"><img src="${arteEtapa(p.raca,i)}" alt="${e[0]}" loading="lazy"></span><small>${e[1]}</small><strong>${e[0]}</strong>${i===(Number(p.etapa_raca)||0)?'<em>Etapa atual</em>':''}</button>`).join("");
+   grade.querySelectorAll("button").forEach(x=>x.onclick=()=>salvar(Number(x.dataset.etapa),p.raca));
+  }
+  const lista=textos(somar(p)),kaguneInativa=p.raca==="Ghoul"&&(Number(p.etapa_raca)||0)<3&&!(p.estado_racial?.kagune_ativa===true||p.estado_racial?.kagune_ativa==="true");
+  bonus.innerHTML=`<span>Bônus raciais ativos</span><div>${lista.length?lista.map(x=>`<strong>${x}</strong>`).join(""):kaguneInativa?'<em>Exponha a Kagune para ativar os bônus desta etapa.</em>':'<em>Esta etapa não concede bônus numéricos permanentes.</em>'}</div>`;
+ }
+ async function salvar(etapa,raca){
+  if(salvando)return false;salvando=true;s.classList.add("salvando");
+  try{
+   const {error}=await auth.cliente.rpc("definir_progressao_racial",{personagem_alvo:p.id,nova_raca:raca,nova_etapa:etapa});if(error)throw error;
+   if(window.RPG_FICHA_ESTADO)p=await window.RPG_FICHA_ESTADO.sincronizar();
+   else{const {data,error}=await auth.cliente.from("personagens").select("*").eq("id",id).maybeSingle();if(error||!data)throw error||Error("Não foi possível atualizar a ficha.");p=data;window.dispatchEvent(new CustomEvent("rpg:ficha-atualizada",{detail:p}))}
+   render();window.dispatchEvent(new CustomEvent("rpg:habilidade-adicionada",{detail:{personagem_id:id}}));return true;
+  }catch(erro){avisar(erro.message);return false}
+  finally{salvando=false;s.classList.remove("salvando")}
+ }
+ function seletor(){
+  const d=document.createElement("dialog");d.className="modal-racas-v62 modal-racas-v87";
+  d.innerHTML=`<form method="dialog"><header><div><small>Linagens de Abismo</small><h2>Escolha a raça</h2><p>A nova raça começa em sua etapa base. Os bônus antigos deixam de ser aplicados automaticamente.</p></div><button value="cancel" aria-label="Fechar">×</button></header><div>${Object.entries(R).map(([n,r])=>`<button type="button" data-raca="${n}" style="--raca-cor:${r.cor};--raca-arte:url('${arteRaca(n)}');--raca-cenario:url('${arteCenario(n)}')"><span class="retrato-raca-v64"><img src="${arteRaca(n)}" alt="Representação da raça ${n}"></span><span class="nome-raca-v87"><strong>${n}</strong><small>${r.etapas[0][0]}</small></span></button>`).join("")}</div></form>`;
+  document.body.appendChild(d);d.querySelectorAll("[data-raca]").forEach(x=>{
+   x.addEventListener("mouseenter",()=>{d.dataset.preview=norm(x.dataset.raca);d.style.setProperty("--preview-cor",R[x.dataset.raca]?.cor||"#37bdf2");d.style.setProperty("--preview-cenario",`url('${arteCenario(x.dataset.raca)}')`)});
+   x.onclick=async()=>{if(await salvar(0,x.dataset.raca))d.close()};
+  });d.addEventListener("close",()=>d.remove());d.showModal();
+ }
+ window.addEventListener("rpg:ficha-atualizada",e=>{if(e.detail?.id===id){p={...p,...e.detail};render()}});
+ s.querySelector(".trocar-raca-v62").addEventListener("click",seletor);render();
+ window.dispatchEvent(new CustomEvent("rpg:progressao-pronta",{detail:{personagem_id:id}}));return true;
 }
 window.RPG_RACAS=R;window.RPG_bonusRacial=somar;window.RPG_textosBonusRacial=textos;
 document.addEventListener("DOMContentLoaded",()=>{
- let tentativas=0;
- const tentar=()=>{montar();if(++tentativas>=30)clearInterval(repetir)};
- const repetir=setInterval(tentar,400);
- setTimeout(tentar,80);
+ let montando=false,montado=false;
+ const tentar=async()=>{if(montando||montado||!document.querySelector("#painel-descricao"))return;montando=true;try{montado=await montar();if(montado)observador.disconnect()}catch(erro){console.warn("Progressão racial:",erro.message)}finally{montando=false}};
+ const observador=new MutationObserver(tentar);observador.observe(document.body,{childList:true,subtree:true});tentar();
 });
 })();

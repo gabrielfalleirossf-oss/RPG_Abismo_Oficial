@@ -1,0 +1,6 @@
+{
+  "name": "abismo-tests",
+  "private": true,
+  "devDependencies": { "happy-dom": "21.0.4" },
+  "scripts": { "test:interacoes": "node --test ficha-interacoes-v90.test.mjs" }
+}

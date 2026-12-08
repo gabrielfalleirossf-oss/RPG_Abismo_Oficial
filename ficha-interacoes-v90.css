@@ -1,0 +1,43 @@
+/* Only panel surfaces change opacity. Text, portraits and controls stay solid. */
+body[data-rpg="abismo"][data-transparencia-ficha] :is(.ficha-coluna, .painel-alternativo) {
+  background: rgba(1, 5, 10, var(--ficha-opacidade-v90)) !important;
+  backdrop-filter: blur(2px);
+}
+body[data-rpg="abismo"][data-transparencia-ficha] :is(.editor-descricao-jogador, .cartao-habilidade, .slot-item, .rolar-dados) {
+  background: rgba(1, 5, 10, var(--ficha-interno-v90)) !important;
+}
+body[data-rpg="abismo"][data-transparencia-ficha="0"] :is(.ficha-coluna, .painel-alternativo, .editor-descricao-jogador, .cartao-habilidade, .slot-item, .rolar-dados) {
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+#fantasma-ficha-v90 {
+  position: fixed;
+  right: 18px;
+  top: 246px;
+  z-index: 10020;
+  width: 50px;
+  height: 50px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--accent, #55caff);
+  border-radius: 50%;
+  background: #02080ee8;
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 0 16px rgba(var(--rgb, 85, 202, 255), .22);
+}
+#fantasma-ficha-v90 > span { font-size: 23px; line-height: 1; }
+#fantasma-ficha-v90 small {
+  position: absolute;
+  right: -4px;
+  bottom: -5px;
+  min-width: 29px;
+  padding: 3px;
+  border: 1px solid var(--accent, #55caff);
+  border-radius: 9px;
+  background: #05090e;
+  font: 700 9px/1 Arial, sans-serif;
+}
+#fantasma-ficha-v90:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+.usar-habilidade[aria-busy="true"], .estado-racial-v86 button[aria-busy="true"] { cursor: wait; }
+@media (max-width: 700px) { #fantasma-ficha-v90 { right: 10px; top: 238px; width: 44px; height: 44px; } }

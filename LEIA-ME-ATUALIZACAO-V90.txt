@@ -1,0 +1,26 @@
+ABISMO — Fantasminha + ações sem recarregar a ficha
+
+Esta atualização é aplicada sobre a versão com os fundos raciais e as artes
+das Kagunes (V89). Não precisa executar SQL ou alterar o Supabase.
+
+1. Extraia este ZIP em uma pasta separada.
+2. Copie seu conteúdo para a raiz da pasta local RPG_Abismo_Oficial,
+   preservando as subpastas e substituindo os arquivos de mesmo nome.
+   Não apague o restante do projeto.
+3. Faça o commit no GitHub Desktop:
+   Restaura transparencia e atualiza ficha sem recarregar
+4. Clique em Push origin e aguarde a implantação da Cloudflare.
+5. Abra a ficha novamente. Use Ctrl + F5 uma vez se ela estava aberta antes.
+
+O fantasminha reaparece abaixo do botão de dados. Clique para alternar
+100%, 75%, 50%, 25% e 0% de opacidade das superfícies. A preferência é salva.
+
+Kagune, habilidades, turno racial, nova sessão, reset de combate,
+troca de raça/estágio e edições do mestre passam a atualizar a própria
+ficha, mantendo a aba e a rolagem. Textos não salvos são preservados
+durante ações de recursos; Cancelar descarta apenas a edição solicitada.
+
+35 testes passaram com dados simulados. Falta conferir visualmente no
+navegador após publicar. Este pacote não publica o site sozinho.
+
+Detalhes: docs/INTERACOES-SEM-RELOAD-V90.md

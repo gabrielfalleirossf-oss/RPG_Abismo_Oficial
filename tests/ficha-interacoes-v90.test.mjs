@@ -1,0 +1,205 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const { Window } = await import(process.env.HAPPY_DOM_MODULE || 'happy-dom');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const pause = () => new Promise(r => setTimeout(r, 5));
+async function until(fn) { for(let i=0;i<300;i++){if(fn())return;await pause()}throw Error('Timeout waiting for DOM state'); }
+const clone = x => JSON.parse(JSON.stringify(x));
+
+async function fixture(role='jogador',race='Ghoul',stage=0,stored=null,combat=false) {
+  const section=role==='mestre'?'mestre':'jogadores';
+  const w=new Window({url:`https://test.example/rpg/${section}/ficha/index.html?id=teste&campanha=Testes`,settings:{enableJavaScriptEvaluation:true,disableJavaScriptFileLoading:true,disableCSSFileLoading:true,enableImageFileLoading:false,suppressInsecureJavaScriptEnvironmentWarning:true}});
+  const d=w.document;
+  let row={id:'teste',usuario_id:'usuario',rpg:'abismo',campanha:'Testes',nome:'Teste',origem:'Nerd',raca:race,etapa_raca:stage,agilidade:4,forca:4,resistencia:4,apt_magica:3,presenca:3,nivel:1,experiencia:17,pontos_atributo:0,vida_atual:8,vida_max:15,energia_atual:12,energia_max:15,sanidade_atual:80,sanidade_max:100,defesa:4,estado_racial:{kagune_ativa:false},historia:'Texto salvo',personalidade:'Calmo',objetivos:'Explorar',anotacoes:'Anotação salva'};
+  let failRpc=null,failRead=false,failAfterWrite=false,confronto=combat?{id:'combate',personagem_a_id:'teste',ativo:true,versao:1,pendente:false}:null;
+  const rpcCalls=[],channels=[],errors=[];
+  const comum={id:'comum',personagem_id:'teste',nome:'Barreira',origem_habilidade:'comum',categoria_magica:'magia',tipo_uso:'acao',duracao:'3 turnos',recarga:'2 turnos',ativa:false};
+  const habilidades=()=>[...(row.raca==='Ghoul'?[{id:'kagune',personagem_id:'teste',nome:'Expor Kagune',origem_habilidade:'racial',raca_origem:'Ghoul',chave_racial:'controle-kagune',categoria_magica:'tecnica',tipo_uso:'acao_reacao',duracao:'Enquanto estiver exposta',recarga:'Sem recarga',protegida:true}]:[]),comum];
+  function query(table){
+    const q={};let change=null,applied=false;
+    for(const name of ['select','eq','neq','order','limit','in','or'])q[name]=()=>q;
+    q.update=value=>{change=value;return q};q.insert=q.delete=()=>q;
+    const resolve=(single=false)=>{
+      if(table==='personagens'&&failRead){failRead=false;return {data:null,error:{message:'Falha de leitura simulada'}}}
+      if(change&&!applied&&table==='personagens'){Object.assign(row,change);applied=true}
+      const data=table==='personagens'?[row]:table==='habilidades_personagem'?habilidades():table==='confrontos'&&confronto?[confronto]:[];
+      return {data:clone(single?(data[0]||null):data),error:null};
+    };
+    q.maybeSingle=q.single=async()=>resolve(true);q.then=(a,b)=>Promise.resolve(resolve()).then(a,b);return q;
+  }
+  const cliente={from:query,storage:{from:()=>({createSignedUrl:async()=>({data:{signedUrl:'https://test.example/photo.webp'}}),upload:async()=>({error:null})})},removeChannel:async()=>{},channel:()=>{const c={listeners:[],on(event,filter,cb){c.listeners.push({filter,cb});return c},subscribe:()=>c};channels.push(c);return c},rpc:async(name,args)=>{
+    rpcCalls.push({name,args});await pause();
+    if(failRpc===name){failRpc=null;return {data:null,error:{message:'Falha simulada'}}}
+    let data=null;
+    if(name==='nome_jogador_da_ficha')data='Jogador de teste';
+    if(name==='alternar_kagune'){row.estado_racial={kagune_ativa:!row.estado_racial.kagune_ativa,kagunes_expostas:row.etapa_raca+1};data={ativa:row.estado_racial.kagune_ativa,quantidade:row.etapa_raca+1};if(failAfterWrite){failRead=true;failAfterWrite=false}}
+    if(name==='definir_habilidade_ativa'){comum.ativa=args.nova_ativa;data=true}
+    if(name==='iniciar_nova_sessao_racial')row.sanidade_atual=row.sanidade_max;
+    if(name==='resetar_recursos_combate'){Object.assign(row,{vida_atual:row.vida_max,defesa:10,sanidade_atual:row.raca==='Ghoul'&&row.etapa_raca>=3?0:row.sanidade_max});data={id:row.id,vida_atual:row.vida_atual,vida_max:row.vida_max,defesa:10,sanidade_atual:row.sanidade_atual,sanidade_max:row.sanidade_max}}
+    if(name==='definir_progressao_racial'){row.raca=args.nova_raca;row.etapa_raca=args.nova_etapa;row.estado_racial={kagune_ativa:false}}
+    if(name==='processar_turno_racial'&&confronto?.pendente){confronto.pendente=false;row.vida_atual=Math.min(row.vida_max,row.vida_atual+2);if(row.estado_racial.kagune_ativa)row.sanidade_atual-=5;data={personagem_id:row.id,vida_atual:row.vida_atual,sanidade_atual:row.sanidade_atual,kagune_ativa:row.estado_racial.kagune_ativa}}
+    return {data,error:null};
+  }};
+  w.RPG_AUTH={perfil:role,usuario:{id:'usuario',email:'teste@example.invalid',user_metadata:{nome_exibicao:'Teste'}},acesso:{nome_exibicao:'Teste'},cliente};
+  let reloads=0;w.location.reload=()=>{reloads++};w.confirm=()=>true;w.alert=msg=>errors.push(msg);
+  w.addEventListener('error',event=>{errors.push(event.error?.message||event.message);event.preventDefault()});
+  if(stored!==null)w.localStorage.setItem('rpg-transparencia-ficha-abismo',String(stored));
+  d.write(fs.readFileSync(path.join(ROOT,`rpg/${section}/ficha/index.html`),'utf8').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace(/<link\b[^>]*>/gi,''));
+  d.querySelector('.pagina').hidden=false;
+  const evaluate=file=>{
+    Object.defineProperty(d,'currentScript',{configurable:true,value:{src:`https://test.example/${file}`}});
+    w.eval(fs.readFileSync(path.join(ROOT,file),'utf8'));
+  };
+  const append=d.head.appendChild.bind(d.head);
+  d.head.appendChild=node=>{
+    if(node.tagName==='SCRIPT')queueMicrotask(()=>{try{evaluate(new URL(node.src).pathname.slice(1));node.dispatchEvent(new w.Event('load'))}catch(e){errors.push(e.message);console.error('Script fixture failed:',node.src,e.stack);node.dispatchEvent(new w.Event('error'))}});
+    else append(node);
+    return node;
+  };
+  for(const file of ['racas-visuais-v89.js','ficha-interacoes-v90.js','progressao-racial-v62.js','sistema-racial-v87.js',role==='mestre'?'mestre-ficha-completa.js':'personagem.js'])evaluate(file);
+  d.dispatchEvent(new w.Event('DOMContentLoaded'));
+  await until(()=>d.querySelector('#form-dados.dados-novos')&&d.querySelector('.progressao-racial-v62')&&d.querySelector('#fantasma-ficha-v90')&&d.querySelector('.habilidade-v85'));
+  await pause();
+  const emit=async(table,data)=>{for(const c of channels)for(const l of c.listeners)if(l.filter.table===table)await l.cb({new:clone(data)})};
+  return {w,d,api:w.RPG_FICHA_ESTADO,get row(){return row},rpcCalls,errors,get reloads(){return reloads},fail:name=>{failRpc=name},failRead:()=>{failRead=true},failAfterWrite:()=>{failAfterWrite=true},emit,setConfronto:value=>{confronto=value},async close(){await w.happyDOM.close()}};
+}
+
+for(const role of ['jogador','mestre']) {
+ test(`${role}: ghost cycles, storage persists, text/images are not made transparent`,async()=>{
+  const f=await fixture(role);try{
+   const ghost=f.d.querySelector('#fantasma-ficha-v90');assert.equal(f.d.body.dataset.transparenciaFicha,'75');
+   for(const expected of [50,25,0,100,75]){ghost.click();assert.equal(f.d.body.dataset.transparenciaFicha,String(expected));assert.equal(f.d.body.style.getPropertyValue('--ficha-opacidade-v90'),String(expected/100));assert.equal(f.w.localStorage.getItem('rpg-transparencia-ficha-abismo'),String(expected))}
+   assert.equal(f.reloads,0);assert.deepEqual(f.errors,[]);
+  }finally{await f.close()}
+ });
+ test(`${role}: Kagune toggles twice without reload, replacing the card, losing the tab, roll or unsaved notes`,async()=>{
+  const f=await fixture(role);try{
+   f.d.querySelector('[data-aba="habilidades"]').click();
+   const card=f.d.querySelector('[data-chave-racial="controle-kagune"]'),button=card.querySelector('.usar-habilidade'),roll=f.d.querySelector('#resultado-dados');roll.textContent='Total: 19';
+   const notes=f.d.querySelector('textarea[name="anotacoes"],textarea[data-field="anotacoes"]');notes.value='Rascunho não salvo';
+   const presenca=()=>f.d.querySelector('[data-atributo="presenca"] strong').textContent;
+   assert.equal(presenca(),'6');button.click();button.click();
+   await until(()=>button.textContent==='Recolher Kagune'&&!button.disabled);
+   assert.equal(presenca(),'9');assert.equal(f.rpcCalls.filter(x=>x.name==='alternar_kagune').length,1);
+   assert.ok(f.d.querySelector('.efeito-ativo-v87.kagune'));
+   assert.match(f.d.querySelector('.estado-racial-v86 strong').textContent,/exposta/);
+   button.click();await until(()=>button.textContent==='Expor Kagune'&&!button.disabled);
+   assert.equal(presenca(),'6');assert.equal(f.d.querySelector('[data-chave-racial="controle-kagune"]'),card);
+   assert.equal(f.d.querySelector('#resultado-dados'),roll);assert.equal(roll.textContent,'Total: 19');
+   assert.equal(notes.value,'Rascunho não salvo');assert.equal(f.d.querySelector('#painel-habilidades').hidden,false);
+   assert.equal(f.reloads,0);assert.deepEqual(f.errors,[]);
+  }finally{await f.close()}
+ });
+ test(`${role}: ordinary ability activation retains card and updates icon; failures unlock the button`,async()=>{
+  const f=await fixture(role);try{
+   const button=[...f.d.querySelectorAll('.cartao-habilidade')].find(x=>x.querySelector('h2').textContent==='Barreira').querySelector('.usar-habilidade');
+   button.click();await until(()=>button.textContent==='Desativar habilidade'&&!button.disabled);
+   assert.ok([...f.d.querySelectorAll('.efeito-ativo-v87')].some(x=>x.title.includes('Barreira')));
+   f.fail('definir_habilidade_ativa');button.click();await until(()=>!button.disabled);
+   assert.equal(button.textContent,'Desativar habilidade');assert.match(f.d.querySelector('#mensagem').textContent,/Falha simulada/);
+   assert.equal(f.reloads,0);
+  }finally{await f.close()}
+ });
+ test(`${role}: reset updates resources but preserves XP, energy, active tab and roll`,async()=>{
+  const f=await fixture(role);try{
+   const roll=f.d.querySelector('#resultado-dados');roll.textContent='Total: 17';f.d.querySelector('[data-aba="habilidades"]').click();
+   const button=f.d.querySelector(role==='mestre'?'.reset-combate-mestre-v87':'.resetar-ficha-treino');button.click();await until(()=>!button.disabled);
+   assert.equal(f.d.querySelector('#vida-ficha').textContent,'15 / 15');assert.equal(f.d.querySelector('.defesa-pentagrama > strong').textContent,'10');
+   assert.equal(f.d.querySelector('#sanidade-ficha').textContent,'100 / 100');assert.equal(f.row.experiencia,17);assert.equal(f.row.energia_atual,12);
+   assert.equal(f.d.querySelector('#painel-habilidades').hidden,false);assert.equal(roll.textContent,'Total: 17');assert.equal(f.reloads,0);
+  }finally{await f.close()}
+ });
+ test(`${role}: RPC failure and post-write read failure don't reload or leave Kagune button locked`,async()=>{
+  const f=await fixture(role);try{
+   const b=f.d.querySelector('[data-chave-racial="controle-kagune"] .usar-habilidade');
+   f.fail('alternar_kagune');b.click();await until(()=>!b.disabled);assert.equal(f.row.estado_racial.kagune_ativa,false);
+   f.failAfterWrite();await f.w.RPG_RACIAL.alternarKagune();assert.equal(f.w.RPG_RACIAL.ocupado,false);
+   assert.equal(f.row.estado_racial.kagune_ativa,true);assert.match(f.d.querySelector('#mensagem').textContent,/foi alterada, mas/);
+   await f.api.sincronizar();assert.equal(b.textContent,'Recolher Kagune');
+   assert.equal(f.reloads,0);
+  }finally{await f.close()}
+ });
+ test(`${role}: realtime updates preserve drafts and refresh exact resource values`,async()=>{
+  const f=await fixture(role);try{
+   const input=f.d.querySelector('textarea[name="anotacoes"],textarea[data-field="anotacoes"]');input.value='Não apagar';
+   await f.emit('personagens',{...f.row,vida_atual:4,defesa:2});
+   assert.equal(f.d.querySelector('#vida-ficha').textContent,'4 / 15');assert.equal(f.d.querySelector('.defesa-pentagrama > strong').textContent,'2');assert.equal(input.value,'Não apagar');
+   assert.equal(f.reloads,0);
+  }finally{await f.close()}
+ });
+ test(`${role}: evolution updates ability art and four-Kagune button without navigation`,async()=>{
+  const f=await fixture(role);try{
+   f.d.querySelector('[data-aba="descricao"]').click();
+   f.d.querySelector('.etapa-racial-v62[data-etapa="3"]').click();await until(()=>f.d.querySelector('.habilidade-kagune-v89[data-kagunes="4"]'));
+   const b=f.d.querySelector('[data-chave-racial="controle-kagune"] .usar-habilidade');assert.equal(b.textContent,'Forma permanente');assert.equal(b.disabled,true);
+   assert.equal(f.d.querySelector('#painel-descricao').hidden,false);assert.equal(f.reloads,0);
+  }finally{await f.close()}
+ });
+}
+test('saved transparency preference is restored on a fresh sheet',async()=>{
+ const f=await fixture('jogador','Ghoul',0,25);try{assert.equal(f.d.body.dataset.transparenciaFicha,'25');assert.equal(f.d.querySelector('#fantasma-ficha-v90 small').textContent,'25%')}finally{await f.close()}
+});
+test('master: save and cancel numeric editors restore existing UI without a reload or doubled bonuses',async()=>{
+ const f=await fixture('mestre');try{
+  const roll=f.d.querySelector('#resultado-dados');roll.textContent='Total: 13';
+  f.d.querySelector('#editar-personagem').click();f.d.querySelector('[data-field="vida_atual"]').value='11';
+  f.d.querySelector('.salvar-edicao-jogador').click();await until(()=>!f.d.body.classList.contains('edicao-direta-mestre'));
+  assert.equal(f.d.querySelector('#vida-ficha').textContent,'11 / 15');assert.equal(roll.textContent,'Total: 13');
+  f.d.querySelector('#editar-personagem').click();f.d.querySelector('[data-field="vida_atual"]').value='2';f.d.querySelector('.cancelar-edicao-jogador').click();
+  assert.equal(f.d.querySelector('#vida-ficha').textContent,'11 / 15');assert.equal(f.row.vida_atual,11);assert.equal(f.reloads,0);assert.deepEqual(f.errors,[]);
+ }finally{await f.close()}
+});
+test('master: new Uchiha session restores sanity without reload',async()=>{
+ const f=await fixture('mestre','Uchiha',2);try{
+  f.d.querySelector('.estado-racial-v86 button').click();await until(()=>f.d.querySelector('#sanidade-ficha').textContent==='100 / 100');
+  assert.equal(f.reloads,0);
+ }finally{await f.close()}
+});
+test('racial turn updates life/sanity in place and preserves roll and ability tab',async()=>{
+ const f=await fixture('jogador','Ghoul',0,null,true);try{
+  f.row.estado_racial={kagune_ativa:true,kagunes_expostas:1};f.api.atualizar(f.row);
+  f.d.querySelector('[data-aba="habilidades"]').click();const roll=f.d.querySelector('#resultado-dados');roll.textContent='Total: 18';
+  const turn={id:'combate',personagem_a_id:'teste',ativo:true,versao:2,pendente:true};f.setConfronto(turn);await f.emit('confrontos',turn);
+  await until(()=>f.d.querySelector('#vida-ficha').textContent==='10 / 15');
+  assert.equal(f.d.querySelector('#vida-ficha').textContent,'10 / 15');assert.equal(f.d.querySelector('#sanidade-ficha').textContent,'75 / 100');
+  assert.equal(roll.textContent,'Total: 18');assert.equal(f.d.querySelector('#painel-habilidades').hidden,false);assert.equal(f.reloads,0);
+ }finally{await f.close()}
+});
+test('three Kagunes still require a Will 17 test to retract, without reload',async()=>{
+ const f=await fixture('jogador','Ghoul',2);try{
+  f.row.estado_racial={kagune_ativa:true,kagunes_expostas:3};f.api.atualizar(f.row);f.w.Math.random=()=>.95;
+  const b=f.d.querySelector('[data-chave-racial="controle-kagune"] .usar-habilidade');b.click();
+  await until(()=>f.d.querySelector('#teste-vontade-racial-v86'));
+  assert.match(f.d.querySelector('#teste-vontade-racial-v86 p').textContent,/17/);
+  f.d.querySelector('[data-rolar]').click();await until(()=>f.d.querySelector('[data-rolar]')?.textContent==='Continuar');f.d.querySelector('[data-rolar]').click();
+  await until(()=>!b.disabled&&b.textContent==='Expor Kagune');assert.equal(f.row.estado_racial.kagune_ativa,false);assert.equal(f.reloads,0);
+ }finally{await f.close()}
+});
+test('master: description save/cancel preserves the same panel, draft semantics and roll',async()=>{
+ const f=await fixture('mestre');try{
+  f.d.querySelector('[data-aba="descricao"]').click();const panel=f.d.querySelector('#painel-descricao');
+  f.d.querySelector('#editar-identidade-mestre').click();f.d.querySelector('[data-field="nome"]').value='Nome novo';f.d.querySelector('.salvar-edicao-jogador').click();
+  await until(()=>!f.d.body.classList.contains('edicao-direta-mestre'));assert.equal(f.d.querySelector('#nome-ficha').textContent,'Nome novo');
+  f.d.querySelector('#editar-identidade-mestre').click();f.d.querySelector('[data-field="historia"]').value='Rascunho';f.d.querySelector('.cancelar-edicao-jogador').click();
+  assert.equal(f.d.querySelector('[data-field="historia"]').value,'Texto salvo');assert.equal(f.d.querySelector('#painel-descricao'),panel);assert.equal(panel.hidden,false);assert.equal(f.reloads,0);
+ }finally{await f.close()}
+});
+test('player: origin change refreshes numbers without resetting the selected tab',async()=>{
+ const f=await fixture();try{
+  f.d.querySelector('[data-aba="descricao"]').click();f.d.querySelector('#alterar-origem').click();
+  [...f.d.querySelectorAll('.opcao-origem-modal')].find(x=>x.textContent.includes('Lutador')).click();f.d.querySelector('.confirmar-origem').click();
+  await until(()=>f.row.origem==='Lutador'&&!f.d.querySelector('.modal-origens'));
+  assert.equal(f.d.querySelector('.origem-descricao-controle strong').textContent,'Lutador');assert.equal(f.d.querySelector('#painel-descricao').hidden,false);assert.equal(f.reloads,0);
+ }finally{await f.close()}
+});
+test('master: editing with Kagune active does not store racial bonuses a second time',async()=>{
+ const f=await fixture('mestre');try{
+  f.row.estado_racial={kagune_ativa:true,kagunes_expostas:1};f.api.atualizar(f.row);
+  const perception=()=>[...f.d.querySelectorAll('#lista-pericias .pericia')].find(x=>x.dataset.pericia==='Percepção').children[2].textContent;
+  assert.equal(perception(),'+10');f.d.querySelector('#editar-personagem').click();f.d.querySelector('.salvar-edicao-jogador').click();
+  await until(()=>!f.d.body.classList.contains('edicao-direta-mestre'));assert.equal(perception(),'+10');assert.equal(f.row.bonus_pericias['Percepção'],3);assert.equal(f.row.presenca,3);assert.equal(f.reloads,0);
+ }finally{await f.close()}
+});

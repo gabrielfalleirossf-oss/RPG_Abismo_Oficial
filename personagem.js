@@ -104,7 +104,7 @@ async function iniciarFicha(){
   aplicarValoresFicha(valoresFicha);
   window.addEventListener("rpg:ficha-atualizada",evento=>{
     const atualizada=evento.detail;if(atualizada?.id!==id)return;
-    valoresFicha={...valoresFicha,...atualizada};aplicarValoresFicha(valoresFicha);
+    valoresFicha={...valoresFicha,...atualizada};if(!window.RPG_FICHA_ESTADO)aplicarValoresFicha(valoresFicha);
   });
 
   document.querySelectorAll(".atributo[data-atributo]").forEach(botao=>{
@@ -119,7 +119,7 @@ async function iniciarFicha(){
         .select("nivel,vida_atual,vida_max,energia_atual,energia_max,experiencia,agilidade,forca,apt_magica,presenca,resistencia,pontos_atributo,origem")
         .single();
       if(erroAtributo){mensagem(erroAtributo.message.includes("column")?"Execute o arquivo database/ficha-schema-v2.sql no Supabase antes de distribuir os pontos.":"Não foi possível salvar o atributo.");aplicarValoresFicha(valoresFicha);return}
-      valoresFicha=atualizado;aplicarValoresFicha(valoresFicha);mensagem("Ponto salvo!",true);
+      valoresFicha={...valoresFicha,...atualizado};if(window.RPG_FICHA_ESTADO)window.RPG_FICHA_ESTADO.atualizar({...atualizado,id});else aplicarValoresFicha(valoresFicha);mensagem("Ponto salvo!",true);
     });
   });
 
@@ -165,5 +165,5 @@ function rolarDados(quantidade=1,modificador=0,prefixo=""){
   saida.textContent=`${prefixo}${detalhe} = ${total}`;saida.classList.remove("animando");void saida.offsetWidth;saida.classList.add("animando");
 }
 
-async function carregarRecursosDaFicha(){const estilo=document.createElement("link");estilo.rel="stylesheet";estilo.href="../../../ficha-recursos.css?v=89";document.head.appendChild(estilo);await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="../../../ficha-recursos.js?v=89";script.onload=resolve;script.onerror=reject;document.head.appendChild(script)});await window.iniciarRecursosFicha()}
+async function carregarRecursosDaFicha(){const estilo=document.createElement("link");estilo.rel="stylesheet";estilo.href="../../../ficha-recursos.css?v=90";document.head.appendChild(estilo);await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="../../../ficha-recursos.js?v=90";script.onload=resolve;script.onerror=reject;document.head.appendChild(script)});await window.iniciarRecursosFicha()}
 document.addEventListener("DOMContentLoaded",async()=>{auth=await obterAuth();document.querySelector(".pagina").hidden=false;if(pagina==="criar")await iniciarCriacao();if(pagina==="selecionar")await iniciarSelecao();if(pagina==="ficha"){await iniciarFicha();await carregarRecursosDaFicha()}});
