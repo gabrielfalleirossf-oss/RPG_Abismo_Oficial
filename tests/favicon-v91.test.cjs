@@ -25,6 +25,6 @@ test('favicon PNGs have correct dimensions and ICO includes four standard sizes'
 });
 test('both sheets cache-bust the updated miniatures and resource loader',()=>{
  for(const [file,entry]of [['rpg/jogadores/ficha/index.html','personagem.js'],['rpg/mestre/ficha/index.html','mestre-ficha-completa.js']]){
-  const text=fs.readFileSync(path.join(ROOT,file),'utf8');assert.ok(text.includes('ficha-interacoes-v90.css?v=91'));assert.ok(text.includes(`${entry}?v=94`));assert.ok(fs.readFileSync(path.join(ROOT,entry),'utf8').includes('ficha-recursos.js?v=94'));
+  const text=fs.readFileSync(path.join(ROOT,file),'utf8');assert.ok(text.includes('ficha-interacoes-v90.css?v=91'));assert.ok(text.includes(`${entry}?v=98`));assert.ok(fs.readFileSync(path.join(ROOT,entry),'utf8').includes('ficha-recursos.js?v=98'));
  }
 });

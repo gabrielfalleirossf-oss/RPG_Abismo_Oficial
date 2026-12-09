@@ -71,7 +71,7 @@ test('V96: ending fight removes shortcuts; master edit clicks do not roll',async
  await f.state({ativo:false});assert.equal(f.d.querySelector('#ghoul-combate-v96'),null);
 }finally{await f.close()}});
 test('V96: active pages load the new files once, including master combat controller and NPC cache',()=>{
- for(const role of ['jogadores','mestre']){const url=new URL(`rpg/${role}/ficha/index.html`,root),html=fs.readFileSync(url,'utf8');assert.equal((html.match(/ghoul-combate-v96.js/g)||[]).length,1);assert.equal((html.match(/combate-turnos-v57.js/g)||[]).length,1);for(const f of ['ghoul-combate-v96.js','ghoul-combate-v96.css','sistema-racial-v87.js','combate-turnos-v57.js','vontade-humana-v92.js'])assert.ok(html.includes(f+'?v=96'));}
+ for(const role of ['jogadores','mestre']){const url=new URL(`rpg/${role}/ficha/index.html`,root),html=fs.readFileSync(url,'utf8');assert.equal((html.match(/ghoul-combate-v96.js/g)||[]).length,1);assert.equal((html.match(/combate-turnos-v57.js/g)||[]).length,1);for(const f of ['ghoul-combate-v96.js','ghoul-combate-v96.css','sistema-racial-v87.js','combate-turnos-v57.js','vontade-humana-v92.js'])assert.ok(html.includes(f+'?v='+(f==='sistema-racial-v87.js'?98:96)));}
  assert.match(fs.readFileSync(new URL('rpg/mestre/npc/ficha/index.html',root),'utf8'),/combate-turnos-v57.js\?v=96/);
 });
 test('V96: real racial module routes Kagune and item/ability checks through the official combat API',async()=>{const f=await fixture({racialReal:true});try{

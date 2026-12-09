@@ -44,6 +44,7 @@
   }
 
   function arteHabilidade(habilidade, personagem) {
+    const uchiha=window.RPG_UCHIHA?.arte(habilidade,personagem);if(uchiha)return uchiha;
     if (document.body.dataset.rpg !== "abismo" ||
         normalizar(personagem?.raca) !== "ghoul" ||
         habilidade?.origem_habilidade !== "racial") return null;

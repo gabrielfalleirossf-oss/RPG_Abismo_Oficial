@@ -29,6 +29,22 @@ Os arquivos CSS e JavaScript mantidos na raiz são carregados por mais de um cam
 - `vontade-humana-v92.js?v=96`: confere a instalação antes de ativar a habilidade durante um duelo facilitado.
 - `database/GHOUL-COMBATE-FACILITADO-V96-EXECUTAR.sql`: necessário antes da publicação; aplica a integração no servidor, preservando a condução original e os demais RPGs.
 
+### Uchiha — correção das imagens e interface V98 (ativa)
+
+- `uchiha-habilidades-v98.js?v=98` e `.css?v=98`: substituem a interface V97 nas duas fichas Abismo.
+- `ficha-recursos.js?v=98`, `personagem.js?v=98`, `mestre-ficha-completa.js?v=98`, `racas-visuais-v89.js?v=98` e `sistema-racial-v87.js?v=98` precisam ser substituídos, junto dos dois HTMLs em `rpg/jogadores/ficha/` e `rpg/mestre/ficha/`.
+- As nove artes continuam em `assets/uchiha/habilidades/*-v97.webp`; o número do arquivo da arte não indica interface antiga.
+- Susanoo, Kamui e Amaterasu não são cartões do arsenal principal: aparecem somente na janela aberta pela ativação de Olhos que choram sangue. Desativar a habilidade-pai encerra os três poderes no servidor.
+- `database/UCHIHA-CORRECAO-INTERFACE-V98-EXECUTAR.sql`: migração repetível, substitui a instalação V97 e conserva as regras Ghoul V96.
+- `LEIA-ME-CORRECAO-UCHIHA-V98.md`: instalação e conferência. Os arquivos V97 abaixo permanecem como histórico, não como interface ativa.
+
+### Uchiha — habilidades ilustradas V97 (histórico)
+
+- `uchiha-habilidades-v97.js` e `.css`: cartões ativos, estados persistidos, miniaturas no combate, menu do Mangekyou e moldura de kunais/shurikens nas cópias.
+- `assets/uchiha/habilidades/`: nove artes WEBP 2172 × 724; `assets/uchiha/ornamentos/`: os dois ornamentos SVG da moldura.
+- `ficha-recursos.js?v=97`, `personagem.js?v=97`, `mestre-ficha-completa.js?v=97`, `racas-visuais-v89.js?v=97` e `sistema-racial-v87.js?v=97` integram os novos poderes às duas fichas Abismo.
+- `database/UCHIHA-HABILIDADES-V97-EXECUTAR.sql`: executar antes da publicação. Preserva a sincronização Ghoul e a integração V96 já instalada.
+
 ## Banco de dados
 
 Todos os scripts `.sql` foram transferidos para `database/`. Eles são ferramentas de manutenção do Supabase e não são carregados pelo navegador.

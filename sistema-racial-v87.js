@@ -123,7 +123,7 @@ function painelEstado(){
   }else if(personagem.raca==="Uchiha"){
     const etapa=numero(personagem.etapa_raca),nomes=["Sharingan adormecido","Sharingan de Um Tomoe","Cópia Carmesim","Cópia Carmesim Aprimorada","Mangekyou Sharingan"];
     titulo.textContent="ESTADO OCULAR";nome.textContent=nomes[etapa]||"Linagem Uchiha";
-    detalhe.textContent=`${etapa<2?"Nenhuma habilidade racial disponível.":etapa===4?"Poderes do Mangekyou aguardam a definição do Mestre.":"Habilidades raciais sincronizadas automaticamente."} Sanidade não se recupera até a próxima sessão.`;
+    detalhe.textContent=`${etapa===0?"Sharingan ainda não despertou.":etapa===1?"Ative ou desative o Sharingan na guia Habilidades.":etapa===4?"Olhos que choram sangue: Susanoo, Kamui e Amaterasu disponíveis na guia Habilidades.":"Poderes ativos do Sharingan disponíveis na guia Habilidades."} Sanidade não se recupera até a próxima sessão.`;
     if(mestre()){garantirBotao();botao.textContent="Iniciar nova sessão";botao.disabled=iniciandoSessao;botao.removeAttribute("aria-pressed");botao.setAttribute("aria-busy",String(iniciandoSessao));botao.onclick=iniciarSessao}else botao?.remove();
   }
   return true;
