@@ -1,0 +1,35 @@
+.cartao-habilidade.habilidade-uchiha-v97{--habilidade-cor:#ef304f;position:relative;border-color:#862c42}
+.habilidade-uchiha-v97 .habilidade-arte-v85{height:auto;aspect-ratio:3/1;min-height:140px}
+.habilidade-uchiha-v97 .habilidade-arte-v85 img{width:100%;height:100%;object-fit:contain;filter:none}
+.habilidade-uchiha-v97.uchiha-ativa-v97{box-shadow:0 0 0 1px #f13b5d88,0 0 28px #bd103833}
+.habilidade-uchiha-v97.uchiha-ativa-v97 .usar-habilidade{border-color:#fc728b;background:linear-gradient(120deg,#761c31,#230e19)}
+.mini-uchiha-v97{width:44px;height:44px;overflow:hidden;padding:0;border-color:#ed4967}
+.mini-uchiha-v97 img{width:100%;height:100%;object-fit:cover;object-position:center}
+.cartao-habilidade.habilidade-v85[data-origem="copiada"]{border:2px solid #df4e6a!important;box-shadow:inset 0 0 0 5px #1b0b15,0 0 0 1px #7e263b,0 0 25px #a80b2d44;position:relative}
+.cartao-habilidade[data-origem="copiada"]::before{inset:8px;border:1px solid #ed6b864d;z-index:4;border-radius:2px}
+.cartao-habilidade[data-origem="copiada"] .habilidade-corpo-v85{padding-inline:26px}
+.cartao-habilidade[data-origem="copiada"] .habilidade-selos-v85{left:38px;right:38px}
+.ornamentos-copia-v97{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+.ornamentos-copia-v97 i{position:absolute;display:block;background-repeat:no-repeat;background-position:center;background-size:contain;filter:drop-shadow(0 0 3px #f6385a77)}
+.ornamentos-copia-v97 .kunai{width:36px;height:36px;background-image:url('./assets/uchiha/ornamentos/kunai-v97.svg')}
+.ornamentos-copia-v97 .kunai:nth-child(1){left:1px;top:1px}.ornamentos-copia-v97 .kunai:nth-child(2){right:1px;top:1px;transform:rotate(90deg)}
+.ornamentos-copia-v97 .kunai:nth-child(3){right:1px;bottom:1px;transform:rotate(180deg)}.ornamentos-copia-v97 .kunai:nth-child(4){left:1px;bottom:1px;transform:rotate(270deg)}
+.ornamentos-copia-v97 .shuriken{width:22px;height:22px;background-image:url('./assets/uchiha/ornamentos/shuriken-v97.svg');top:48%}
+.ornamentos-copia-v97 .shuriken:nth-child(5){left:1px}.ornamentos-copia-v97 .shuriken:nth-child(6){right:1px}
+.uchiha-menu-v97{width:min(1160px,95vw);max-height:91vh;padding:0;background:#090b12;border:1px solid #b43852;color:#eef2f7;box-shadow:0 25px 110px #000c}
+.uchiha-menu-v97::backdrop{background:#03040bdd;backdrop-filter:blur(8px)}
+.uchiha-menu-v97>header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:24px;border-bottom:1px solid #672034;background:linear-gradient(120deg,#28101e,#090d16)}
+.uchiha-menu-v97 header small{color:#f46c87;letter-spacing:.15em;font-size:.65rem;text-transform:uppercase}.uchiha-menu-v97 h2{font:700 clamp(1.4rem,3vw,2rem) Georgia,serif;margin:6px 0}
+.uchiha-menu-v97 [data-fechar]{border:1px solid #672b3e;background:#160e19;color:#efbcc7;padding:9px 14px;cursor:pointer;border-radius:4px}
+.uchiha-menu-v97 .mangekyou-poderes-v97{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding:24px}
+.mangekyou-poder-v97{display:flex;flex-direction:column;min-width:0;background:linear-gradient(150deg,#18101b,#070c14);border:1px solid #613046}
+.mangekyou-poder-v97 img{display:block;aspect-ratio:3/1;width:100%;object-fit:contain;background:#080a10}
+.mangekyou-poder-v97>div{display:flex;flex:1;flex-direction:column;gap:12px;padding:18px}.mangekyou-poder-v97 h3{font:700 1.3rem Georgia,serif;margin:0}
+.mangekyou-poder-v97 p{color:#b7bfce;font-size:.84rem;line-height:1.6;margin:0}.mangekyou-poder-v97 small{color:#d6a0af;font-size:.72rem;line-height:1.5}
+.mangekyou-poder-v97 button{margin-top:auto;padding:12px;border:1px solid #ad3b55;background:#401527;color:#ffe8ed;font-weight:800;cursor:pointer}
+.mangekyou-poder-v97.ativa{border-color:#fa6e89;box-shadow:0 0 23px #e52d4b2b}.mangekyou-poder-v97 button:disabled{opacity:.45;cursor:wait}
+.uchiha-menu-v97 footer{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:0 24px 24px}.uchiha-menu-v97 output{color:#edacbd;font-size:.82rem;line-height:1.5}
+.uchiha-banco-v97{grid-column:1/-1;padding:15px;border:1px solid #b67b46;background:#2a1c1280;color:#f8d2a8;line-height:1.6}
+.uchiha-menu-v97 button:focus-visible{outline:2px solid #ffadc0;outline-offset:3px}
+@media(max-width:850px){.uchiha-menu-v97 .mangekyou-poderes-v97{grid-template-columns:minmax(0,1fr);padding:16px}.uchiha-menu-v97>header{padding:18px}.mangekyou-poder-v97 img{max-height:220px}}
+@media(prefers-reduced-motion:reduce){.habilidade-uchiha-v97{transition:none!important}}
