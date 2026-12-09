@@ -58,6 +58,10 @@
   }
   async function ativar() {
     if (ocupada || dialogo) return;
+    if (window.RPG_GHOUL_COMBATE?.aplica()) {
+      try { await window.RPG_GHOUL_COMBATE.prepararAcao(); } catch(e) { mensagem(e.message); return; }
+    }
+    if (ocupada || dialogo) return;
     ocupada = true; renderizar();
     await atualizarStatus();
     if (!status?.disponivel || !status.possui) { ocupada = false; renderizar(); return; }

@@ -21,6 +21,14 @@ Os arquivos CSS e JavaScript mantidos na raiz são carregados por mais de um cam
 - O restante do site continua utilizando a interface de mensagens anterior. Biblioteca e regras raciais permanecem inalteradas.
 - Esta atualização não requer SQL novo nem migração de dados.
 
+### Ghoul em duelo facilitado — V96
+
+- `ghoul-combate-v96.js` e `.css`: painel racial e atalhos no combate do jogador e do mestre, sem recarregar a ficha.
+- `sistema-racial-v87.js?v=96`: encaminha ações do Ghoul no facilitado para os testes oficiais.
+- `combate-turnos-v57.js?v=96`: usa o motor oficial para defesa Ghoul, inclusive sem defesa por Sanidade zerada.
+- `vontade-humana-v92.js?v=96`: confere a instalação antes de ativar a habilidade durante um duelo facilitado.
+- `database/GHOUL-COMBATE-FACILITADO-V96-EXECUTAR.sql`: necessário antes da publicação; aplica a integração no servidor, preservando a condução original e os demais RPGs.
+
 ## Banco de dados
 
 Todos os scripts `.sql` foram transferidos para `database/`. Eles são ferramentas de manutenção do Supabase e não são carregados pelo navegador.

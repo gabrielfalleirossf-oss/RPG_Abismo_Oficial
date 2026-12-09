@@ -53,6 +53,9 @@ function testeVontade(dificuldade,contexto="superar o instinto Ghoul"){
 async function autorizarAcao(tipo,detalhe=null){
   try{await buscarPersonagem()}catch(e){mensagem(e.message);return false}
   if(personagem?.raca!=="Ghoul")return true;
+  if(window.RPG_GHOUL_COMBATE?.aplica()&&tipo!=="defesa"){
+    try{return await window.RPG_GHOUL_COMBATE.autorizar(tipo,detalhe)}catch(e){mensagem(e.message);return false}
+  }
   if(tipo==="habilidade"&&detalhe?.chave_racial==="vontade-humana")return numero(personagem.etapa_raca)>=2;
   if(tipo==="habilidade"&&detalhe?.chave_racial==="salto-kagune"&&!ativa(personagem)){mensagem("O Salto de Kagune exige que as Kagunes estejam expostas.");return false}
   if(numero(personagem.etapa_raca)>=2){await window.RPG_VONTADE_HUMANA?.atualizarStatus();if(window.RPG_VONTADE_HUMANA?.ativa)return true}
@@ -64,6 +67,7 @@ async function autorizarAcao(tipo,detalhe=null){
 }
 
 async function alternarKagune(){
+  if(window.RPG_GHOUL_COMBATE?.aplica())return window.RPG_GHOUL_COMBATE.alternarKagune();
   if(alterandoKagune)return;alterandoKagune=true;painelEstado();let gravado=false;
   try{
   await buscarPersonagem();if(personagem.raca!=="Ghoul")return;
