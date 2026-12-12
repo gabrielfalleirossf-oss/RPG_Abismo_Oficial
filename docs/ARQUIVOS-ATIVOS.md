@@ -13,6 +13,13 @@ Este documento separa o que compõe o site atual do que foi guardado apenas como
 
 Os arquivos CSS e JavaScript mantidos na raiz são carregados por mais de um caminho do site. Eles permanecem ali propositalmente para preservar as referências relativas existentes.
 
+### Confronto em grupo — V99
+
+- `confronto-grupo-v71.js?v=99` e `.css?v=99`: carregados diretamente nas fichas Abismo do jogador, do mestre e no painel de confronto, sem depender do fluxo dos duelos antigos.
+- `confronto-reformulado-v61.js`: seu carregamento alternativo aponta também para V99 e respeita a marca de módulo já carregado.
+- Votos individuais na ficha, nomes pendentes no mestre e encaminhamento dos botões reais de perícia para a iniciativa/ação do grupo.
+- `LEIA-ME-CONFRONTO-V99.md`: instalação, diagnóstico e verificação. Esta correção não requer SQL novo.
+
 ### Painel do mestre — V95
 
 - `mestre.js` carrega `mestre-painel-v7.js?v=95`, responsável pelas guias e pelas mini fichas.
