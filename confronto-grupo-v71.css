@@ -6,3 +6,29 @@ body.cg-pausado #confronto-grupo-v71,body.cg-pausado #confronto-grupo-v71 *{poin
 #confronto-grupo-v71 .cg-card strong{overflow-wrap:anywhere}
 #confronto-grupo-v71 .cg-erro-v99{padding:12px;border:1px solid #e85c73;background:#2b0d18;color:#ffd5dd}
 #confronto-grupo-v71 button:focus-visible{outline:2px solid #7cdbff;outline-offset:3px}
+/* V100: a entrada e a votação são sobreposições; equipes só no painel do mestre. */
+.inicio-confronto.cg-intro-v100{z-index:100060;pointer-events:auto}
+.cg-votacao-v100{box-sizing:border-box;width:min(950px,94vw);max-height:92vh;margin:auto;border:1px solid var(--accent,#42c8ff);padding:0;color:#eef8ff;background:linear-gradient(145deg,#081520,#02070c);box-shadow:0 0 90px #000c;font-family:Inter,system-ui,sans-serif;overscroll-behavior:contain}
+.cg-votacao-v100::backdrop{background:#01050de6;backdrop-filter:blur(12px)}
+.cg-votacao-v100>section{padding:clamp(22px,4vw,40px);text-align:center}
+.cg-votacao-v100 small{color:var(--accent,#42c8ff);letter-spacing:.18em;font-size:.7rem}
+.cg-votacao-v100 h1{margin:14px 0;font:700 clamp(25px,3.5vw,42px) Georgia,serif}
+.cg-votacao-v100 h2{font:700 1.3rem Georgia,serif;margin:22px 0 6px}
+.cg-votacao-v100 p{color:#aebbc7;line-height:1.5}
+.cg-modos-v100{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin:24px 0}
+.cg-modo-v100{min-width:0;min-height:260px;padding:24px;border:2px solid #294454;border-radius:50%;background:radial-gradient(circle at 50% 34%,#173143,#05090d 67%);color:#edf5fc;cursor:pointer;transition:transform .2s,border-color .2s}
+.cg-modo-v100 i,.cg-modo-v100 strong,.cg-modo-v100 span{display:block}
+.cg-modo-v100 i{font-style:normal;font-size:44px;color:var(--accent,#42c8ff)}
+.cg-modo-v100 strong{font:700 26px Georgia,serif;margin:14px 0}
+.cg-modo-v100 span{padding:0 8%;font-size:.9rem;line-height:1.5;color:#b1beca}
+.cg-modo-v100:not(:disabled):hover{transform:translateY(-4px);border-color:var(--accent,#42c8ff)}
+.cg-modo-v100.escolhido{border-color:var(--accent,#42c8ff);box-shadow:0 0 28px #42c8ff44}
+.cg-modo-v100:disabled{cursor:default;opacity:.6}.cg-modo-v100.escolhido:disabled{opacity:1}
+.cg-votacao-v100 button:focus-visible{outline:3px solid #fff;outline-offset:5px}
+.cg-votacao-v100 .cg-desempate{display:block;padding:18px;border:1px solid #e6424f}
+.cg-votacao-v100 .cg-desempate button{padding:12px 18px;margin:12px 5px;border:1px solid var(--accent,#42c8ff);background:#07121b;color:#fff;cursor:pointer}
+.cg-votacao-v100 .cg-erro-v99:not(:empty){padding:12px;border:1px solid #e85c73;background:#2b0d18;color:#ffd5dd}
+.cg-resumo-v100{padding:0!important;border:0!important;background:transparent!important}
+@media(max-width:650px){.cg-modos-v100{gap:14px}.cg-modo-v100{border-radius:24px;min-height:210px;padding:16px}.cg-modo-v100 strong{font-size:22px}.cg-modo-v100 span{padding:0;font-size:.8rem}}
+@media(max-width:390px){.cg-modos-v100{grid-template-columns:1fr}.cg-modo-v100{min-height:170px}}
+@media(prefers-reduced-motion:reduce){.cg-modo-v100{transition:none}}

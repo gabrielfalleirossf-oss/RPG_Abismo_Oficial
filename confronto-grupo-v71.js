@@ -1,18 +1,52 @@
 (()=>{'use strict';
-if(window.__RPG_GRUPO_V99)return;window.__RPG_GRUPO_V99=true;
+if(window.__RPG_GRUPO_V100)return;window.__RPG_GRUPO_V100=true;
 const $=(s,r=document)=>r.querySelector(s), esperar=()=>window.RPG_AUTH?Promise.resolve(window.RPG_AUTH):new Promise(r=>document.addEventListener('rpg:auth-pronto',e=>r(e.detail),{once:true}));
 const qs=new URLSearchParams(location.search), paginaMestre=document.body.classList.contains('confronto-mestre'), paginaNpc=document.body.classList.contains('npc-ficha');
 let auth,estado=null,grupo=qs.get('grupo'),atorTipo=paginaNpc?'npc':'personagem',atorId=qs.get('id'),ocupado=false,ultimoEvento='',verificador=null;
 const grupoExplicito=grupo;
+const base=new URL('./',document.currentScript?.src||new URL('../../../confronto-grupo-v71.js',location.href));
+let intro=null,introGrupo=null,introTimers=[],votacao=null,assinaturaVoto='';
+const entradas=new Set();
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const fotos=new Map();
-function limpar(){estado=null;document.body.classList.remove('cg-pausado');$('#confronto-grupo-v71')?.remove();document.querySelectorAll('.cg-disponivel,.cg-bloqueada').forEach(l=>l.classList.remove('cg-disponivel','cg-bloqueada'));}
-function erroAcao(e){const r=$('#confronto-grupo-v71');let aviso=r?.querySelector('.cg-erro-v99');if(r&&!aviso){aviso=document.createElement('p');aviso.className='cg-erro-v99';aviso.setAttribute('role','alert');r.append(aviso)}if(aviso)aviso.textContent=e.message||'Não foi possível concluir a ação.';}
+function fecharVotacao(){if(votacao){const d=votacao;votacao=null;if(d.open)d.close();d.remove()}assinaturaVoto='';}
+function cancelarIntro(){introTimers.forEach(clearTimeout);introTimers=[];intro?.remove();intro=null;introGrupo=null;}
+function limpar(){estado=null;cancelarIntro();fecharVotacao();document.body.classList.remove('cg-pausado');$('#confronto-grupo-v71')?.remove();document.querySelectorAll('.cg-disponivel,.cg-bloqueada').forEach(l=>l.classList.remove('cg-disponivel','cg-bloqueada'));}
+function erroAcao(e){const r=votacao||$('#confronto-grupo-v71');let aviso=r?.querySelector('.cg-erro-v99');if(r&&!aviso){aviso=document.createElement('p');aviso.className='cg-erro-v99';aviso.setAttribute('role','alert');r.append(aviso)}if(aviso)aviso.textContent=e.message||'Não foi possível concluir a ação.';}
 async function acao(fn,args){if(ocupado)return;try{await rpc(fn,args);await carregar()}catch(e){erroAcao(e)}}
 const normal=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function meuParticipante(){return estado?.participantes.find(p=>p.tipo===atorTipo&&p.id===atorId)||estado?.participantes.find(p=>p.controlavel&&!estado.mestre)}
 function nome(id){return estado?.participantes.find(p=>p.participante_id===id)?.nome||'Combatente'}
 async function rpc(fn,args){ocupado=true;try{const {data,error}=await auth.cliente.rpc(fn,args);if(error)throw error;return data}finally{ocupado=false}}
+function chaveEntrada(){return 'abismo-grupo-entrada-v100-'+estado.confronto.id+'-'+(atorId||'ficha')}
+function somEntrada(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=new C(),t=ctx.currentTime,g=ctx.createGain(),o=ctx.createOscillator();g.connect(ctx.destination);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.07,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.65);o.connect(g);o.type='triangle';o.frequency.setValueAtTime(950,t);o.frequency.exponentialRampToValueAtTime(180,t+.38);o.start(t);o.stop(t+.7);o.onended=()=>void ctx.close();if(ctx.state==='suspended')void ctx.resume().catch(()=>{})}catch{}}
+function animarEntrada(){
+ if(paginaMestre)return false;
+ const chave=chaveEntrada();let vista=entradas.has(chave);try{vista=vista||sessionStorage.getItem(chave)==='1'}catch{}
+ if(vista)return false;
+ if(introGrupo===estado.confronto.id)return true;
+ cancelarIntro();fecharVotacao();$('#confronto-grupo-v71')?.remove();
+ const id=estado.confronto.id,tela=document.createElement('div');intro=tela;introGrupo=id;tela.className='inicio-confronto tema-'+(document.body.dataset.rpg==='marvel'?'marvel':'abismo')+' cg-intro-v100';tela.setAttribute('role','status');tela.setAttribute('aria-label','Combate iniciado');
+ const src=esc(new URL('assets/confronto/espada-abismo-v36.png',base).href);
+ tela.innerHTML=document.body.dataset.rpg==='marvel'?'<div class="lasers"><i></i><i></i><strong>COMBATE INICIADO</strong></div>':`<div class="espadas espadas-v36"><div class="choque-v36"><img class="espada-v36 espada-v36-esq" src="${src}" alt=""><img class="espada-v36 espada-v36-dir" src="${src}" alt=""><em></em><i></i></div><strong>COMBATE INICIADO</strong></div>`;
+ document.body.append(tela);const reduzido=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches===true;if(!reduzido)somEntrada();
+ introTimers.push(setTimeout(()=>tela.classList.add('sumindo'),reduzido?150:1900));
+ introTimers.push(setTimeout(()=>{if(intro!==tela)return;tela.remove();intro=null;introGrupo=null;introTimers=[];entradas.add(chave);try{sessionStorage.setItem(chave,'1')}catch{}if(estado?.confronto.id===id&&estado.confronto.ativo)desenhar()},reduzido?350:2350));
+ return true;
+}
+function podeVotar(meu){return estado.participantes.filter(p=>p.controlavel&&(paginaMestre?p.tipo==='npc':p.participante_id===meu?.participante_id))}
+function renderVotacaoFicha(meu){
+ const c=estado.confronto,controlaveis=podeVotar(meu),pendentes=estado.participantes.filter(p=>!p.voto);
+ const assinatura=JSON.stringify([c.id,c.pausado,estado.participantes.map(p=>[p.participante_id,p.voto,p.controlavel]),meu?.participante_id,estado.mestre]);
+ if(!votacao){votacao=document.createElement('dialog');votacao.className='cg-votacao-v100';votacao.setAttribute('aria-labelledby','cg-voto-titulo-v100');votacao.setAttribute('aria-describedby','cg-voto-descricao-v100');votacao.addEventListener('cancel',e=>e.preventDefault());document.body.append(votacao);votacao.showModal()}
+ if(assinatura===assinaturaVoto)return;assinaturaVoto=assinatura;
+ const todosVotaram=estado.participantes.length>0&&pendentes.length===0;
+ const podeDesempatar=estado.mestre&&todosVotaram;
+ votacao.innerHTML=`<section><small>COMBATE INICIADO</small><h1 id="cg-voto-titulo-v100">Como este combate será disputado?</h1><p id="cg-voto-descricao-v100">${c.pausado?'Confronto pausado. Aguarde o Mestre.':controlaveis.length?'Escolha o modo de combate para esta ficha.':'Acompanhe a votação dos combatentes.'}</p><div data-escolhas-v100></div><p class="cg-votos-pendentes-v100" role="status">${pendentes.length?'Aguardando: '+esc(pendentes.map(p=>p.nome).join(', '))+'.':'Todos votaram. Aguarde a definição do modo.'}</p>${podeDesempatar?'<div class="cg-desempate"><strong>Empate na votação — Mestre, escolha o modo:</strong><button data-desempate="facilitado">Facilitado</button><button data-desempate="original">Original</button></div>':''}<p class="cg-erro-v99" role="alert"></p></section>`;
+ for(const p of controlaveis){const sec=document.createElement('section');sec.className='cg-escolha-participante-v100';sec.innerHTML=`<h2>${esc(p.nome)}</h2><p>${p.voto?'Seu voto foi registrado. Aguarde os demais.':'Selecione uma opção para continuar.'}</p><div class="cg-modos-v100">${[['facilitado','✦','Facilitado','Turnos guiados, comparação e dano automáticos.'],['original','⚔','Original','O Mestre narra e os recursos são alterados manualmente.']].map(([modo,simbolo,titulo,texto])=>`<button type="button" class="cg-modo-v100${p.voto===modo?' escolhido':''}" data-voto="${modo}" data-p="${p.participante_id}" aria-pressed="${p.voto===modo}" ${p.voto||c.pausado?'disabled':''}><i aria-hidden="true">${simbolo}</i><strong>${titulo}</strong><span>${texto}</span></button>`).join('')}</div>`;votacao.querySelector('[data-escolhas-v100]').append(sec)}
+ votacao.querySelectorAll('[data-voto]').forEach(b=>b.onclick=async()=>{if(ocupado)return;const d=votacao;d.querySelectorAll('button').forEach(x=>x.disabled=true);await acao('votar_confronto_grupo_v71',{confronto_alvo:c.id,participante_alvo:b.dataset.p,escolha:b.dataset.voto});if(votacao===d)d.querySelectorAll('[data-voto]').forEach(x=>{const p=estado.participantes.find(p=>p.participante_id===x.dataset.p);x.disabled=!!p?.voto||estado.confronto.pausado})});
+ votacao.querySelectorAll('[data-desempate]').forEach(b=>b.onclick=()=>acao('desempatar_confronto_grupo_v71',{confronto_alvo:c.id,escolha:b.dataset.desempate}));
+}
 function criarBase(){
  let raiz=$('#confronto-grupo-v71');if(raiz)return raiz;raiz=document.createElement('section');raiz.id='confronto-grupo-v71';
  if(paginaMestre){const main=$('#confronto-root');main.hidden=false;main.replaceChildren(raiz)}else{const alvo=$('.ficha-combate,.painel-combate,.coluna-combate')||$('#npc-ficha-root')||$('main')||document.body;alvo.prepend(raiz)}return raiz;
@@ -20,6 +54,12 @@ function criarBase(){
 function cartao(p){return `<article class="cg-card ${p.eliminado?'eliminado':''} ${estado.confronto.turno_participante_id===p.participante_id?'turno':''}"><div class="cg-foto"${p.foto_path?' data-foto="'+esc(p.foto_path)+'"':''}>?</div><div><small>${p.tipo==='npc'?'NPC/MONSTRO':'JOGADOR'}</small><strong>${esc(p.nome)}</strong><span>Vida ${p.vida_atual}/${p.vida_max} · Defesa ${p.defesa}</span><span>${p.iniciativa==null?'Iniciativa pendente':'Iniciativa '+p.iniciativa}${p.ordem?' · '+p.ordem+'º':''}</span></div></article>`}
 async function carregarFotos(raiz){for(const el of raiz.querySelectorAll('[data-foto]')){const path=el.dataset.foto;try{let foto=fotos.get(path);if(!foto||foto.ate<Date.now()){const {data,error}=await auth.cliente.storage.from('personagens').createSignedUrl(path,3600);if(error||!data?.signedUrl)continue;foto={url:data.signedUrl,ate:Date.now()+3000000};fotos.set(path,foto)}if(!el.isConnected)continue;const img=document.createElement('img');img.src=foto.url;img.alt='';img.onerror=()=>{if(el.isConnected)el.textContent='?'};el.replaceChildren(img)}catch{}}}
 function desenhar(){
+ if(!paginaMestre){
+  if(animarEntrada())return;
+  const c=estado.confronto,meu=meuParticipante();
+  if(c.fase==='votacao'){$('#confronto-grupo-v71')?.remove();renderVotacaoFicha(meu);document.body.classList.toggle('cg-pausado',c.pausado&&!estado.mestre);marcarPericias(meu);return}
+  fecharVotacao();const r=criarBase();r.classList.add('cg-resumo-v100');r.innerHTML='<div id="cg-comandos"></div>';comandos(meu);document.body.classList.toggle('cg-pausado',c.pausado&&!estado.mestre);marcarPericias(meu);return;
+ }
  const r=criarBase(),c=estado.confronto,meu=meuParticipante(),aliados=estado.participantes.filter(p=>p.equipe==='aliados'),inimigos=estado.participantes.filter(p=>p.equipe==='inimigos');
  r.innerHTML=`<header class="cg-topo"><div><small>CONFRONTO EM GRUPO</small><h2>${c.modo?'Modo '+c.modo:'Votação em andamento'}</h2></div><div><b>${c.pausado?'PAUSADO':c.fase.toUpperCase()}</b>${estado.mestre?'<button id="cg-encerrar">Encerrar confronto</button>':''}</div></header><div class="cg-times"><section><h3>Aliados</h3>${aliados.map(cartao).join('')}</section><span class="cg-versus">×</span><section><h3>Inimigos</h3>${inimigos.map(cartao).join('')}</section></div><div id="cg-comandos"></div>${paginaMestre?`<section class="cg-historico"><h3>Histórico deste confronto</h3>${estado.historico.map(h=>`<p><b>${h.titulo}</b><span>${h.detalhes?.pericia||h.detalhes?.defesa||''} ${h.detalhes?.total!=null?'— '+h.detalhes.total:''}${h.detalhes?.dano?' · '+h.detalhes.dano+' de dano':''}</span></p>`).join('')||'<p>Nenhum evento ainda.</p>'}</section>`:''}`;
  $('#cg-encerrar',r)?.addEventListener('click',async()=>{if(confirm('Encerrar este confronto para todos?')){await rpc('encerrar_confronto_grupo_v71',{confronto_alvo:c.id});await carregar()}});
@@ -30,7 +70,7 @@ function desenhar(){
 function comandos(meu){const box=$('#cg-comandos'),c=estado.confronto;if(!box)return;
  if(c.pausado){box.innerHTML=`<div class="cg-aviso"><h3>Confronto pausado</h3><p>${c.duvida_contexto||'Um participante está com dúvida.'}</p>${estado.mestre?'<button id="cg-retomar">Tudo certo</button>':'<span>Aguarde o Mestre.</span>'}</div>`;$('#cg-retomar',box)?.addEventListener('click',async()=>{await rpc('retomar_confronto_grupo_v71',{confronto_alvo:c.id});carregar()});return}
  if(c.fase==='votacao'){
-  const controlaveis=estado.participantes.filter(p=>p.controlavel&&(estado.mestre?p.tipo==='npc':p.participante_id===meu?.participante_id));
+  const controlaveis=podeVotar(meu);
   const pendentes=estado.participantes.filter(p=>!p.voto).map(p=>p.nome),espera=estado.mestre?(pendentes.length?'Aguardando os votos de: '+pendentes.join(', ')+'.':'Todos votaram. Aguarde a definição do modo.'):'Esta ficha não pode votar neste confronto.';
   box.innerHTML=`<div class="cg-aviso"><h3>Como este combate será disputado?</h3>${controlaveis.map(p=>`<div class="cg-voto"><b>${esc(p.nome)}</b><button data-voto="facilitado" data-p="${p.participante_id}">Facilitado</button><button data-voto="original" data-p="${p.participante_id}">Original</button>${p.voto?'<span>Votou: '+esc(p.voto)+'</span>':''}</div>`).join('')||'<p>'+esc(espera)+'</p>'}${estado.mestre&&estado.participantes.every(p=>p.voto)?'<div class="cg-desempate"><b>Empate: escolha o modo</b><button data-desempate="facilitado">Facilitado</button><button data-desempate="original">Original</button></div>':''}</div>`;
   box.querySelectorAll('[data-voto]').forEach(b=>b.onclick=()=>acao('votar_confronto_grupo_v71',{confronto_alvo:c.id,participante_alvo:b.dataset.p,escolha:b.dataset.voto}));
@@ -52,6 +92,6 @@ async function agir(pericia){const meu=meuParticipante();if(!podeRolar(meu,peric
 document.addEventListener('click',e=>{if(!estado||paginaMestre||document.body.classList.contains('edicao-direta-mestre')||e.target.closest('input'))return;const linha=e.target.closest('.pericia:not(.cabeca),tr');if(!ePericia(linha))return;e.preventDefault();e.stopImmediatePropagation();if(!ocupado)void agir(nomePericia(linha))},true);
 async function carregar(){if(ocupado)return;try{const data=await rpc('estado_confronto_grupo_v71',{confronto_alvo:grupoExplicito||null,ator_tipo:paginaMestre?null:atorTipo,ator_id:paginaMestre?null:atorId});if(!data){limpar();return}estado=data;grupo=data.confronto.id;if(!data.confronto.ativo||data.confronto.fase==='encerrado'){limpar();return}desenhar()}catch(e){console.error('V71:',e);if(estado)erroAcao(e)}}
 async function iniciar(){auth=await esperar();if(!atorId&&!paginaMestre){for(let i=0;i<30&&!atorId;i++){await new Promise(r=>setTimeout(r,200));atorId=new URLSearchParams(location.search).get('id')||window.personagemAtual?.id}}if(!grupo&&!atorId&&!paginaMestre)return;await carregar();verificador=setInterval(()=>{if(!document.hidden)void carregar()},1300)}
-window.addEventListener('pagehide',()=>clearInterval(verificador));
+window.addEventListener('pagehide',()=>{clearInterval(verificador);cancelarIntro();fecharVotacao()});
 iniciar();
 })();

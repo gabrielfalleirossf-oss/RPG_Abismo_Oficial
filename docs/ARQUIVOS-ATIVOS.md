@@ -13,12 +13,14 @@ Este documento separa o que compõe o site atual do que foi guardado apenas como
 
 Os arquivos CSS e JavaScript mantidos na raiz são carregados por mais de um caminho do site. Eles permanecem ali propositalmente para preservar as referências relativas existentes.
 
-### Confronto em grupo — V99
+### Confronto em grupo — V100
 
-- `confronto-grupo-v71.js?v=99` e `.css?v=99`: carregados diretamente nas fichas Abismo do jogador, do mestre e no painel de confronto, sem depender do fluxo dos duelos antigos.
-- `confronto-reformulado-v61.js`: seu carregamento alternativo aponta também para V99 e respeita a marca de módulo já carregado.
-- Votos individuais na ficha, nomes pendentes no mestre e encaminhamento dos botões reais de perícia para a iniciativa/ação do grupo.
-- `LEIA-ME-CONFRONTO-V99.md`: instalação, diagnóstico e verificação. Esta correção não requer SQL novo.
+- `confronto-grupo-v71.js?v=100` e `.css?v=100`: carregados diretamente nas fichas Abismo e no painel de confronto.
+- Na ficha: animação original das espadas, depois votação em janela; após os votos, aviso compacto de turno. Equipes e histórico permanecem na página dedicada do mestre.
+- `confronto-reformulado-v61.js`: carregamento alternativo aponta também para V100 e respeita o módulo já carregado.
+- `confronto-v9.css?v=100` e `assets/confronto/espada-abismo-v36.png`: arte e animações originais reutilizadas.
+- Votos individuais respeitam os participantes controláveis da ficha. Consultas de estado não repetem a animação nem recriam a janela desnecessariamente.
+- `LEIA-ME-CONFRONTO-V100.md`: instalação e verificação. Não requer SQL novo.
 
 ### Painel do mestre — V95
 
