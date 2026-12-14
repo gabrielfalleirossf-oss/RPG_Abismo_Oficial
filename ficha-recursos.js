@@ -113,6 +113,8 @@ window.iniciarRecursosFicha=async function(){
           if(window.RPG_UCHIHA?.reconhece(h,personagem))return await window.RPG_UCHIHA.usar(h);
           if(h.chave_racial==="vontade-humana"){if(!window.RPG_VONTADE_HUMANA)throw new Error("Vontade Humana não carregou. Abra a ficha atualizada V92.");return await window.RPG_VONTADE_HUMANA.ativar()}
           if(h.chave_racial==="controle-kagune")return await window.RPG_RACIAL?.alternarKagune();
+          if(h.chave_racial==="salto-kagune"&&window.RPG_GRUPO_V101?.aplica)return await window.RPG_GRUPO_V101.usarSalto(h);
+          if(h.chave_racial==="salto-kagune"&&window.RPG_GHOUL_COMBATE?.aplica())return await window.RPG_GHOUL_COMBATE.usarSalto(h);
           if(window.RPG_RACIAL&&!await window.RPG_RACIAL.autorizarAcao("habilidade",h))return;
           if(podeAlternar)return await definirHabilidadeAtiva(h,!habilidadeAtiva(h),usar);
           mostrarMensagem(`${h.nome} preparada · ${usos[uso]} · custo ${h.custo_magico??0} PM · recarga ${h.recarga||"sem recarga"}.`,true);

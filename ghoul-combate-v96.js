@@ -116,7 +116,8 @@
     renderizar();
     if (mudou && aplica() && auth) conferir().catch(e => aviso(e.message));
   }
-  window.RPG_GHOUL_COMBATE = {aplica,prepararAcao,autorizar,alternarKagune,atualizar,renderizar};
+  async function usarSalto(h){try{await prepararAcao();const {data,error}=await auth.cliente.rpc('usar_salto_kagune_v101',{habilidade_alvo:h.id});if(error)throw error;if(!data?.permitida)throw Error(data?.motivo||'O instinto impediu esta reação.');window.RPG_RESULTADO_COMBATE_V101?.apresentar(data);await window.RPG_FICHA_ESTADO?.sincronizar()}catch(e){aviso(e.message)}}
+  window.RPG_GHOUL_COMBATE = {aplica,prepararAcao,autorizar,alternarKagune,usarSalto,atualizar,renderizar};
   window.addEventListener('rpg:ficha-atualizada', e => { if (e.detail?.id===id) { personagem={...personagem,...e.detail};renderizar(); } });
   window.addEventListener('rpg:vontade-humana-atualizada',renderizar);
   document.addEventListener('DOMContentLoaded',async () => {

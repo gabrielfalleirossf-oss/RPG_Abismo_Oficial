@@ -13,6 +13,15 @@ Este documento separa o que compõe o site atual do que foi guardado apenas como
 
 Os arquivos CSS e JavaScript mantidos na raiz são carregados por mais de um caminho do site. Eles permanecem ali propositalmente para preservar as referências relativas existentes.
 
+### Ghoul nos grupos e resultados — V101
+
+- `combate-resultados-v101.js?v=101`: resultados oficiais, nomes, totais, margem e dano na área de dados.
+- `confronto-grupo-v71.js?v=101` e `.css?v=101`: recebem resultados remotos e recursos atualizados, preservando a entrada e a votação V100.
+- `ficha-recursos.js?v=101`, carregado por `personagem.js?v=101` e `mestre-ficha-completa.js?v=101`: encaminha a reação Salto para o servidor, sem recarregar a ficha.
+- `sistema-racial-v87.js?v=101`, `ghoul-combate-v96.js?v=101`, `vontade-humana-v92.js?v=101`: integração do grupo e da recarga/controle Ghoul.
+- `database/GHOUL-GRUPO-RESULTADOS-SALTO-V101-EXECUTAR.sql`: instalar antes da publicação. Não reinstalar o SQL V71 de referência.
+- `LEIA-ME-GHOUL-COMBATE-V101.md`: instalação e regras preservadas. Os nomes históricos V71/V87/V96 não indicam cache antigo; a referência ativa usa `v=101`.
+
 ### Confronto em grupo — V100
 
 - `confronto-grupo-v71.js?v=100` e `.css?v=100`: carregados diretamente nas fichas Abismo e no painel de confronto.

@@ -1,0 +1,21 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+const {Window}=await import(process.env.HAPPY_DOM_MODULE||'happy-dom');
+const root=new URL('../',import.meta.url),source=fs.readFileSync(new URL('combate-resultados-v101.js',root),'utf8');
+function fixture(){const w=new Window({url:'https://fixture.invalid/rpg/jogadores/ficha/index.html?id=xj',settings:{enableJavaScriptEvaluation:true,suppressInsecureJavaScriptEnvironmentWarning:true}});w.document.body.innerHTML='<textarea id="rascunho">Não salvo</textarea><div id="resultado-dados"></div>';w.eval(source);return w;}
+for(const [titulo,ev,esperado] of [
+ ['ataque vence por diferença',{tipo:'resolucao',atacante_nome:'Xj',defensor_nome:'Fuba',ataque_total:18,defesa_total:13,defesa:'Esquiva',ataque_dados:[18,5],dados:[13,2],acertou:true,dano:5,dano_defesa:3,dano_vida:2},/Xj venceu por 5 \(18 × 13\)/],
+ ['defesa vence por diferença',{tipo:'resolucao',atacante_nome:'Xj',defensor_nome:'Fuba',ataque_total:13,defesa_total:18,defesa:'Bloqueio',ataque_dados:[13],dados:[18],acertou:false},/Fuba venceu por 5/],
+ ['empate favorece defesa',{tipo:'resolucao',atacante_nome:'Xj',defensor_nome:'Fuba',ataque_total:15,defesa_total:15,defesa:'Esquiva',dados:[15],acertou:false},/Empate em 15: Fuba venceu a defesa/],
+ ['salto não inventa dado ou valor infinito',{tipo:'resolucao',atacante_nome:'Xj',defensor_nome:'Fuba',ataque_total:99,defesa_total:null,defesa:'Salto de Kagune',dados:[],esquiva_automatica:true,dano:0},/Fuba evitou o golpe com Salto/],
+ ['Sanidade zero informa ausência de defesa',{tipo:'resolucao',atacante_nome:'Xj',ataque_total:12,defesa_total:0,defesa:'Sem defesa',dados:[],acertou:true},/não houve defesa/],
+ ['iniciativa informa vencedor e margem',{tipo:'iniciativa',ator_nome:'Fuba',total:12,dados:[4,12],melhor:12,vencedor_nome:'Xj',vencedor_total:18,diferenca:6},/Xj venceu a iniciativa por 6/]
+])test('V101: '+titulo,async()=>{const w=fixture();try{w.RPG_RESULTADO_COMBATE_V101.apresentar(ev);const text=w.document.querySelector('#resultado-dados').textContent;assert.match(text,esperado);assert.doesNotMatch(text,/NaN|Infinity|undefined/);assert.equal(w.document.querySelector('#rascunho').value,'Não salvo');if(ev.esquiva_automatica)assert.match(text,/não há dado nem disputa/)}finally{await w.happyDOM.close()}});
+test('V101: resultado remoto aparece sem reset e mantém valores oficiais após consulta',async()=>{
+ const w=fixture(),d=w.document;d.body.dataset.rpg='abismo';w.setInterval=()=>1;w.clearInterval=()=>{};w.sessionStorage.setItem('abismo-grupo-entrada-v100-g-xj','1');
+ d.body.insertAdjacentHTML('beforeend','<main><div class="ficha-combate"></div></main>');
+ let contador=0;const ev={evento_id:'resultado-1',tipo:'resolucao',atacante_nome:'Xj',defensor_nome:'Fuba',ataque_total:18,defesa_total:12,defesa:'Esquiva',dados:[12],ataque_dados:[18],acertou:true,dano:4};
+ const state={versao_regras:101,confronto:{id:'g',ativo:true,fase:'acao',modo:'facilitado',versao:2,rodada_racial_v101:2,turno_participante_id:'px'},participantes:[{id:'xj',participante_id:'px',tipo:'personagem',controlavel:true,vida_atual:15,vida_max:15,sanidade_atual:75,sanidade_max:100,defesa:10}],historico:[{tipo:'resolucao',detalhes:ev}]};
+ w.RPG_AUTH={cliente:{rpc:async()=>({data:state,error:null})}};w.RPG_FICHA_ESTADO={atualizar:p=>{assert.equal(p.sanidade_atual,75);contador++}};
+ try{w.eval(fs.readFileSync(new URL('confronto-grupo-v71.js',root),'utf8'));await new Promise(r=>setTimeout(r,30));assert.match(d.querySelector('#resultado-dados').textContent,/Xj venceu por 6/);const node=d.querySelector('#resultado-dados strong');await w.RPG_GRUPO_V101.atualizar();assert.equal(d.querySelector('#resultado-dados strong'),node);assert.equal(contador,1);assert.equal(d.querySelector('#rascunho').value,'Não salvo');}finally{await w.happyDOM.close()}
+});
+test('V101: entradas carregam módulo de resultados e versões coerentes',()=>{for(const f of ['rpg/jogadores/ficha/index.html','rpg/mestre/ficha/index.html','rpg/mestre/confronto/index.html']){const h=fs.readFileSync(new URL(f,root),'utf8');assert.ok(h.includes('combate-resultados-v101.js?v=101'));assert.ok(h.includes('confronto-grupo-v71.js?v=101'));assert.ok(h.indexOf('combate-resultados-v101.js')<h.indexOf('confronto-grupo-v71.js'))}});

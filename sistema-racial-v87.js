@@ -53,6 +53,7 @@ function testeVontade(dificuldade,contexto="superar o instinto Ghoul"){
 async function autorizarAcao(tipo,detalhe=null){
   try{await buscarPersonagem()}catch(e){mensagem(e.message);return false}
   if(personagem?.raca!=="Ghoul")return true;
+  if(window.RPG_GRUPO_V101?.aplica&&tipo!=="defesa"){try{return await window.RPG_GRUPO_V101.autorizar(tipo,detalhe)}catch(e){mensagem(e.message);return false}}
   if(window.RPG_GHOUL_COMBATE?.aplica()&&tipo!=="defesa"){
     try{return await window.RPG_GHOUL_COMBATE.autorizar(tipo,detalhe)}catch(e){mensagem(e.message);return false}
   }
@@ -67,6 +68,7 @@ async function autorizarAcao(tipo,detalhe=null){
 }
 
 async function alternarKagune(){
+  if(window.RPG_GRUPO_V101?.aplica)return window.RPG_GRUPO_V101.alternarKagune();
   if(window.RPG_GHOUL_COMBATE?.aplica())return window.RPG_GHOUL_COMBATE.alternarKagune();
   if(alterandoKagune)return;alterandoKagune=true;painelEstado();let gravado=false;
   try{

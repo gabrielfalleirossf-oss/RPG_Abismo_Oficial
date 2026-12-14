@@ -24,7 +24,7 @@ function backend(){
 async function fixture(b,{role='jogador',actor='xj',asSheet=false,completeIntro=true,seen=false}={}){
  const mestre=role==='mestre'&&!asSheet,file=mestre?'rpg/mestre/confronto/index.html':'rpg/jogadores/ficha/index.html';
  const html=fs.readFileSync(new URL(file,root),'utf8');
- assert.match(html,/confronto-grupo-v71\.js\?v=100[^>]*data-grupo-v71/);
+ assert.match(html,/confronto-grupo-v71\.js\?v=101[^>]*data-grupo-v71/);
  const w=new Window({url:'https://example.invalid/'+file+(mestre?'?grupo=grupo1':'?id='+actor),settings:{disableJavaScriptFileLoading:true,disableCSSFileLoading:true,enableJavaScriptEvaluation:true,suppressInsecureJavaScriptEnvironmentWarning:true}}),d=w.document;
  d.write(html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace(/<link\b[^>]*>/gi,''));
  const timers=[],timeouts=new Map(),errors=[];let timeoutId=100,reloads=0;
@@ -46,9 +46,9 @@ async function fixture(b,{role='jogador',actor='xj',asSheet=false,completeIntro=
  return {w,d,errors,finishIntro,get reloads(){return reloads},async poll(){for(const f of timers)f();await pause();await pause()},async close(){await w.happyDOM.close()}};
 }
 test('V100: real entrypoints load controller, voting style and original sword animation',()=>{
- for(const file of ['rpg/jogadores/ficha/index.html','rpg/mestre/ficha/index.html','rpg/mestre/confronto/index.html']){const html=fs.readFileSync(new URL(file,root),'utf8');assert.equal((html.match(/confronto-grupo-v71\.js\?v=100/g)||[]).length,1);assert.ok(html.includes('confronto-grupo-v71.css?v=100'));assert.ok(html.includes('confronto-v9.css?v=100'))}
+ for(const file of ['rpg/jogadores/ficha/index.html','rpg/mestre/ficha/index.html','rpg/mestre/confronto/index.html']){const html=fs.readFileSync(new URL(file,root),'utf8');assert.equal((html.match(/confronto-grupo-v71\.js\?v=101/g)||[]).length,1);assert.ok(html.includes('confronto-grupo-v71.css?v=101'));assert.ok(html.includes('confronto-v9.css?v=100'))}
  assert.ok(fs.existsSync(new URL('assets/confronto/espada-abismo-v36.png',root)));
- assert.ok(fs.readFileSync(new URL('confronto-reformulado-v61.js',root),'utf8').includes('confronto-grupo-v71.js?v=100'));
+ assert.ok(fs.readFileSync(new URL('confronto-reformulado-v61.js',root),'utf8').includes('confronto-grupo-v71.js?v=101'));
 });
 test('V100: sword animation precedes modal; no inline teams on sheet',async()=>{const b=backend(),f=await fixture(b,{completeIntro:false});try{
  const intro=f.d.querySelector('.cg-intro-v100');assert.ok(intro);assert.match(intro.textContent,/COMBATE INICIADO/);assert.equal(intro.querySelectorAll('img').length,2);assert.equal(f.d.querySelector('.cg-votacao-v100'),null);assert.equal(f.d.querySelector('#confronto-grupo-v71'),null);

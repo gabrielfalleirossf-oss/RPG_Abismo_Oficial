@@ -28,7 +28,7 @@
     if (!painel) return;
     painel.classList.toggle('ativa', status.ativa === true);
     painel.querySelector('strong').textContent = status.ativa ? 'O humano venceu o instinto' : status.recarga_restante > 0 ? `Recarga: ${status.recarga_restante} rodada(s)` : 'Uma chance de retomar o controle';
-    painel.querySelector('span').textContent = `${status.confronto_id ? `Rodada ${status.rodada_combate} do confronto` : 'Fora de confronto · rodada conduzida pelo Mestre'} · 1d20 puro · sucesso em 17+`;
+    painel.querySelector('span').textContent = `${status.confronto_id||status.grupo_id ? `Rodada ${status.rodada_combate} do confronto` : 'Fora de confronto · rodada conduzida pelo Mestre'} · 1d20 puro · sucesso em 17+`;
     const b = painel.querySelector('button'); b.hidden = !status.pode_avancar; b.disabled = ocupada;
     b.onclick = avancarRodada;
   }
@@ -108,6 +108,7 @@
   window.RPG_VONTADE_HUMANA = { atualizarStatus, ativar, avancarRodada, renderizar,
     get ativa() { return status?.ativa === true; }, get status() { return status; } };
   window.addEventListener('rpg:ficha-atualizada', e => { if (e.detail?.id === id) atualizarStatus(); });
+  window.addEventListener('rpg:grupo-atualizado',()=>atualizarStatus());
   window.addEventListener('rpg:confronto-racial-atualizado', atualizarStatus);
   window.addEventListener('rpg:progressao-pronta', renderizar);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) atualizarStatus(); });
