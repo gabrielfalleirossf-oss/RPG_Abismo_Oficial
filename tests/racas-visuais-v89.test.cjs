@@ -97,7 +97,7 @@ test('both Abismo pages load new module and cache-busted resource entrypoints', 
     const text = fs.readFileSync(path.join(ROOT, file), 'utf8');
     assert.ok(text.includes('racas-visuais-v89.css?v=89'));
     assert.ok(text.includes('racas-visuais-v89.js?v=98'));
-    assert.ok(text.includes(`${script}?v=101`));
+    assert.ok(text.includes(`${script}?v=${script==='personagem.js'?102:101}`));
     assert.ok(text.includes('vontade-humana-v92.js?v=101'));
     assert.ok(fs.readFileSync(path.join(ROOT, script), 'utf8').includes('ficha-recursos.js?v=101'));
   }
