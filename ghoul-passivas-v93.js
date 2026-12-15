@@ -3,7 +3,7 @@
   if (window.RPG_GHOUL_PASSIVAS || document.body.dataset.rpg !== 'abismo') return;
   const definicoes = Object.freeze({
     'dieta-humanos': { nome: 'Dieta de Humanos', condicao: 'Sempre ativa', teste: () => true },
-    'fome-descontrolada': { nome: 'Fome Descontrolada', condicao: 'Kagune exposta, sem proteção de Vontade Humana', teste: (p, humana) => Number(p.etapa_raca || 0) < 3 && exposta(p) && !humana },
+    'fome-descontrolada': { nome: 'Fome Descontrolada', condicao: 'Presenciando sangue, condição marcada pelo Mestre · −5 Sanidade por turno', teste: (p, humana) => p.presenciando_sangue_v103 === true && !humana },
     'regeneracao-natural': { nome: 'Regeneração Natural', condicao: 'Sempre ativa · +2 Vida por rodada', teste: () => true },
     'instinto-canibal': { nome: 'Instinto Canibal', condicao: 'Sanidade entre 1 e 29, sem Vontade Humana', teste: (p, humana) => Number(p.sanidade_atual) > 0 && Number(p.sanidade_atual) < 30 && !humana },
     'descontrolado': { nome: 'Descontrolado', condicao: 'Sanidade zerada, sem Vontade Humana', teste: (p, humana) => Number(p.sanidade_atual) <= 0 && !humana },
@@ -16,6 +16,39 @@
     const d = obter(h);
     if (!d || p?.raca !== 'Ghoul') return false;
     return d.teste(p, Number(p.etapa_raca) >= 2 && window.RPG_VONTADE_HUMANA?.ativa === true);
+  }
+  const descricaoFome = 'Quando o Ghoul presencia sangue, perde 5 de Sanidade por turno. Esta passiva não concede bônus. O Mestre marca e encerra a presença de sangue. A perda é separada do custo da Kagune: se ambas as condições estiverem ativas, perde 10 de Sanidade por turno. Vontade Humana bem-sucedida impede as perdas nesta rodada.';
+  const descricaoKagune = 'Expõe ou recolhe as Kagunes. Nas etapas de Uma a Três Kagunes, a exposição ativa os bônus da etapa e custa 5 de Sanidade no início do turno, independentemente da presença de sangue. Com Quatro Kagunes, os bônus são permanentes: evoluir preserva a Sanidade e expor as quatro é que a zera. Recolher não devolve Sanidade automaticamente. Este custo pertence à Kagune, não à passiva Fome Descontrolada.';
+  const descricaoVontade = 'Ative e role 1d20, sem bônus. Com 17 ou mais, não perde Sanidade e pode usar magias, feitiços, técnicas, itens e defesas nesta rodada, mesmo sob o instinto Ghoul. Devolve as perdas por sangue e pelo custo da Kagune já cobradas nesta rodada, até o total efetivamente perdido. Sucesso ou falha: uma tentativa a cada 3 rodadas. Não anula nem reembolsa o zeramento de Sanidade por expor as quatro Kagunes.';
+  function normalizar(h, p) {
+    if(p?.raca !== 'Ghoul' || h?.origem_habilidade !== 'racial' || h.raca_origem !== 'Ghoul') return h;
+    if(h.chave_racial === 'fome-descontrolada') return {...h, descricao:descricaoFome, duracao:'Enquanto presenciar sangue', tipo_uso:'passiva', passiva:true};
+    if(h.chave_racial === 'controle-kagune') return {...h, descricao:descricaoKagune};
+    if(h.chave_racial === 'vontade-humana') return {...h, descricao:descricaoVontade};
+    if(h.chave_racial === 'salto-kagune') return {...h,recarga:'2 usos por confronto',descricao:'Utiliza as Kagunes expostas para saltar como ação ou reação. Como reação no combate facilitado, evita o golpe recebido sem rolagem de defesa. Pode usar somente duas vezes por confronto, somando ações e reações; depois fica bloqueado até outro confronto. Respeita as restrições de Sanidade e Vontade Humana; o Mestre define o alcance do deslocamento.'};
+    return h;
+  }
+  function controleSangue(p, auth) {
+    const card=document.querySelector('.cartao-habilidade[data-chave-racial="fome-descontrolada"]');
+    if(!card || p?.raca !== 'Ghoul') return;
+    let controle=card.querySelector('.controle-sangue-v103');
+    if(!controle){controle=document.createElement('div');controle.className='controle-sangue-v103';controle.innerHTML='<small role="status"></small>';card.querySelector('.acoes-recurso-jogador')?.after(controle)}
+    const ativo=p.presenciando_sangue_v103===true, mestre=auth?.perfil==='mestre'||window.RPG_AJUSTES_HABILIDADES_V104?.estado?.mestre===true, botao=card.querySelector('.usar-habilidade');
+    if(!botao)return;
+    controle.querySelector('small').textContent=ativo?'Presenciando sangue · −5 Sanidade por turno':'Sem sangue presenciado · esta passiva não desconta Sanidade';
+    botao.hidden=false;botao.toggleAttribute('data-sangue-ghoul-v103',mestre);botao.disabled=!mestre||botao.getAttribute('aria-busy')==='true';botao.textContent=mestre?(ativo?'Encerrar presença de sangue':'Marcar presença de sangue'):(ativo?'Fome ativa · condição do Mestre':'Fome inativa · condição do Mestre');botao.setAttribute('aria-pressed',String(ativo));
+    if(!mestre){botao.onclick=null;return}
+    botao.onclick=async()=>{
+      if(botao.disabled)return;botao.disabled=true;botao.setAttribute('aria-busy','true');
+      try{
+        const {data,error}=await auth.cliente.rpc('definir_presenca_sangue_v103',{personagem_alvo:p.id,presenciando:!ativo});
+        if(error)throw error;if(!data||data.id!==p.id)throw Error('O banco não confirmou a condição.');
+        if(window.RPG_FICHA_ESTADO)window.RPG_FICHA_ESTADO.atualizar(data);
+        else window.dispatchEvent(new CustomEvent('rpg:ficha-atualizada',{detail:data}));
+        const msg=document.querySelector('#mensagem');if(msg)msg.textContent=!ativo?'Presença de sangue marcada. O desconto começa no próximo turno, sem cobrança extra agora.':'Presença de sangue encerrada. Os pontos já perdidos não são devolvidos.';
+      }catch(e){const msg=document.querySelector('#mensagem');if(msg)msg.textContent=/function|schema cache|v103/i.test(e.message||'')?'Execute o SQL GHOUL-FOME-SANGUE-V103 no Supabase antes de usar esta condição.':e.message||'Não foi possível marcar o sangue.'}
+      finally{botao.disabled=false;botao.removeAttribute('aria-busy')}
+    };
   }
   let versaoConferencia=0;
   async function conferirBanco(p,habilidades,auth){
@@ -45,5 +78,5 @@
     aviso.querySelector('button').onclick=()=>window.dispatchEvent(new CustomEvent('rpg:habilidade-adicionada',{detail:{personagem_id:p.id}}));
     return false;
   }
-  window.RPG_GHOUL_PASSIVAS = Object.freeze({ obter, ativa, conferirBanco, chaves: Object.freeze(Object.keys(definicoes)) });
+  window.RPG_GHOUL_PASSIVAS = Object.freeze({ obter, ativa, normalizar, controleSangue, conferirBanco, chaves: Object.freeze(Object.keys(definicoes)) });
 })();

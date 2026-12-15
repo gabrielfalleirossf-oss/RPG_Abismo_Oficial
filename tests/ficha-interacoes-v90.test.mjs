@@ -18,6 +18,36 @@ async function rolarHumana(f,dado=17){
 }
 const passivaVisivel=(f,key)=>!!f.d.querySelector('.lista-efeitos-v87 [data-efeito-racial="'+key+'"]');
 
+test('V103 mestre: marca e encerra sangue sem reload, perda imediata ou apagar notas',async()=>{
+ const f=await fixture('mestre','Ghoul',1);try{
+  f.d.querySelector('[data-aba="habilidades"]').click();
+  const note=f.d.querySelector('textarea[name="anotacoes"],textarea[data-field="anotacoes"]');note.value='Preservar história';
+  const card=f.d.querySelector('[data-chave-racial="fome-descontrolada"]'),button=card.querySelector('[data-sangue-ghoul-v103]'),san=f.row.sanidade_atual;
+  assert.equal(button.hidden,false);assert.match(card.querySelector('.habilidade-descricao-v85').textContent,/presencia sangue/);
+  button.click();await until(()=>f.row.presenciando_sangue_v103===true&&!button.disabled);
+  assert.equal(passivaVisivel(f,'fome-descontrolada'),true);assert.equal(f.row.estado_racial.kagune_ativa,false);assert.equal(f.row.sanidade_atual,san);
+  assert.equal(button.getAttribute('aria-pressed'),'true');assert.match(button.textContent,/Encerrar/);
+  button.click();await until(()=>f.row.presenciando_sangue_v103===false&&!button.disabled);
+  assert.equal(passivaVisivel(f,'fome-descontrolada'),false);assert.equal(f.row.sanidade_atual,san);
+  assert.equal(note.value,'Preservar história');assert.equal(f.d.querySelector('#painel-habilidades').hidden,false);assert.equal(f.reloads,0);
+ }finally{await f.close()}
+});
+test('V103 jogador: vê sangue marcado em tempo real, mas não pode alterar a condição',async()=>{
+ const f=await fixture('jogador','Ghoul',0);try{
+  assert.equal(f.d.querySelector('[data-sangue-ghoul-v103]'),null);
+  f.row.estado_racial={kagune_ativa:true,kagunes_expostas:1};f.api.atualizar(f.row);assert.equal(passivaVisivel(f,'fome-descontrolada'),false);
+  f.row.presenciando_sangue_v103=true;f.row.estado_racial={kagune_ativa:false};await f.emit('personagens',f.row);
+  assert.equal(passivaVisivel(f,'fome-descontrolada'),true);assert.equal(f.d.querySelector('[data-sangue-ghoul-v103]'),null);assert.equal(f.reloads,0);
+ }finally{await f.close()}
+});
+test('V103 mestre: falha ao marcar sangue não inventa condição nem bloqueia botão',async()=>{
+ const f=await fixture('mestre','Ghoul',0);try{
+  f.fail('definir_presenca_sangue_v103');const button=f.d.querySelector('[data-sangue-ghoul-v103]');button.click();
+  await until(()=>!button.disabled&&f.d.querySelector('#mensagem').textContent.includes('Falha simulada'));
+  assert.equal(passivaVisivel(f,'fome-descontrolada'),false);assert.equal(f.row.presenciando_sangue_v103,undefined);assert.equal(f.reloads,0);
+ }finally{await f.close()}
+});
+
 async function fixture(role='jogador',race='Ghoul',stage=0,stored=null,combat=false,banco=true) {
   const section=role==='mestre'?'mestre':'jogadores';
   const w=new Window({url:`https://test.example/rpg/${section}/ficha/index.html?id=teste&campanha=Testes`,settings:{enableJavaScriptEvaluation:true,disableJavaScriptFileLoading:true,disableCSSFileLoading:true,enableImageFileLoading:false,suppressInsecureJavaScriptEnvironmentWarning:true}});
@@ -56,6 +86,7 @@ async function fixture(role='jogador',race='Ghoul',stage=0,stored=null,combat=fa
       data={...vontadeStatus(),dado:dadoVontade,sucesso:dadoVontade>=17,restaurado};
     }
     if(name==='avancar_rodada_racial_v92'){rodada++;data=vontadeStatus()}
+    if(name==='definir_presenca_sangue_v103'){if(role!=='mestre')return {data:null,error:{message:'Somente o Mestre'}};row.presenciando_sangue_v103=args.presenciando;data=clone(row)}
     if(name==='nome_jogador_da_ficha')data='Jogador de teste';
     if(name==='alternar_kagune'){row.estado_racial={kagune_ativa:!row.estado_racial.kagune_ativa,kagunes_expostas:row.etapa_raca+1};if(row.etapa_raca>=3&&row.estado_racial.kagune_ativa)row.sanidade_atual=0;data={ativa:row.estado_racial.kagune_ativa,quantidade:row.etapa_raca+1};if(failAfterWrite){failRead=true;failAfterWrite=false}}
     if(name==='definir_habilidade_ativa'){comum.ativa=args.nova_ativa;data=true}
@@ -165,7 +196,7 @@ for(const role of ['jogador','mestre']){
    await until(()=>f.d.querySelector('.cartao-habilidade[data-chave-racial="fera-enjaulada"]'));
    const keys=['dieta-humanos','fome-descontrolada','regeneracao-natural','instinto-canibal','descontrolado','fera-enjaulada'],urls=[];
    const antes=f.rpcCalls.length,vida=f.row.vida_atual,sanidade=f.row.sanidade_atual;
-   for(const key of keys){const card=f.d.querySelector('.cartao-habilidade[data-chave-racial="'+key+'"]'),button=card.querySelector('.usar-habilidade');assert.equal(button.disabled,true);assert.ok(card.classList.contains('passiva-v86'));assert.equal(card.querySelector('.editar-recurso-jogador'),null);urls.push(card.querySelector('img').src);button.click()}
+   for(const key of keys){const card=f.d.querySelector('.cartao-habilidade[data-chave-racial="'+key+'"]'),button=card.querySelector('.usar-habilidade');assert.equal(button.disabled,!(role==='mestre'&&key==='fome-descontrolada'));assert.ok(card.classList.contains('passiva-v86'));assert.equal(card.querySelector('.editar-recurso-jogador'),null);urls.push(card.querySelector('img').src);if(!(role==='mestre'&&key==='fome-descontrolada'))button.click()}
    assert.equal(new Set(urls).size,6);assert.equal(f.row.vida_atual,vida);assert.equal(f.row.sanidade_atual,sanidade);assert.equal(f.rpcCalls.length,antes);assert.ok(passivaVisivel(f,'regeneracao-natural'));assert.ok(passivaVisivel(f,'dieta-humanos'));assert.equal(passivaVisivel(f,'fome-descontrolada'),false);assert.equal(f.reloads,0);
   }finally{await f.close()}
  });
@@ -176,9 +207,9 @@ for(const role of ['jogador','mestre']){
    assert.equal(f.d.querySelector('.cartao-habilidade[data-chave-racial="instinto-canibal"]')===card,true);assert.equal(note.value,'Não perder');assert.equal(f.d.querySelector('#painel-habilidades').hidden,false);assert.equal(f.reloads,0);
   }finally{await f.close()}
  });
- test(`${role}: V93 Kagune and Vontade change conditional passive images immediately`,async()=>{
+ test(`${role}: V103 blood and Vontade change conditional passive images immediately`,async()=>{
   const f=await fixture(role,'Ghoul',2);try{
-   f.row.sanidade_atual=20;f.row.estado_racial={kagune_ativa:true,kagunes_expostas:3};f.api.atualizar(f.row);
+   f.row.sanidade_atual=20;f.row.presenciando_sangue_v103=true;f.row.estado_racial={kagune_ativa:true,kagunes_expostas:3};f.api.atualizar(f.row);
    for(const key of ['fome-descontrolada','fera-enjaulada','instinto-canibal'])assert.equal(passivaVisivel(f,key),true);
    const {roll}=await rolarHumana(f,17);roll.click();
    for(const key of ['fome-descontrolada','fera-enjaulada','instinto-canibal'])assert.equal(passivaVisivel(f,key),false);

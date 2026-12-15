@@ -208,6 +208,6 @@ test('V95: desktop four-column and responsive rules scoped to mini player sheets
  for(const width of [1199,900,560])assert.ok(css.includes(`@media(max-width:${width}px)`));
  assert.match(css,/#resumos-campanha\{grid-template-columns:repeat\(3/);assert.match(css,/#resumos-campanha\{grid-template-columns:repeat\(2/);assert.match(css,/#resumos-campanha\{grid-template-columns:minmax\(0,1fr\)/);
  assert.ok(!css.includes('#grade-npcs{grid-template-columns:repeat(4'));
- const html=fs.readFileSync(path.join(ROOT,'rpg/mestre/personagens/index.html'),'utf8');assert.ok(html.includes('mestre.js?v=95'));assert.ok(html.includes('interface-global-v61.js?v=95'));
+ const html=fs.readFileSync(path.join(ROOT,'rpg/mestre/personagens/index.html'),'utf8');assert.ok(html.includes('mestre.js?v=95'));assert.ok(html.includes('interface-global-v61.js?v=103'));
  assert.match(fs.readFileSync(path.join(ROOT,'mestre.js'),'utf8'),/mestre-painel-v7.js\?v=95/);
 });

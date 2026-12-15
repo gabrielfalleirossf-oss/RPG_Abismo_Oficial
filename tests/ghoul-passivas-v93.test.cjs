@@ -25,10 +25,10 @@ test('V93: dieta e regeneração não exigem exposição nem gastam recursos',()
  const f=fixture(),p={raca:'Ghoul',vida_atual:5,sanidade_atual:0,estado_racial:{kagune_ativa:false}};
  for(let i=0;i<5;i++){assert.equal(f.api.ativa(h('dieta-humanos'),p),true);assert.equal(f.api.ativa(h('regeneracao-natural'),p),true)}assert.equal(p.vida_atual,5);assert.equal(p.sanidade_atual,0);
 });
-test('V93: Fome e Fera dependem da exposição, com exceção da forma permanente',()=>{
+test('V103: Fome depende de sangue; Fera e Predador preservam suas condições',()=>{
  const f=fixture();for(const flag of [true,'true',false,'false'])for(const stage of [0,1,2,3]){
  const p={raca:'Ghoul',etapa_raca:stage,estado_racial:{kagune_ativa:flag}},ligada=flag===true||flag==='true';
- assert.equal(f.api.ativa(h('fome-descontrolada'),p),stage<3&&ligada);assert.equal(f.api.ativa(h('fera-enjaulada'),p),stage===2&&ligada);assert.equal(f.api.ativa(h('predador-completo'),p),stage>=3);
+ assert.equal(f.api.ativa(h('fome-descontrolada'),p),false);assert.equal(f.api.ativa(h('fera-enjaulada'),p),stage===2&&ligada);assert.equal(f.api.ativa(h('predador-completo'),p),stage>=3);
  }
 });
 test('V93: Vontade Humana suspende restrições, sem desligar regeneração ou Predador',()=>{
@@ -37,6 +37,19 @@ test('V93: Vontade Humana suspende restrições, sem desligar regeneração ou P
  assert.equal(f.api.ativa(h('predador-completo'),{raca:'Ghoul',etapa_raca:3}),true);
 });
 test('V93: somente as duas fichas Abismo carregam o módulo e CSS próprios',()=>{
- for(const file of ['rpg/jogadores/ficha/index.html','rpg/mestre/ficha/index.html']){const html=fs.readFileSync(path.join(ROOT,file),'utf8');assert.ok(html.includes('ghoul-passivas-v93.js?v=94'));assert.ok(html.includes('ghoul-passivas-v93.css?v=94'))}
+ for(const file of ['rpg/jogadores/ficha/index.html','rpg/mestre/ficha/index.html']){const html=fs.readFileSync(path.join(ROOT,file),'utf8');assert.ok(html.includes('ghoul-passivas-v93.js?v=104'));assert.ok(html.includes('ghoul-passivas-v93.css?v=103'))}
  for(const file of ['marvel/jogadores/ficha/index.html','marvel/mestre/ficha/index.html'])assert.ok(!fs.readFileSync(path.join(ROOT,file),'utf8').includes('ghoul-passivas-v93'));
+});
+test('V103: sangue ativa Fome em qualquer etapa sem depender da Kagune',()=>{
+ const f=fixture();for(const stage of [0,1,2,3])for(const exposta of [true,false])for(const sangue of [true,false]){
+  const p={raca:'Ghoul',etapa_raca:stage,presenciando_sangue_v103:sangue,estado_racial:{kagune_ativa:exposta}};
+  assert.equal(f.api.ativa(h('fome-descontrolada'),p),sangue);
+ }
+ assert.equal(f.api.ativa(h('fome-descontrolada'),{raca:'Ghoul',presenciando_sangue_v103:'true'}),false);
+});
+test('V103: descrição de Fome não contém buffs nem usa exposição como gatilho',()=>{
+ const f=fixture(),p={raca:'Ghoul'},fome=f.api.normalizar({...h('fome-descontrolada'),descricao:'Enquanto a Kagune estiver exposta'},p);
+ assert.match(fome.descricao,/presencia sangue/);assert.doesNotMatch(fome.descricao,/Força|Resistência|máxima/);assert.equal(fome.duracao,'Enquanto presenciar sangue');
+ const kagune=f.api.normalizar(h('controle-kagune'),p);assert.match(kagune.descricao,/custa 5 de Sanidade/);
+ const comum={...h('fome-descontrolada'),origem_habilidade:'comum',descricao:'Intocada'};assert.equal(f.api.normalizar(comum,p),comum);
 });

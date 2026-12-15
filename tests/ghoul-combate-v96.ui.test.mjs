@@ -32,6 +32,15 @@ async function fixture({role='jogador',mode='facilitado',sanity=80,stage=2,expos
  await pause();
  return {w,d,calls,errors,get p(){return p},get c(){return c},get reloads(){return reloads},get clientDefenses(){return clientDefenses},get syncs(){return syncs},fail:n=>{fail=n},allow:x=>{permissao=x},humana:ativa=>{status.ativa=ativa;w.dispatchEvent(new w.Event('rpg:vontade-humana-atualizada'))},async state(changes){Object.assign(c,changes);for(const ch of channels)if(ch.cb)await ch.cb({new:clone(c)});await pause()},async close(){await w.happyDOM.close()}};
 }
+test('V104: atalho rápido respeita 2/2 sem recriar seu texto a cada atualização',async()=>{
+ const f=await fixture({stage:1});try{
+  f.w.RPG_AJUSTES_HABILIDADES_V104={estado:{confronto:{id:'luta'},restantes:0,esgotado:true}};
+  f.w.RPG_GHOUL_COMBATE.renderizar();const b=f.d.querySelector('[data-salto]');assert.equal(b.disabled,true);assert.match(b.textContent,/esgotado/);
+  let mudancas=0;const obs=new f.w.MutationObserver(records=>{mudancas+=records.length});obs.observe(b,{childList:true,subtree:true});
+  f.w.RPG_GHOUL_COMBATE.renderizar();f.w.RPG_GHOUL_COMBATE.renderizar();await pause();assert.equal(mudancas,0);obs.disconnect();
+  f.w.RPG_AJUSTES_HABILIDADES_V104.estado={confronto:{id:'nova-luta'},restantes:2,esgotado:false};f.w.RPG_GHOUL_COMBATE.renderizar();assert.equal(b.disabled,false);assert.match(b.textContent,/2\/2 restantes/);
+ }finally{await f.close()}
+});
 for(const role of ['jogador','mestre']){
  test(`${role}: V96 shortcuts preserve draft and update Kagune in place`,async()=>{const f=await fixture({role});try{
   await until(()=>!f.d.querySelector('[data-kagune]').disabled);const box=f.d.querySelector('#ghoul-combate-v96');
@@ -71,7 +80,7 @@ test('V96: ending fight removes shortcuts; master edit clicks do not roll',async
  await f.state({ativo:false});assert.equal(f.d.querySelector('#ghoul-combate-v96'),null);
 }finally{await f.close()}});
 test('V96: active pages load the new files once, including master combat controller and NPC cache',()=>{
- for(const role of ['jogadores','mestre']){const url=new URL(`rpg/${role}/ficha/index.html`,root),html=fs.readFileSync(url,'utf8');assert.equal((html.match(/ghoul-combate-v96.js/g)||[]).length,1);assert.equal((html.match(/combate-turnos-v57.js/g)||[]).length,1);for(const f of ['ghoul-combate-v96.js','ghoul-combate-v96.css','sistema-racial-v87.js','combate-turnos-v57.js','vontade-humana-v92.js'])assert.ok(html.includes(f+'?v='+(['ghoul-combate-v96.js','sistema-racial-v87.js','vontade-humana-v92.js'].includes(f)?101:96)));}
+ for(const role of ['jogadores','mestre']){const url=new URL(`rpg/${role}/ficha/index.html`,root),html=fs.readFileSync(url,'utf8');assert.equal((html.match(/ghoul-combate-v96.js/g)||[]).length,1);assert.equal((html.match(/combate-turnos-v57.js/g)||[]).length,1);for(const f of ['ghoul-combate-v96.js','ghoul-combate-v96.css','sistema-racial-v87.js','combate-turnos-v57.js','vontade-humana-v92.js'])assert.ok(html.includes(f+'?v='+(f==='ghoul-combate-v96.js'?104:f==='vontade-humana-v92.js'?103:f==='sistema-racial-v87.js'?101:96)));}
  assert.match(fs.readFileSync(new URL('rpg/mestre/npc/ficha/index.html',root),'utf8'),/combate-turnos-v57.js\?v=96/);
 });
 test('V96: real racial module routes Kagune and item/ability checks through the official combat API',async()=>{const f=await fixture({racialReal:true});try{

@@ -7,3 +7,6 @@
 .ghoul-banco-v94{border:1px solid #d4a15e;border-left:4px solid #d4a15e;background:#211911ee;color:#eee2d1;padding:1rem;margin-bottom:1.25rem;line-height:1.5}
 .ghoul-banco-v94 strong{color:#ffd396}.ghoul-banco-v94 p{margin:.65rem 0}.ghoul-banco-v94 code{display:block;overflow-wrap:anywhere;color:#fff;font-size:.85rem}.ghoul-banco-v94 button{border:1px solid #a78556;background:#342516;color:#fff;padding:.6rem 1rem;cursor:pointer}.ghoul-banco-v94 button:focus-visible{outline:2px solid white;outline-offset:3px}
 .ghoul-resumo-v94{display:block;margin-top:.5rem;color:#aeb8c5;font-size:.8rem;letter-spacing:.02em}
+.controle-sangue-v103{display:grid;gap:.65rem;margin-top:1rem;padding-top:.85rem;border-top:1px solid #793544;color:#d3bcc2;line-height:1.5}
+.controle-sangue-v103 button{width:100%;white-space:normal}
+.controle-sangue-v103 button[hidden]{display:none!important}

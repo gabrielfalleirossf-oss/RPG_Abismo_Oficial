@@ -54,6 +54,7 @@ window.iniciarRecursosFicha=async function(){
       el.classList.toggle('passiva-condicional-inativa-v93',!ativa);
       b.disabled=true;b.textContent=ativa?'Passiva ativa · automática':'Passiva condicional · inativa';b.title=d.condicao;b.setAttribute('aria-pressed',String(ativa));
     }
+    window.RPG_GHOUL_PASSIVAS?.controleSangue(personagem,auth);
   }
   function simboloHabilidade(h){if(h.passiva===true||h.tipo_uso==="passiva")return "◆";if(h.chave_racial==="controle-kagune")return "✦";return h.categoria_magica==="magia"?"✦":h.categoria_magica==="feitico"?"⌁":"⚔"}
   function renderizarEfeitosCombate(habilidades=habilidadesCarregadas){
@@ -86,7 +87,7 @@ window.iniciarRecursosFicha=async function(){
     const versao=++versaoHabilidades,{data,error}=await auth.cliente.from("habilidades_personagem").select("*").eq("personagem_id",id).order("criado_em");
     if(versao!==versaoHabilidades||!lista.isConnected)return;
     if(error){lista.innerHTML='<p class="recurso-vazio">Execute database/HABILIDADES-V85-EXECUTAR.sql no Supabase.</p>';return}
-    const fragmento=document.createDocumentFragment();habilidadesCarregadas=(data||[]).map(h=>window.RPG_UCHIHA?.normalizar(h,personagem)||h);window.RPG_UCHIHA?.registrar(habilidadesCarregadas,personagem,auth);renderizarEfeitosCombate();
+    const fragmento=document.createDocumentFragment();habilidadesCarregadas=(data||[]).map(h=>{const racial=window.RPG_UCHIHA?.normalizar(h,personagem)||h;return window.RPG_GHOUL_PASSIVAS?.normalizar(racial,personagem)||racial});window.RPG_UCHIHA?.registrar(habilidadesCarregadas,personagem,auth);renderizarEfeitosCombate();
     if(!data.length){lista.innerHTML='<p class="recurso-vazio">Nenhuma habilidade adicionada pelo Mestre.</p>';return}
     const categorias={magia:"Magia",feitico:"Feitiço",tecnica:"Técnica"},usos={acao:"Ação",reacao:"Reação",acao_reacao:"Ação/Reação",passiva:"Passiva"},origens={comum:"Habilidade especial",racial:"Habilidade racial",copiada:"Cópia Carmesim"};
     for(const h of habilidadesCarregadas.filter(h=>!window.RPG_UCHIHA?.oculta(h,personagem))){
@@ -94,7 +95,7 @@ window.iniciarRecursosFicha=async function(){
       if(versao!==versaoHabilidades||!lista.isConnected)return;
       const origem=h.origem_habilidade||"comum",protegida=h.protegida===true,passiva=h.chave_racial!=="vontade-humana"&&(h.passiva===true||h.tipo_uso==="passiva");
       el.className=`cartao-habilidade habilidade-v85${passiva?" passiva-v86":""}`;el.dataset.categoria=categoria;el.dataset.origem=origem;el.style.setProperty("--raca-cor",h.raca_origem==="Uchiha"?"#ef304f":h.raca_origem==="Ghoul"?"#c92735":"#37bdf2");
-      el.dataset.chaveRacial=h.chave_racial||"";
+      el.dataset.chaveRacial=h.chave_racial||"";el.dataset.uso=uso;
       if(arteRacial){el.classList.add("habilidade-kagune-v89");if(arteRacial.quantidade)el.dataset.kagunes=String(arteRacial.quantidade)}
       if(foto)el.style.setProperty("--habilidade-fundo",`url("${foto}")`);
       const botaoCopia=ehMestre&&["copia-carmesim","copia-carmesim-aprimorada"].includes(h.chave_racial)?'<button class="botao registrar-copia-v86" type="button">Registrar cópia</button>':"";
@@ -113,19 +114,20 @@ window.iniciarRecursosFicha=async function(){
           if(window.RPG_UCHIHA?.reconhece(h,personagem))return await window.RPG_UCHIHA.usar(h);
           if(h.chave_racial==="vontade-humana"){if(!window.RPG_VONTADE_HUMANA)throw new Error("Vontade Humana não carregou. Abra a ficha atualizada V92.");return await window.RPG_VONTADE_HUMANA.ativar()}
           if(h.chave_racial==="controle-kagune")return await window.RPG_RACIAL?.alternarKagune();
+          if(h.chave_racial==="salto-kagune"&&window.RPG_AJUSTES_HABILIDADES_V104)return await window.RPG_AJUSTES_HABILIDADES_V104.usarSalto(h);
           if(h.chave_racial==="salto-kagune"&&window.RPG_GRUPO_V101?.aplica)return await window.RPG_GRUPO_V101.usarSalto(h);
           if(h.chave_racial==="salto-kagune"&&window.RPG_GHOUL_COMBATE?.aplica())return await window.RPG_GHOUL_COMBATE.usarSalto(h);
           if(window.RPG_RACIAL&&!await window.RPG_RACIAL.autorizarAcao("habilidade",h))return;
           if(podeAlternar)return await definirHabilidadeAtiva(h,!habilidadeAtiva(h),usar);
           mostrarMensagem(`${h.nome} preparada · ${usos[uso]} · custo ${h.custo_magico??0} PM · recarga ${h.recarga||"sem recarga"}.`,true);
         }catch(erro){mostrarMensagem(erro.message||"Não foi possível concluir a ação.")}
-        finally{usar.removeAttribute("aria-busy");usar.disabled=passiva;atualizarBotoesKagune();window.RPG_VONTADE_HUMANA?.renderizar();window.RPG_UCHIHA?.renderizar()}
+        finally{usar.removeAttribute("aria-busy");usar.disabled=passiva;atualizarBotoesKagune();window.RPG_VONTADE_HUMANA?.renderizar();window.RPG_UCHIHA?.renderizar();window.RPG_AJUSTES_HABILIDADES_V104?.renderizar()}
       };
       window.RPG_UCHIHA?.decorar(h,el,personagem);
       el.querySelector(".registrar-copia-v86")?.addEventListener("click",()=>window.RPG_RACIAL?.abrirCopia());
       el.querySelector(".editar-recurso-jogador")?.addEventListener("click",()=>modalCadastro("habilidade",h));el.querySelector(".excluir-recurso-jogador")?.addEventListener("click",()=>excluirRecurso("habilidade",h));fragmento.appendChild(el)
     }
-    if(versao!==versaoHabilidades||!lista.isConnected)return;lista.replaceChildren(fragmento);atualizarBotoesKagune();atualizarPassivasGhoul();window.RPG_VONTADE_HUMANA?.renderizar();window.RPG_UCHIHA?.renderizar();
+    if(versao!==versaoHabilidades||!lista.isConnected)return;lista.replaceChildren(fragmento);atualizarBotoesKagune();atualizarPassivasGhoul();window.RPG_VONTADE_HUMANA?.renderizar();window.RPG_UCHIHA?.renderizar();window.RPG_AJUSTES_HABILIDADES_V104?.filtrar();window.RPG_AJUSTES_HABILIDADES_V104?.renderizar();
     await window.RPG_GHOUL_PASSIVAS?.conferirBanco(personagem,habilidadesCarregadas,auth);
     painelHab.classList.toggle("modo-edicao-mestre",editando&&abaAtiva==="habilidades")
   }

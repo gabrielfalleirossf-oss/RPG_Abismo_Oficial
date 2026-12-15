@@ -1,5 +1,5 @@
 (function(){
-const script=document.currentScript,PDF_URL=new URL("documentos/racas_abismo.pdf",script.src).href;
+const script=document.currentScript,PDF_URL=new URL("documentos/racas_abismo.pdf?v=103",script.src).href;
 const Q=(s,b=document)=>b.querySelector(s),QA=(s,b=document)=>Array.from(b.querySelectorAll(s));
 const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const hora=v=>new Intl.DateTimeFormat("pt-BR",{dateStyle:"short",timeStyle:"short"}).format(new Date(v));

@@ -1,0 +1,12 @@
+.filtros-habilidades-v104{margin:0 0 1.3rem;padding:1rem;border:1px solid rgba(170,185,205,.25);background:rgba(4,10,17,.88);border-radius:6px}
+.campos-filtros-v104{display:grid;grid-template-columns:1fr 1fr 1fr 1.25fr;gap:.85rem}
+.campos-filtros-v104 label{display:grid;gap:.4rem;min-width:0;color:#dce5ee;font-size:.78rem;font-weight:700}
+.campos-filtros-v104 select,.campos-filtros-v104 input{width:100%;min-width:0;padding:.7rem;border:1px solid rgba(var(--rgb,85,202,255),.4);border-radius:4px;background:#0b1420;color:#f1f5f9;font:inherit}
+.filtros-habilidades-v104 footer{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-top:.9rem;color:#b8c6d5;font-size:.8rem}
+.filtros-habilidades-v104 button{padding:.45rem .75rem;border:1px solid rgba(var(--rgb,85,202,255),.4);border-radius:4px;background:#111b28;color:#edf4fb;cursor:pointer}
+.filtros-habilidades-v104 button:disabled{opacity:.5;cursor:default}
+.filtros-habilidades-v104 :is(input,select,button):focus-visible{outline:2px solid var(--accent,#55caff);outline-offset:3px}
+#lista-habilidades>.cartao-habilidade[hidden],#habilidades-vazio-filtro-v104[hidden]{display:none!important}
+.salto-contador-v104{display:block;margin:.8rem 0;color:#f0c28f;font-weight:700;line-height:1.5}
+@media(max-width:900px){.campos-filtros-v104{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.campos-filtros-v104{grid-template-columns:1fr}.filtros-habilidades-v104 footer{align-items:flex-start;flex-direction:column}}
