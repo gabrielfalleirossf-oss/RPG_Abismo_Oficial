@@ -121,9 +121,9 @@ test('V102: todas as artes existem e os caminhos funcionam na raiz e em subpasta
 test('V102: cache renovado nas seis entradas e recursos do combate V101 preservados',()=>{
   for(const rpg of ['rpg','marvel'])for(const page of ['personagem','personagens','ficha']){
     const html=fs.readFileSync(new URL(`${rpg}/jogadores/${page}/index.html`,root),'utf8');
-    assert.ok(html.includes('personagem.js?v=104'));assert.ok(html.includes('personagem.css?v=102'));
+    assert.ok(html.includes('personagem.js?v=105'));assert.ok(html.includes('personagem.css?v=102'));
   }
-  assert.ok(source.includes('ficha-recursos.js?v=104'));
+  assert.ok(source.includes('ficha-recursos.js?v=105'));
   assert.match(css,/body\[data-pagina="criar"\] \.grade-form>\.upload\{align-self:start;height:570px\}/);
   assert.match(css,/@media\(max-width:620px\)\{body\[data-pagina="criar"\] \.grade-form>\.upload\{height:380px\}\}/);
 });

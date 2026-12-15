@@ -17,6 +17,11 @@ async function rolarHumana(f,dado=17){
  return {button,roll};
 }
 const passivaVisivel=(f,key)=>!!f.d.querySelector('.lista-efeitos-v87 [data-efeito-racial="'+key+'"]');
+async function ativarSharingan(f){
+ if(f.estadosUchiha.get('sharingan'))return;
+ const b=f.d.querySelector('[data-chave-racial="sharingan"] .usar-habilidade');b.click();
+ await until(()=>f.estadosUchiha.get('sharingan')&&!b.disabled);
+}
 
 async function fixture(role='jogador',race='Uchiha',stage=2,stored=null,combat=false,banco=true,copied=false,autoLoad=false) {
   const section=role==='mestre'?'mestre':'jogadores';
@@ -49,7 +54,7 @@ async function fixture(role='jogador',race='Uchiha',stage=2,stored=null,combat=f
     if(failRpc===name){failRpc=null;return {data:null,error:{message:'Falha simulada'}}}
     let data=null;
     if(name==='obter_uchiha_v98'){if(bancoAtualizado===false)return {data:null,error:{message:'function obter_uchiha_v98 missing'}};data={versao:98,ok:true,etapa:row.etapa_raca}}
-    if(name==='definir_uchiha_habilidade_v98'){if(bancoAtualizado===false)return {data:null,error:{message:'function definir_uchiha_habilidade_v98 missing'}};if(['susanoo','kamui','amaterasu'].includes(args.habilidade_alvo)&&args.nova_ativa&&!estadosUchiha.get('olhos-choram-sangue'))return {data:null,error:{message:'Ative Olhos que choram sangue'}};estadosUchiha.set(args.habilidade_alvo,args.nova_ativa);if(args.habilidade_alvo==='olhos-choram-sangue'&&!args.nova_ativa)for(const k of ['susanoo','kamui','amaterasu'])estadosUchiha.set(k,false);data=args.nova_ativa}
+    if(name==='definir_uchiha_habilidade_v98'){if(bancoAtualizado===false)return {data:null,error:{message:'function definir_uchiha_habilidade_v98 missing'}};if(args.nova_ativa&&args.habilidade_alvo!=='sharingan'&&!estadosUchiha.get('sharingan'))return {data:null,error:{message:'Ative o Sharingan primeiro'}};if(['susanoo','kamui','amaterasu'].includes(args.habilidade_alvo)&&args.nova_ativa&&!estadosUchiha.get('olhos-choram-sangue'))return {data:null,error:{message:'Ative Olhos que choram sangue'}};estadosUchiha.set(args.habilidade_alvo,args.nova_ativa);if(args.habilidade_alvo==='sharingan'&&!args.nova_ativa)for(const [k]of uchihaDefs)if(k!=='sharingan')estadosUchiha.set(k,false);if(args.habilidade_alvo==='olhos-choram-sangue'&&!args.nova_ativa)for(const k of ['susanoo','kamui','amaterasu'])estadosUchiha.set(k,false);data=args.nova_ativa}
     if(name==='sincronizar_habilidades_raciais'&&bancoAtualizado==='lento'){await new Promise(r=>setTimeout(r,80));bancoAtualizado=true}
     if(name==='obter_configuracao_ghoul_v94'){if(bancoAtualizado!==true)return {data:null,error:{message:'Could not find function obter_configuracao_ghoul_v94 in schema cache'}};data={versao:94,ok:true,aplica:row.raca==='Ghoul',passivas:passivas().length}}
     if(name==='obter_vontade_humana_v92')data=vontadeStatus();
@@ -99,6 +104,7 @@ for(const role of ['jogador','mestre']){
   assert.equal(f.d.querySelector('.uchiha-menu-v97'),null);assert.equal(f.w.RPG_UCHIHA.versao,98);
  }finally{await f.close()}});
  test(`${role}: activating parent opens the three illustrated choices and saves only parent`,async()=>{const f=await fixture(role,'Uchiha',4);try{
+  await ativarSharingan(f);
   f.d.querySelector('[data-chave-racial="olhos-choram-sangue"] .usar-habilidade').click();await until(()=>f.d.querySelector('.uchiha-menu-v97[open]'));
   assert.equal(f.estadosUchiha.get('olhos-choram-sangue'),true);assert.equal(f.d.querySelectorAll('.uchiha-menu-v97 [data-poder]').length,3);
   for(const key of ['susanoo','kamui','amaterasu']){assert.notEqual(f.estadosUchiha.get(key),true);assert.ok(f.d.querySelector('[data-poder="'+key+'"] img'));}
@@ -107,6 +113,7 @@ for(const role of ['jogador','mestre']){
   f.d.querySelector('[data-desativar-olhos]').click();await until(()=>!f.d.querySelector('.uchiha-menu-v97'));assert.equal(f.estadosUchiha.get('olhos-choram-sangue'),false);assert.equal(f.estadosUchiha.get('kamui'),false);assert.equal(f.d.querySelector('[data-efeito-racial="kamui"]'),null);assert.equal(f.reloads,0);assert.deepEqual(f.errors,[]);
  }finally{await f.close()}});
  test(`${role}: closing interface preserves choice; turning off on card clears it`,async()=>{const f=await fixture(role,'Uchiha',4);try{
+  await ativarSharingan(f);
   const card=f.d.querySelector('[data-chave-racial="olhos-choram-sangue"]');card.querySelector('.usar-habilidade').click();await until(()=>f.d.querySelector('.uchiha-menu-v97[open]'));f.d.querySelector('[data-poder="susanoo"] button').click();await until(()=>f.estadosUchiha.get('susanoo'));
   f.d.querySelector('.uchiha-menu-v97 [data-fechar]').click();assert.equal(f.estadosUchiha.get('olhos-choram-sangue'),true);assert.equal(card.querySelector('.desativar-olhos-v98').hidden,false);
   card.querySelector('.usar-habilidade').click();await until(()=>f.d.querySelector('.uchiha-menu-v97[open]'));assert.equal(f.d.querySelector('[data-poder="susanoo"] button').textContent,'Desativar Susanoo');f.d.querySelector('.uchiha-menu-v97 [data-fechar]').click();
@@ -117,10 +124,40 @@ for(const role of ['jogador','mestre']){
  }finally{await f.close()}});
 }
 test('V98: failed parent activation does not open menu or enable any power',async()=>{const f=await fixture('jogador','Uchiha',4);try{
+ await ativarSharingan(f);
  f.fail('definir_uchiha_habilidade_v98');const b=f.d.querySelector('[data-chave-racial="olhos-choram-sangue"] .usar-habilidade');b.click();await until(()=>!b.disabled&&f.d.querySelector('#mensagem').textContent.includes('Falha simulada'));assert.equal(f.d.querySelector('.uchiha-menu-v97'),null);assert.notEqual(f.estadosUchiha.get('olhos-choram-sangue'),true);
 }finally{await f.close()}});
+for(const role of ['jogador','mestre'])test(`${role}: V105 mostra requisito, libera com Sharingan e bloqueia ao desligar`,async()=>{
+ const f=await fixture(role,'Uchiha',4);try{
+  const card=f.d.querySelector('[data-chave-racial="olho-ilusao"]'),b=card.querySelector('.usar-habilidade'),info=card.querySelector('.habilidade-bloqueio-v105');
+  const note=f.d.querySelector('textarea[name="anotacoes"],textarea[data-field="anotacoes"]');note.value='Não apagar';
+  for(const key of ['olho-ilusao','copia-carmesim-aprimorada','previsao-futuro','olhos-choram-sangue']){const el=f.d.querySelector('[data-chave-racial="'+key+'"]');assert.equal(el.querySelector('.usar-habilidade').disabled,true);assert.match(el.querySelector('.habilidade-bloqueio-v105').textContent,/Sharingan/)}
+  assert.equal(info.hidden,false);assert.equal(b.getAttribute('aria-describedby'),info.id);
+  b.click();assert.equal(f.rpcCalls.some(r=>r.name==='definir_uchiha_habilidade_v98'),false);
+  if(role==='mestre')assert.equal(f.d.querySelector('.registrar-copia-v86').disabled,true);
+  await ativarSharingan(f);assert.equal(b.disabled,false);assert.equal(info.hidden,true);if(role==='mestre')assert.equal(f.d.querySelector('.registrar-copia-v86').disabled,false);
+  b.click();await until(()=>f.estadosUchiha.get('olho-ilusao')&&!b.disabled);
+  f.d.querySelector('[data-chave-racial="sharingan"] .usar-habilidade').click();await until(()=>!f.estadosUchiha.get('sharingan')&&b.disabled);
+  assert.equal(f.estadosUchiha.get('olho-ilusao'),false);assert.equal(f.d.querySelector('[data-efeito-racial="olho-ilusao"]'),null);assert.equal(note.value,'Não apagar');assert.equal(f.reloads,0);assert.deepEqual(f.errors,[]);
+ }finally{await f.close()}
+});
+test('V105: mudar Sharingan em outra ficha atualiza o requisito por tempo real',async()=>{
+ const f=await fixture('jogador','Uchiha',3);try{
+  const b=f.d.querySelector('[data-chave-racial="previsao-futuro"] .usar-habilidade');assert.equal(b.disabled,true);
+  const root=f.habilidades().find(h=>h.chave_racial==='sharingan');await f.emit('habilidades_personagem',{...root,ativa:true});assert.equal(b.disabled,false);
+  await f.emit('habilidades_personagem',{...root,ativa:false});assert.equal(b.disabled,true);assert.match(b.textContent,/Sharingan/);assert.equal(f.reloads,0);
+ }finally{await f.close()}
+});
+test('V105: desligar Sharingan fecha menu e não afeta habilidades comuns ou copiadas',async()=>{
+ const f=await fixture('jogador','Uchiha',4,null,false,true,true);try{
+  const comum=f.d.querySelector('[data-origem="comum"] .usar-habilidade'),copia=f.d.querySelector('[data-origem="copiada"] .usar-habilidade');assert.equal(comum.disabled,false);assert.equal(copia.disabled,false);
+  await ativarSharingan(f);f.d.querySelector('[data-chave-racial="olhos-choram-sangue"] .usar-habilidade').click();await until(()=>f.d.querySelector('.uchiha-menu-v97[open]'));
+  const root=f.habilidades().find(h=>h.chave_racial==='sharingan');await f.emit('habilidades_personagem',{...root,ativa:false});assert.equal(f.d.querySelector('.uchiha-menu-v97'),null);
+  assert.equal(comum.disabled,false);assert.equal(copia.disabled,false);assert.ok(f.d.querySelector('.ornamentos-copia-v97'));
+ }finally{await f.close()}
+});
 test('V98: published entrypoints, core references and assets belong to one version',()=>{
- for(const [role,entry]of [['jogadores','personagem.js'],['mestre','mestre-ficha-completa.js']]){const html=fs.readFileSync(path.join(ROOT,'rpg',role,'ficha/index.html'),'utf8');for(const file of ['uchiha-habilidades-v98.js','uchiha-habilidades-v98.css',entry,'racas-visuais-v89.js','sistema-racial-v87.js'])assert.ok(html.includes(file+'?v='+(file===entry?104:file==='sistema-racial-v87.js'?101:98)),file);assert.ok(fs.readFileSync(path.join(ROOT,entry),'utf8').includes('ficha-recursos.js?v=104'));}
+ for(const [role,entry]of [['jogadores','personagem.js'],['mestre','mestre-ficha-completa.js']]){const html=fs.readFileSync(path.join(ROOT,'rpg',role,'ficha/index.html'),'utf8');for(const file of ['uchiha-habilidades-v98.js','uchiha-habilidades-v98.css',entry,'racas-visuais-v89.js','sistema-racial-v87.js'])assert.ok(html.includes(file+'?v='+((file===entry||file==='uchiha-habilidades-v98.js')?105:file==='sistema-racial-v87.js'?101:98)),file);assert.ok(fs.readFileSync(path.join(ROOT,entry),'utf8').includes('ficha-recursos.js?v=105'));}
  for(const key of ['sharingan','olho-ilusao','copia-carmesim','copia-carmesim-aprimorada','previsao-futuro','olhos-choram-sangue','susanoo','kamui','amaterasu'])assert.ok(fs.existsSync(path.join(ROOT,'assets/uchiha/habilidades/'+key+'-v97.webp')));
  const css=fs.readFileSync(path.join(ROOT,'uchiha-habilidades-v98.css'),'utf8');for(const key of ['susanoo','kamui','amaterasu'])assert.ok(css.includes('[data-chave-racial="'+key+'"]'));
 });

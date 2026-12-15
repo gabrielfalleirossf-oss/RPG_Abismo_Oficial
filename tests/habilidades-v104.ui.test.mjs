@@ -86,6 +86,24 @@ test('V104: instinto negado não consome usos e exibe o motivo',async()=>{
  const f=await fixture();try{f.deny();f.button.click();await until(()=>!f.api.ocupado&&f.d.querySelector('#mensagem').textContent.includes('instinto'));assert.equal(f.usos,0);assert.equal(f.button.disabled,false)}finally{await f.close()}
 });
 test('V104: entrypoints e ligação com os cartões usam os arquivos novos',()=>{
- for(const file of ['rpg/jogadores/ficha/index.html','rpg/mestre/ficha/index.html','marvel/jogadores/ficha/index.html','marvel/mestre/ficha/index.html']){const h=fs.readFileSync(new URL(file,root),'utf8');assert.ok(h.includes('habilidades-ajustes-v104.js?v=104'));assert.ok(h.includes('habilidades-ajustes-v104.css?v=104'))}
+ for(const file of ['rpg/jogadores/ficha/index.html','rpg/mestre/ficha/index.html','marvel/jogadores/ficha/index.html','marvel/mestre/ficha/index.html']){const h=fs.readFileSync(new URL(file,root),'utf8');assert.ok(h.includes('habilidades-ajustes-v104.js?v=105'));assert.ok(h.includes('habilidades-ajustes-v104.css?v=105'))}
  const s=fs.readFileSync(new URL('ficha-recursos.js',root),'utf8');assert.ok(s.includes('el.dataset.uso=uso'));assert.ok(s.includes('RPG_AJUSTES_HABILIDADES_V104.usarSalto(h)'));
+});
+test('V105: Salto recolhido bloqueia antes do clique e explica no cartão',async()=>{
+ const f=await fixture();try{
+  f.select('origem','racial');f.w.RPG_FICHA_ESTADO.atualizar({...f.p,estado_racial:{kagune_ativa:false}});
+  assert.equal(f.button.disabled,true);assert.match(f.button.textContent,/Exponha a Kagune/);
+  const motivo=f.d.querySelector('[data-chave-racial="salto-kagune"] .habilidade-bloqueio-v105');assert.equal(motivo.hidden,false);assert.equal(f.button.getAttribute('aria-describedby'),motivo.id);
+  f.button.click();await f.api.usarSalto({id:'salto'});assert.equal(f.calls.some(c=>c.name==='usar_salto_kagune_v104'),false);assert.equal(f.d.querySelector('#mensagem').textContent,'');assert.equal(f.usos,0);
+  f.w.RPG_FICHA_ESTADO.atualizar({...f.p,estado_racial:{kagune_ativa:true}});await until(()=>!f.button.disabled);
+  assert.equal(motivo.hidden,true);assert.equal(f.d.querySelector('[data-filtro="origem"]').value,'racial');assert.equal(f.d.querySelector('#nota').value,'Rascunho preservado');assert.equal(f.reloads,0);
+ }finally{await f.close()}
+});
+test('V105: três Kagunes e Sanidade zero explicam Vontade Humana, que libera na rodada',async()=>{
+ const f=await fixture();try{
+  f.w.RPG_FICHA_ESTADO.atualizar({...f.p,etapa_raca:2});assert.equal(f.button.disabled,true);assert.match(f.button.textContent,/Vontade Humana/);
+  f.w.RPG_VONTADE_HUMANA={ativa:true};f.w.dispatchEvent(new f.w.Event('rpg:vontade-humana-atualizada'));assert.equal(f.button.disabled,false);
+  f.w.RPG_VONTADE_HUMANA.ativa=false;f.w.RPG_FICHA_ESTADO.atualizar({...f.p,etapa_raca:3,sanidade_atual:0});assert.equal(f.button.disabled,true);assert.match(f.button.textContent,/Sanidade zerada/);
+  f.w.RPG_VONTADE_HUMANA.ativa=true;f.w.dispatchEvent(new f.w.Event('rpg:vontade-humana-atualizada'));assert.equal(f.button.disabled,false);
+ }finally{await f.close()}
 });

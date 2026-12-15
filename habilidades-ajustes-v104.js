@@ -34,13 +34,23 @@
    barra.querySelector('[data-limpar]').onclick=()=>{Object.assign(filtros,{uso:'todas',origem:'todas',categoria:'todas',busca:''});for(const el of barra.querySelectorAll('[data-filtro]'))el.value=filtros[el.dataset.filtro];filtrar()};
    new MutationObserver(()=>{filtrar();renderizar()}).observe(lista,{childList:true});montado=true;filtrar();return true;
  }
+ function requisitoSalto(){
+   if(!ghoul())return '';
+   if(!(personagem.estado_racial?.kagune_ativa===true||personagem.estado_racial?.kagune_ativa==='true'))return 'Exponha a Kagune primeiro.';
+   const humana=window.RPG_VONTADE_HUMANA?.ativa===true;
+   if(!humana&&Number(personagem.etapa_raca)===2)return 'Três Kagunes expostas: ative Vontade Humana para usar o Salto nesta rodada.';
+   if(!humana&&Number(personagem.sanidade_atual)<=0)return Number(personagem.etapa_raca)>=2?'Sanidade zerada: ative Vontade Humana para usar o Salto nesta rodada.':'Sanidade zerada: recupere o controle antes de usar habilidades.';
+   return '';
+ }
  function renderizar(){
    const card=q('.cartao-habilidade[data-chave-racial="salto-kagune"]');
    if(card&&ghoul()){
      let resumo=card.querySelector('[data-salto-contador-v104]');if(!resumo){resumo=document.createElement('small');resumo.dataset.saltoContadorV104='';resumo.className='salto-contador-v104';resumo.setAttribute('role','status');card.querySelector('.acoes-recurso-jogador')?.before(resumo)}
-     const b=card.querySelector('.usar-habilidade'),ctx=estado?.confronto;
+     const b=card.querySelector('.usar-habilidade'),ctx=estado?.confronto,motivo=requisitoSalto();
      resumo.textContent=erro?'Limite não conferido · '+erro:!estado?'Conferindo limite de Salto…':ctx?`${estado.restantes} de 2 usos restantes neste confronto`:'2 usos por confronto · fora de combate, preparação narrativa';
-     if(b){b.disabled=ocupado||!estado||!!erro||estado.esgotado===true;b.textContent=estado?.esgotado?'Salto esgotado · 2/2 usos':ocupado?'Usando Salto…':'Usar Salto de Kagune';}
+     let dependencia=card.querySelector('.habilidade-bloqueio-v105');if(!dependencia){dependencia=document.createElement('small');dependencia.className='habilidade-bloqueio-v105';dependencia.id='requisito-salto-v105';dependencia.setAttribute('role','status');card.querySelector('.acoes-recurso-jogador')?.before(dependencia)}
+     if(dependencia.textContent!==motivo)dependencia.textContent=motivo;dependencia.hidden=!motivo;card.classList.toggle('habilidade-dependente-bloqueada-v105',!!motivo);
+     if(b){b.disabled=ocupado||!estado||!!erro||estado.esgotado===true||!!motivo;b.textContent=motivo|| (estado?.esgotado?'Salto esgotado · 2/2 usos':ocupado?'Usando Salto…':'Usar Salto de Kagune');if(motivo){b.title=motivo;b.setAttribute('aria-describedby',dependencia.id)}else{b.removeAttribute('title');if(b.getAttribute('aria-describedby')===dependencia.id)b.removeAttribute('aria-describedby')}}
    }
    if(ghoul())window.RPG_GHOUL_PASSIVAS?.controleSangue(personagem,auth);
    window.RPG_GHOUL_COMBATE?.renderizar();
@@ -59,9 +69,10 @@
    })();return consulta;
  }
  async function usarSalto(h){
-   if(ocupado)return;ocupado=true;renderizar();
+   if(ocupado)return;if(requisitoSalto()){renderizar();return}ocupado=true;renderizar();
    try{
      await atualizarEstado();if(!estado||erro)throw Error(erro||'Não foi possível conferir o limite.');
+     if(requisitoSalto()){renderizar();return}
      if(estado.esgotado)throw Error('Salto de Kagune esgotado: 2 de 2 usos neste confronto.');
      const {data,error}=await auth.cliente.rpc('usar_salto_kagune_v104',{habilidade_alvo:h.id,tentativa:crypto.randomUUID()});
      if(error)throw error;if(!data?.permitida)throw Error(data?.motivo||'O instinto impediu o Salto.');
@@ -80,7 +91,7 @@
    await atualizarEstado();
    setInterval(()=>{if(!document.hidden&&ghoul())atualizarEstado()},15000);
  }
- window.RPG_AJUSTES_HABILIDADES_V104={filtrar,renderizar,atualizarEstado,usarSalto,get estado(){return estado},get ocupado(){return ocupado}};
+ window.RPG_AJUSTES_HABILIDADES_V104={filtrar,renderizar,atualizarEstado,usarSalto,requisitoSalto,get estado(){return estado},get ocupado(){return ocupado}};
  window.addEventListener('rpg:ficha-atualizada',e=>{if(e.detail?.id===id){personagem={...personagem,...e.detail};renderizar();atualizarEstado()}});
  window.addEventListener('rpg:vontade-humana-atualizada',renderizar);
  let iniciado=false;const init=()=>{if(iniciado)return;iniciado=true;iniciar().catch(e=>mensagem(e.message))};

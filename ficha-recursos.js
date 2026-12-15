@@ -4,7 +4,7 @@ window.RPG_CARREGAR_UCHIHA_V98=async function(){
   if(document.body.dataset.rpg!=='abismo')return;
   if(!document.querySelector('link[href*="uchiha-habilidades-v98.css"]')){const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('uchiha-habilidades-v98.css?v=98',window.RPG_RECURSOS_ORIGEM_V98).href;document.head.appendChild(css)}
   if(window.RPG_UCHIHA)return;
-  if(!window.RPG_UCHIHA_CARREGANDO_V98)window.RPG_UCHIHA_CARREGANDO_V98=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=new URL('uchiha-habilidades-v98.js?v=98',window.RPG_RECURSOS_ORIGEM_V98).href;script.onload=()=>window.RPG_UCHIHA?resolve():reject(Error('O módulo Uchiha não iniciou.'));script.onerror=()=>reject(Error('Não foi possível carregar uchiha-habilidades-v98.js.'));document.head.appendChild(script)}).catch(e=>{window.RPG_UCHIHA_CARREGANDO_V98=null;throw e});
+  if(!window.RPG_UCHIHA_CARREGANDO_V98)window.RPG_UCHIHA_CARREGANDO_V98=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=new URL('uchiha-habilidades-v98.js?v=105',window.RPG_RECURSOS_ORIGEM_V98).href;script.onload=()=>window.RPG_UCHIHA?resolve():reject(Error('O módulo Uchiha não iniciou.'));script.onerror=()=>reject(Error('Não foi possível carregar uchiha-habilidades-v98.js.'));document.head.appendChild(script)}).catch(e=>{window.RPG_UCHIHA_CARREGANDO_V98=null;throw e});
   return window.RPG_UCHIHA_CARREGANDO_V98;
 };
 window.iniciarRecursosFicha=async function(){

@@ -15,31 +15,48 @@
  function disponivel(h,p=personagem){const d=definicao(h,p),etapa=Number(p?.etapa_raca)||0;return !!d&&etapa>=d.min&&(d.max===undefined||etapa<=d.max);}
  function normalizar(h,p){const d=definicao(h,p);return d?{...h,passiva:false,tipo_uso:h.tipo_uso==='passiva'?'acao':h.tipo_uso,ativa:h.passiva||h.tipo_uso==='passiva'?false:h.ativa===true}:h;}
  function arte(h,p){const d=definicao(h,p);if(!d||!disponivel(h,p))return null;return {url:new URL(h.chave_racial+'-v97.webp',base).href,alt:d.nome+' — habilidade Uchiha'};}
+ function sharinganAtivo(){return habilidades.some(h=>definicao(h)&&h.chave_racial==='sharingan'&&h.ativa===true);}
+ function requisito(h){
+  const d=definicao(h);if(!d||h.chave_racial==='sharingan')return '';
+  if(!sharinganAtivo())return 'Ative o Sharingan primeiro.';
+  if(d.filha&&!habilidades.some(x=>x.chave_racial==='olhos-choram-sangue'&&x.ativa===true))return 'Ative Olhos que choram sangue primeiro.';
+  return '';
+ }
+ function informarRequisito(card,b,motivo,h){
+  let texto=card.querySelector('.habilidade-bloqueio-v105');
+  if(!texto){texto=document.createElement('small');texto.className='habilidade-bloqueio-v105';texto.id='requisito-uchiha-v105-'+h.id;texto.setAttribute('role','status');b.parentElement.before(texto)}
+  if(texto.textContent!==motivo)texto.textContent=motivo;texto.hidden=!motivo;
+  card.classList.toggle('habilidade-dependente-bloqueada-v105',!!motivo);
+  if(motivo){b.setAttribute('aria-describedby',texto.id);b.title=motivo}else{if(b.getAttribute('aria-describedby')===texto.id)b.removeAttribute('aria-describedby');b.removeAttribute('title')}
+ }
  function renderizar(){
   for(const h of habilidades){
    const d=definicao(h);if(!d)continue;
    for(const card of document.querySelectorAll('[data-chave-racial="'+h.chave_racial+'"]')){
     const b=card.querySelector('.usar-habilidade');if(!b)continue;
-    const texto=d.menu?(h.ativa?'Escolher poder do Mangekyou':'Ativar Olhos que choram sangue'):h.ativa?'Desativar habilidade':'Ativar habilidade';
+    const motivo=requisito(h),bloqueio=motivo&&(!h.ativa||d.menu);
+    const texto=bloqueio?motivo:d.menu?(h.ativa?'Escolher poder do Mangekyou':'Ativar Olhos que choram sangue'):h.ativa?'Desativar habilidade':'Ativar habilidade';
     if(b.textContent!==texto)b.textContent=texto;
-    b.disabled=ocupada||!disponivel(h);b.setAttribute('aria-pressed',String(h.ativa===true));
+    b.disabled=ocupada||!disponivel(h)||!!bloqueio;b.setAttribute('aria-pressed',String(h.ativa===true));informarRequisito(card,b,bloqueio?motivo:'',h);
+    const copia=card.querySelector('.registrar-copia-v86');if(copia){copia.disabled=ocupada||!disponivel(h)||!!motivo;copia.title=motivo||'Registrar a habilidade presenciada';}
     const desligar=card.querySelector('.desativar-olhos-v98');if(desligar){desligar.hidden=!h.ativa;desligar.disabled=ocupada;}
     card.classList.toggle('uchiha-ativa-v97',h.ativa===true);
    }
   }
   if(modal){
-   if(personagem?.raca!=='Uchiha'||Number(personagem?.etapa_raca)<4||!habilidades.some(h=>h.chave_racial==='olhos-choram-sangue'&&h.ativa)){modal.close();return;}
+   if(personagem?.raca!=='Uchiha'||Number(personagem?.etapa_raca)<4||!sharinganAtivo()||!habilidades.some(h=>h.chave_racial==='olhos-choram-sangue'&&h.ativa)){modal.close();return;}
    for(const card of modal.querySelectorAll('[data-poder]')){const h=habilidades.find(x=>x.chave_racial===card.dataset.poder),b=card.querySelector('button');card.classList.toggle('ativa',h?.ativa===true);b.textContent=h?.ativa?'Desativar '+h.nome:'Ativar '+(h?.nome||defs[card.dataset.poder].nome);b.disabled=ocupada||!h;b.setAttribute('aria-pressed',String(h?.ativa===true));}
   }
  }
  async function definir(h,nova){
-  if(ocupada)return false;ocupada=true;renderizar();
+  if(ocupada)return false;if(nova&&requisito(h)){renderizar();return false}ocupada=true;renderizar();
   try{
    const {data,error}=await auth.cliente.rpc('definir_uchiha_habilidade_v98',{habilidade_alvo:h.id,nova_ativa:nova});
    if(error)throw error;
    h.ativa=data===true;
    const atual=habilidades.find(x=>x.id===h.id);if(atual)atual.ativa=h.ativa;
    if(h.chave_racial==='olhos-choram-sangue'&&!h.ativa)for(const filha of habilidades)if(defs[filha.chave_racial]?.filha)filha.ativa=false;
+   if(h.chave_racial==='sharingan'&&!h.ativa)for(const dependente of habilidades)if(definicao(dependente)&&dependente.chave_racial!=='sharingan')dependente.ativa=false;
    aviso(h.nome+(h.ativa?' ativada.':' desativada.'));
    window.dispatchEvent(new CustomEvent('rpg:uchiha-atualizada',{detail:{personagem_id:personagem.id,habilidade_id:h.id,ativa:h.ativa}}));
    return true;
@@ -47,7 +64,7 @@
   finally{ocupada=false;renderizar();}
  }
  function abrirMangekyou(){
-  if(personagem?.raca!=='Uchiha'||Number(personagem?.etapa_raca)<4||!habilidades.some(h=>h.chave_racial==='olhos-choram-sangue'&&h.ativa))return;
+  if(personagem?.raca!=='Uchiha'||Number(personagem?.etapa_raca)<4||!sharinganAtivo()||!habilidades.some(h=>h.chave_racial==='olhos-choram-sangue'&&h.ativa))return;
   if(modal){modal.focus();return;}
   const d=document.createElement('dialog');modal=d;d.className='uchiha-menu-v97';d.setAttribute('aria-labelledby','mangekyou-titulo-v97');
   d.innerHTML='<header><div><small>MANGEKYOU SHARINGAN</small><h2 id="mangekyou-titulo-v97">Olhos que choram sangue</h2></div><button type="button" data-fechar aria-label="Fechar poderes do Mangekyou">×</button></header><section class="mangekyou-poderes-v97"></section><footer><output role="status" aria-live="polite">Olhos que choram sangue está ativo. Escolha o poder desejado; custos e efeitos são definidos pelo Mestre.</output><button type="button" data-desativar-olhos>Desativar Olhos que choram sangue</button><button type="button" data-fechar>Voltar à ficha</button></footer>';
@@ -98,9 +115,9 @@
    if(payload.eventType==='UPDATE'&&payload.new?.id)atualizarLinha(payload.new);else agendarArsenal();
   }).subscribe();
  }
- window.RPG_UCHIHA={versao:98,definicao,reconhece:(h,p)=>!!definicao(h,p),disponivel,normalizar,arte,decorar,registrar,renderizar,
+ window.RPG_UCHIHA={versao:98,definicao,reconhece:(h,p)=>!!definicao(h,p),disponivel,normalizar,arte,decorar,registrar,renderizar,requisito,
   oculta:(h,p)=>{const d=definicao(h,p);return !!d&&(d.filha||!disponivel(h,p));},
-  usar:async h=>{if(!disponivel(h))return aviso('Esta etapa não libera a habilidade.');if(definicao(h)?.menu){if(!h.ativa&&!await definir(h,true))return;return abrirMangekyou();}return definir(h,!h.ativa);}};
+  usar:async h=>{if(!disponivel(h))return aviso('Esta etapa não libera a habilidade.');if(requisito(h)&&(!h.ativa||definicao(h)?.menu)){renderizar();return}if(definicao(h)?.menu){if(!h.ativa&&!await definir(h,true))return;return abrirMangekyou();}return definir(h,!h.ativa);}};
  window.addEventListener('rpg:ficha-atualizada',e=>{if(e.detail?.id===id){personagem={...personagem,...e.detail};renderizar();mensagemBanco();}});
  window.addEventListener('pagehide',()=>{clearTimeout(timer);if(canal)auth?.cliente.removeChannel(canal);canal=null;});
  window.addEventListener('pageshow',e=>{if(e.persisted){observar();agendarArsenal();}});

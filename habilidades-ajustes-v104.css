@@ -8,5 +8,8 @@
 .filtros-habilidades-v104 :is(input,select,button):focus-visible{outline:2px solid var(--accent,#55caff);outline-offset:3px}
 #lista-habilidades>.cartao-habilidade[hidden],#habilidades-vazio-filtro-v104[hidden]{display:none!important}
 .salto-contador-v104{display:block;margin:.8rem 0;color:#f0c28f;font-weight:700;line-height:1.5}
+.habilidade-bloqueio-v105{display:block;margin:.8rem 0;padding:.7rem .8rem;border-left:3px solid #c79d68;background:#1d1915e6;color:#f0d8b7;line-height:1.5;font-size:.83rem}
+.habilidade-bloqueio-v105[hidden]{display:none!important}
+.habilidade-dependente-bloqueada-v105 .usar-habilidade:disabled{cursor:not-allowed;opacity:.8;border-color:#73717a;color:#c6c1bc;background:#1d1d24;white-space:normal;line-height:1.45;overflow-wrap:anywhere}
 @media(max-width:900px){.campos-filtros-v104{grid-template-columns:1fr 1fr}}
 @media(max-width:520px){.campos-filtros-v104{grid-template-columns:1fr}.filtros-habilidades-v104 footer{align-items:flex-start;flex-direction:column}}

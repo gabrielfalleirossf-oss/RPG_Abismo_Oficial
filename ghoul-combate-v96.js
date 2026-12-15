@@ -108,7 +108,9 @@
     const bHumana = box.querySelector('[data-humana]'); bHumana.hidden = etapa < 2; bHumana.disabled = ocupado || !acao || !banco || !estado?.disponivel;
     const limiteSalto=window.RPG_AJUSTES_HABILIDADES_V104?.estado;
     const bSalto = box.querySelector('[data-salto]'); bSalto.hidden = etapa < 1; bSalto.disabled = ocupado || !(acao||reacao) || !ligada() || !banco || (!humana && (sanidade<=0 || etapa===2)) || limiteSalto?.esgotado===true;
-    const textoSalto=limiteSalto?.esgotado?'Salto esgotado · 2/2 usos':`Salto de Kagune · Ação/Reação${limiteSalto?.confronto?' · '+limiteSalto.restantes+'/2 restantes':''}`;
+    const requisitoSalto=window.RPG_AJUSTES_HABILIDADES_V104?.requisitoSalto?.()||'';
+    const textoSalto=requisitoSalto||(limiteSalto?.esgotado?'Salto esgotado · 2/2 usos':`Salto de Kagune · Ação/Reação${limiteSalto?.confronto?' · '+limiteSalto.restantes+'/2 restantes':''}`);
+    bSalto.title=requisitoSalto;
     if(bSalto.textContent!==textoSalto)bSalto.textContent=textoSalto;
     const sem = box.querySelector('[data-sem-defesa]'); sem.hidden = !(reacao && sanidade<=0 && !humana); sem.disabled = ocupado || !banco;
   }
