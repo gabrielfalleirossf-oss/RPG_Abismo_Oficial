@@ -44,6 +44,7 @@
   }
 
   function arteHabilidade(habilidade, personagem) {
+    const vampiro=window.RPG_VAMPIRO?.arte(habilidade,personagem);if(vampiro)return vampiro;
     const uchiha=window.RPG_UCHIHA?.arte(habilidade,personagem);if(uchiha)return uchiha;
     if (document.body.dataset.rpg !== "abismo" ||
         normalizar(personagem?.raca) !== "ghoul" ||
