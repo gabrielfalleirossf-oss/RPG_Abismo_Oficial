@@ -24,7 +24,7 @@ function backend(){
 async function fixture(b,{role='jogador',actor='xj',asSheet=false,completeIntro=true,seen=false}={}){
  const mestre=role==='mestre'&&!asSheet,file=mestre?'rpg/mestre/confronto/index.html':'rpg/jogadores/ficha/index.html';
  const html=fs.readFileSync(new URL(file,root),'utf8');
- assert.match(html,/confronto-grupo-v71\.js\?v=101[^>]*data-grupo-v71/);
+ assert.match(html,/confronto-grupo-v71\.js\?v=107[^>]*data-grupo-v71/);
  const w=new Window({url:'https://example.invalid/'+file+(mestre?'?grupo=grupo1':'?id='+actor),settings:{disableJavaScriptFileLoading:true,disableCSSFileLoading:true,enableJavaScriptEvaluation:true,suppressInsecureJavaScriptEnvironmentWarning:true}}),d=w.document;
  d.write(html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace(/<link\b[^>]*>/gi,''));
  const timers=[],timeouts=new Map(),errors=[];let timeoutId=100,reloads=0;
@@ -45,10 +45,28 @@ async function fixture(b,{role='jogador',actor='xj',asSheet=false,completeIntro=
  w.eval(source);await until(()=>b.absent||d.querySelector('#confronto-grupo-v71,.cg-intro-v100,.cg-votacao-v100'));await pause();if(completeIntro)await finishIntro();
  return {w,d,errors,finishIntro,get reloads(){return reloads},async poll(){for(const f of timers)f();await pause();await pause()},async close(){await w.happyDOM.close()}};
 }
+test('V107: natureza física/mágica é enviada com o ataque e preservada no painel',async()=>{
+ const b=backend();Object.assign(b.c,{rpg:'abismo',fase:'acao',modo:'facilitado',turno_participante_id:'px'});const f=await fixture(b,{seen:true});try{
+  const select=f.d.querySelector('.cg-natureza-v107 select');assert.ok(select);select.value='magico';select.dispatchEvent(new f.w.Event('change'));
+  const pericia=f.d.createElement('button');pericia.className='pericia';pericia.dataset.pericia='HtH';pericia.innerHTML='<span>HtH</span>';f.d.body.append(pericia);pericia.click();await until(()=>b.calls.some(c=>c.name==='ataque_grupo_v107'));
+  assert.equal(b.calls.find(c=>c.name==='ataque_grupo_v107').args.magico,true);await f.poll();assert.equal(f.d.querySelector('.cg-natureza-v107 select').value,'magico');assert.equal(f.reloads,0);
+ }finally{await f.close()}
+});
+test('V107: reação rápida da Névoa bloqueada contra magia',async()=>{
+ const b=backend();Object.assign(b.c,{rpg:'abismo',fase:'defesa',modo:'facilitado',turno_participante_id:'pf',atacante_id:'pf',alvo_id:'px',ataque_magico_v107:true});Object.assign(b.ps[0],{raca:'Vampiro',etapa_raca:1});const f=await fixture(b,{seen:true});try{
+  const card=f.d.createElement('article');card.dataset.chaveRacial='corpo-nevoa';card.innerHTML='<button class="usar-habilidade">Usar</button>';let clicks=0;card.querySelector('button').onclick=()=>clicks++;f.d.body.append(card);await f.poll();assert.equal(f.d.querySelector('[data-reacao-vampiro]').disabled,true);
+  b.c.ataque_magico_v107=false;await f.poll();const button=f.d.querySelector('[data-reacao-vampiro]');assert.equal(button.disabled,false);button.click();assert.equal(clicks,1);
+ }finally{await f.close()}
+});
+test('V107: fechar seleção de alvo cancela a Mordida e nomes são escapados',async()=>{
+ const b=backend();Object.assign(b.c,{rpg:'abismo',fase:'acao',modo:'facilitado',turno_participante_id:'px'});b.ps.push({...b.ps[1],id:'terceiro',participante_id:'p3',nome:'<img data-invasao src=x>'});const f=await fixture(b,{seen:true});try{
+  const escolha=f.w.RPG_GRUPO_V101.escolherAlvo('Mordida');const dialog=f.d.querySelector('.cg-alvos');assert.ok(dialog);assert.equal(dialog.querySelector('[data-invasao]'),null);dialog.close();assert.equal(await escolha,null);assert.equal(f.reloads,0);
+ }finally{await f.close()}
+});
 test('V100: real entrypoints load controller, voting style and original sword animation',()=>{
- for(const file of ['rpg/jogadores/ficha/index.html','rpg/mestre/ficha/index.html','rpg/mestre/confronto/index.html']){const html=fs.readFileSync(new URL(file,root),'utf8');assert.equal((html.match(/confronto-grupo-v71\.js\?v=101/g)||[]).length,1);assert.ok(html.includes('confronto-grupo-v71.css?v=101'));assert.ok(html.includes('confronto-v9.css?v=100'))}
+ for(const file of ['rpg/jogadores/ficha/index.html','rpg/mestre/ficha/index.html','rpg/mestre/confronto/index.html']){const html=fs.readFileSync(new URL(file,root),'utf8');assert.equal((html.match(/confronto-grupo-v71\.js\?v=107/g)||[]).length,1);assert.ok(html.includes('confronto-grupo-v71.css?v=107'));assert.ok(html.includes('confronto-v9.css?v=100'))}
  assert.ok(fs.existsSync(new URL('assets/confronto/espada-abismo-v36.png',root)));
- assert.ok(fs.readFileSync(new URL('confronto-reformulado-v61.js',root),'utf8').includes('confronto-grupo-v71.js?v=101'));
+ assert.ok(fs.readFileSync(new URL('confronto-reformulado-v61.js',root),'utf8').includes('confronto-grupo-v71.js?v=107'));
 });
 test('V100: sword animation precedes modal; no inline teams on sheet',async()=>{const b=backend(),f=await fixture(b,{completeIntro:false});try{
  const intro=f.d.querySelector('.cg-intro-v100');assert.ok(intro);assert.match(intro.textContent,/COMBATE INICIADO/);assert.equal(intro.querySelectorAll('img').length,2);assert.equal(f.d.querySelector('.cg-votacao-v100'),null);assert.equal(f.d.querySelector('#confronto-grupo-v71'),null);

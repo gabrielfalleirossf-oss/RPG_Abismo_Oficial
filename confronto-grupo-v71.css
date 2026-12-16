@@ -36,3 +36,4 @@ body.cg-pausado #confronto-grupo-v71,body.cg-pausado #confronto-grupo-v71 *{poin
 .resultado-grupo-v101 p{font-size:.84rem;line-height:1.6;color:#c2ced9;margin:8px 0;overflow-wrap:anywhere}
 .cg-salto-v101{margin-top:12px;border:1px solid #e84665;background:#35101d;color:#fff;padding:12px;cursor:pointer}
 .cg-salto-v101:disabled{opacity:.5;cursor:not-allowed}
+.cg-natureza-v107{display:block;margin:12px 0;color:#c9dce5;font-size:.85rem}.cg-natureza-v107 select{padding:8px 12px;background:#0d1720;color:#edf6fc;border:1px solid #476473;border-radius:4px;margin-left:8px}

@@ -8,7 +8,7 @@
    const a=e.atacante_nome||'Atacante',d=e.defensor_nome||'Defensor';
    const detalhes=[`${a} — ${e.ataque_pericia||'Ataque'}: dados ${lista(e.ataque_dados)} · bônus ${e.ataque_bonus??0} → ${ataque}.`];
    let titulo;
-   if(e.esquiva_automatica){titulo=`${d} evitou o golpe com Salto de Kagune.`;detalhes.push('Esquiva automática: não há dado nem disputa de defesa.');}
+   if(e.esquiva_automatica){titulo=`${d} evitou o golpe com ${e.defesa||e.defesa_pericia||'Salto de Kagune'}.`;detalhes.push('Esquiva automática: não há dado nem disputa de defesa.');}
    else{
     detalhes.push(`${d} — ${e.defesa||e.defesa_pericia||'Defesa'}: dados ${lista(e.dados)}${defesa==null?'':` · bônus ${e.defesa_bonus??0} → ${defesa}`}.`);
     if((e.defesa||e.defesa_pericia)==='Sem defesa')titulo=`${a} acertou: não houve defesa.`;

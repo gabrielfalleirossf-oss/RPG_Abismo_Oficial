@@ -16,3 +16,5 @@ body.vampiro-v106 .recurso.sanidade,body.vampiro-v106 .controles-treino[data-cam
 .vampiro-dialog-v106 input{padding:10px;border:1px solid #ac526b;background:#12121d;color:#fff;font:inherit}.vampiro-dialog-v106 output{display:block;min-height:24px;color:#ffb5c9;margin:14px 0}.vampiro-dialog-v106 footer{display:flex;justify-content:end;flex-wrap:wrap;gap:10px}
 .vampiro-dialog-v106 button:disabled{opacity:.5;cursor:wait}.vampiro-dialog-v106 :focus-visible,.reserva-vampiro-v106 :focus-visible{outline:2px solid #ff9ab8;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.sangue-trilho-v106 i{transition:none}}
+.vampiro-dialog-v106 input[type="range"]{width:100%;accent-color:#de4168;padding:8px 0;cursor:ew-resize;min-height:36px}
+.pericia[data-dano-vampiro]::after{content:attr(data-dano-vampiro);grid-column:1/-1;display:block;color:#e8a9b9;font-size:.67rem;line-height:1.4;padding:0 0 6px;pointer-events:none}
