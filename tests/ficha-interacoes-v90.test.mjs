@@ -18,6 +18,23 @@ async function rolarHumana(f,dado=17){
 }
 const passivaVisivel=(f,key)=>!!f.d.querySelector('.lista-efeitos-v87 [data-efeito-racial="'+key+'"]');
 
+test('V108 Mestre: reset integrado mantém a aba, identidade e habilidade comum sem recarregar',async()=>{
+ const f=await fixture('mestre','Ghoul',2);try{
+  f.d.querySelector('[data-aba="descricao"]').click();
+  await until(()=>f.d.querySelector('[data-reset-ficha-v108]'));
+  f.d.querySelector('[data-reset-ficha-v108]').click();
+  const input=f.d.querySelector('dialog [name=confirmacao]'),check=f.d.querySelector('dialog [name=ciencia]');
+  input.value='RESETAR';input.dispatchEvent(new f.w.Event('input'));check.checked=true;check.dispatchEvent(new f.w.Event('change'));
+  f.d.querySelector('.reset-modal-v108 form').dispatchEvent(new f.w.Event('submit',{cancelable:true,bubbles:true}));
+  await until(()=>f.rpcCalls.some(c=>c.name==='resetar_ficha_mestre_v108')&&!f.d.querySelector('.reset-modal-v108'));
+  assert.equal(f.row.raca,null);assert.equal(f.row.origem,null);assert.equal(f.api.personagem.nivel,0);assert.equal(f.row.pontos_atributo,5);
+  assert.equal(f.d.querySelector('[data-field="origem"]').value,'');assert.equal(f.d.querySelector('[data-field="historia"]').value,'Texto salvo');
+  assert.equal(f.d.querySelector('#painel-descricao').hidden,false);assert.equal(f.d.querySelector('[data-chave-racial="controle-kagune"]'),null);
+  assert.ok(f.d.querySelector('[data-id="comum"], [data-habilidade-id="comum"]')||f.d.querySelector('#lista-habilidades').textContent.includes('Barreira'));
+  assert.equal(f.reloads,0);assert.deepEqual(f.errors,[]);
+ }finally{await f.close()}
+});
+
 test('V103 mestre: marca e encerra sangue sem reload, perda imediata ou apagar notas',async()=>{
  const f=await fixture('mestre','Ghoul',1);try{
   f.d.querySelector('[data-aba="habilidades"]').click();
@@ -88,6 +105,10 @@ async function fixture(role='jogador',race='Ghoul',stage=0,stored=null,combat=fa
     if(name==='avancar_rodada_racial_v92'){rodada++;data=vontadeStatus()}
     if(name==='definir_presenca_sangue_v103'){if(role!=='mestre')return {data:null,error:{message:'Somente o Mestre'}};row.presenciando_sangue_v103=args.presenciando;data=clone(row)}
     if(name==='nome_jogador_da_ficha')data='Jogador de teste';
+    if(name==='resetar_ficha_mestre_v108'){
+      Object.assign(row,{nivel:0,experiencia:0,pontos_atributo:5,agilidade:0,forca:0,apt_magica:0,presenca:0,resistencia:0,raca:null,origem:null,etapa_raca:0,estado_racial:{},bonus_pericias:{},vida_atual:15,vida_max:15,energia_atual:0,energia_max:0,sanidade_atual:100,sanidade_max:100,defesa:10,historico_reset_em_v108:'2026-12-15T12:00:00Z'});
+      data={versao:108,personagem:clone(row),mensagem:'Ficha resetada.'};
+    }
     if(name==='alternar_kagune'){row.estado_racial={kagune_ativa:!row.estado_racial.kagune_ativa,kagunes_expostas:row.etapa_raca+1};if(row.etapa_raca>=3&&row.estado_racial.kagune_ativa)row.sanidade_atual=0;data={ativa:row.estado_racial.kagune_ativa,quantidade:row.etapa_raca+1};if(failAfterWrite){failRead=true;failAfterWrite=false}}
     if(name==='definir_habilidade_ativa'){comum.ativa=args.nova_ativa;data=true}
     if(name==='iniciar_nova_sessao_racial')row.sanidade_atual=row.sanidade_max;
