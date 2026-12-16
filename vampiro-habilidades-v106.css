@@ -18,3 +18,4 @@ body.vampiro-v106 .recurso.sanidade,body.vampiro-v106 .controles-treino[data-cam
 @media(prefers-reduced-motion:reduce){.sangue-trilho-v106 i{transition:none}}
 .vampiro-dialog-v106 input[type="range"]{width:100%;accent-color:#de4168;padding:8px 0;cursor:ew-resize;min-height:36px}
 .pericia[data-dano-vampiro]::after{content:attr(data-dano-vampiro);grid-column:1/-1;display:block;color:#e8a9b9;font-size:.67rem;line-height:1.4;padding:0 0 6px;pointer-events:none}
+.slot-item.coracao-sangue-v109 img{object-fit:contain;object-position:center;background:#090509;height:160px}

@@ -18,6 +18,13 @@ async function rolarHumana(f,dado=17){
 }
 const passivaVisivel=(f,key)=>!!f.d.querySelector('.lista-efeitos-v87 [data-efeito-racial="'+key+'"]');
 
+test('V109 inventário integrado: corações antigos e novos usam a arte exclusiva nas duas fichas',async()=>{
+ for(const role of ['jogador','mestre']){const f=await fixture(role,'Vampiro',2,null,false,true,[{id:'coracao-antigo',nome:'Coração de Sangue',vampiro_sangue_v107:37,foto_path:'arte-antiga.webp',bonus:'37/50'},{id:'espada',nome:'Espada comum',foto_path:'espada.webp'}]);try{
+  f.d.querySelector('[data-aba="inventario"]').click();
+  const heart=f.d.querySelector('.slot-item.coracao-sangue-v109');assert.ok(heart);assert.match(heart.querySelector('img').src,/assets\/vampiro\/itens\/coracao-sangue-v109.webp/);assert.equal(heart.querySelector('img').alt,'Coração de Sangue — 37/50');assert.equal(f.d.querySelectorAll('.coracao-sangue-v109').length,1);assert.equal(f.d.querySelectorAll('.slot-item:not(.slot-vazio)').length,2);assert.equal(f.d.querySelector('#painel-inventario').hidden,false);assert.equal(f.reloads,0);
+ }finally{await f.close()}}
+});
+
 test('V108 Mestre: reset integrado mantém a aba, identidade e habilidade comum sem recarregar',async()=>{
  const f=await fixture('mestre','Ghoul',2);try{
   f.d.querySelector('[data-aba="descricao"]').click();
@@ -65,7 +72,7 @@ test('V103 mestre: falha ao marcar sangue não inventa condição nem bloqueia b
  }finally{await f.close()}
 });
 
-async function fixture(role='jogador',race='Ghoul',stage=0,stored=null,combat=false,banco=true) {
+async function fixture(role='jogador',race='Ghoul',stage=0,stored=null,combat=false,banco=true,itens=[]) {
   const section=role==='mestre'?'mestre':'jogadores';
   const w=new Window({url:`https://test.example/rpg/${section}/ficha/index.html?id=teste&campanha=Testes`,settings:{enableJavaScriptEvaluation:true,disableJavaScriptFileLoading:true,disableCSSFileLoading:true,enableImageFileLoading:false,suppressInsecureJavaScriptEnvironmentWarning:true}});
   const d=w.document;
@@ -85,7 +92,7 @@ async function fixture(role='jogador',race='Ghoul',stage=0,stored=null,combat=fa
     const resolve=(single=false)=>{
       if(table==='personagens'&&failRead){failRead=false;return {data:null,error:{message:'Falha de leitura simulada'}}}
       if(change&&!applied&&table==='personagens'){Object.assign(row,change);applied=true}
-      const data=table==='personagens'?[row]:table==='habilidades_personagem'?[...habilidades().map(h=>h.chave_racial==='salto-kagune'?{...h,tipo_uso:bancoAtualizado===true?'acao_reacao':'acao'}:h),...passivas()]:table==='confrontos'&&confronto?[confronto]:[];
+      const data=table==='personagens'?[row]:table==='itens_personagem'?itens:table==='habilidades_personagem'?[...habilidades().map(h=>h.chave_racial==='salto-kagune'?{...h,tipo_uso:bancoAtualizado===true?'acao_reacao':'acao'}:h),...passivas()]:table==='confrontos'&&confronto?[confronto]:[];
       return {data:clone(single?(data[0]||null):data),error:null};
     };
     q.maybeSingle=q.single=async()=>resolve(true);q.then=(a,b)=>Promise.resolve(resolve()).then(a,b);return q;

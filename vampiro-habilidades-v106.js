@@ -42,6 +42,7 @@
   if(['corpo-nevoa','enxame-noturno'].includes(h.chave_racial)&&ctx?.modo==='facilitado'){
    if(!estado.pode_atacar&&!estado.pode_reagir)return 'Aguarde seu turno ou um ataque contra você.';
    if(estado.pode_reagir&&estado.ataque_magico)return 'Esta transformação não evita golpes mágicos. Use outra defesa.';
+   if(h.chave_racial==='enxame-noturno'&&estado.pode_reagir&&!estado.enxame_reacao_instantanea_v109)return 'Execute database/VAMPIRO-CORACOES-ENXAME-V109-EXECUTAR.sql para liberar a reação instantânea.';
   }
   if(h.chave_racial==='regeneracao-sanguinea'&&p.vida_atual>=p.vida_max)return 'Sua Vida já está no máximo.';
   if(['corpo-nevoa','enxame-noturno'].includes(h.chave_racial)&&(s.nevoa||s.enxame))return 'Encerre sua transformação atual primeiro.';
@@ -78,12 +79,13 @@
   const d=defs[h.chave_racial],s=sangue(),dialog=document.createElement('dialog'),tentativa=crypto.randomUUID();modal=dialog;dialog.className='vampiro-dialog-v106';
   dialog.setAttribute('aria-labelledby','vampiro-dialog-titulo');
   dialog.innerHTML='<form><header><h2 id="vampiro-dialog-titulo"></h2><button type="button" data-fechar aria-label="Fechar">×</button></header><p data-descricao></p><label data-quantidade hidden>Sangue a converter <input type="number" min="1" step="1" required></label><small data-previa></small><p data-narrativa hidden>O registro desconta o custo e controla os usos. O Mestre confirma o alvo e conduz o ataque, a reação ou o controle; não há resolução automática desses efeitos.</p><output role="status" aria-live="polite"></output><footer><button type="button" data-fechar>Cancelar</button><button type="submit">Confirmar uso</button></footer></form>';
-  texto(dialog.querySelector('h2'),d.nome);texto(dialog.querySelector('[data-descricao]'),d.descricao);
+  const reacaoEnxame=h.chave_racial==='enxame-noturno'&&estado?.confronto?.modo==='facilitado'&&estado.pode_reagir;
+  texto(dialog.querySelector('h2'),d.nome+(reacaoEnxame?' — reação':''));texto(dialog.querySelector('[data-descricao]'),reacaoEnxame?'Garante a esquiva deste golpe físico, sem rolar defesa. O Enxame Noturno se desativa imediatamente após a esquiva; você não permanece transformado.':d.descricao);
   const input=dialog.querySelector('input'),regen=h.chave_racial==='regeneracao-sanguinea',armazenar=h.chave_racial==='armazenamento-sanguineo';
   input.disabled=!regen&&!armazenar;dialog.querySelector('[data-quantidade]').hidden=!regen&&!armazenar;
   if(armazenar){dialog.querySelector('[data-quantidade]').firstChild.textContent='Sangue para cristalizar';input.type='range';input.max=Math.min(50,s.sangue_atual);input.value=Math.min(50,s.sangue_atual);input.setAttribute('aria-label','Sangue para cristalizar no coração');input.oninput=()=>texto(dialog.querySelector('[data-previa]'),`${input.value} de Sangue → coração ${input.value}/50 · Reserva restante: ${s.sangue_atual-Number(input.value)}`);input.oninput()}
   if(regen){input.max=Math.min(s.sangue_atual,Math.ceil((p.vida_max-p.vida_atual)/(s.eclipse?2:1)));input.value=Math.min(5,Number(input.max));input.oninput=()=>texto(dialog.querySelector('[data-previa]'),`${input.value||0} de Sangue → ${Math.min(p.vida_max-p.vida_atual,(Number(input.value)||0)*(s.eclipse?2:1))} de Vida`);input.oninput()}
-  else if(!armazenar)texto(dialog.querySelector('[data-previa]'),`Custo: ${d.custo||0} de Sangue${d.limite?' · '+((estado.usos?.[h.chave_racial]||0)+1)+'º uso de '+d.limite:''}`);
+  else if(!armazenar)texto(dialog.querySelector('[data-previa]'),`Custo: ${d.custo||0} de Sangue${reacaoEnxame?' · Esquiva instantânea, sem manter a forma':''}${d.limite?' · '+((estado.usos?.[h.chave_racial]||0)+1)+'º uso de '+d.limite:''}`);
   dialog.querySelector('[data-narrativa]').hidden=!d.narrativa;
   dialog.querySelectorAll('[data-fechar]').forEach(b=>b.onclick=()=>{if(!ocupado)dialog.close()});
   dialog.querySelector('form').onsubmit=async e=>{e.preventDefault();if(ocupado||requisito(h)){aviso(requisito(h));return}if((regen||armazenar)&&!input.checkValidity()){input.reportValidity();return}
@@ -102,7 +104,7 @@
   }
   confirmar(h);
  }
- function arteItem(item){return Number(item?.vampiro_sangue_v107)>0?{url:new URL('armazenamento-sanguineo-v106.webp',base).href,alt:'Coração de Sangue — '+item.vampiro_sangue_v107+'/50'}:null}
+ function arteItem(item){return Number(item?.vampiro_sangue_v107)>0?{url:new URL('../itens/coracao-sangue-v109.webp',base).href,alt:'Coração de Sangue — '+item.vampiro_sangue_v107+'/50',classe:'coracao-sangue-v109'}:null}
  async function usarItem(item){if(!tentativasItens.has(item.id))tentativasItens.set(item.id,crypto.randomUUID());const ok=await executar('usar_coracao_v107',{item_alvo:item.id,tentativa:tentativasItens.get(item.id)});if(ok)tentativasItens.delete(item.id);return ok}
  function decorar(h,card,personagem){
   const d=definicao(h,personagem);if(!d)return;
@@ -156,6 +158,7 @@
    decorar(h,card,p);const b=card.querySelector('.usar-habilidade'),passiva=d.uso==='passiva',motivo=requisito(h),ativo=ativa(h),usados=estado?.usos?.[h.chave_racial]||0;
    b.disabled=ocupado||escolhendoAlvo||passiva||!!motivo;
    texto(b,passiva?(ativo?'Passiva ativa':'Passiva condicional · inativa'):motivo?'Habilidade indisponível':d.limite?`Usar habilidade · ${Math.max(0,d.limite-usados)}/${d.limite}`:h.chave_racial.startsWith('arsenal-hematico')?'Criar · '+(s.criacoes||0)+'/'+(p.etapa_raca>=2?2:1):'Usar habilidade');
+   if(!passiva&&!motivo&&h.chave_racial==='enxame-noturno'&&estado?.confronto?.modo==='facilitado'&&estado.pode_reagir)texto(b,'Reagir · esquiva garantida');
    b.setAttribute('aria-pressed',String(ativo));
    let info=card.querySelector('.vampiro-requisito-v106');if(!info){info=document.createElement('small');info.className='vampiro-requisito-v106';info.id='vampiro-requisito-'+h.id;info.setAttribute('role','status');b.parentElement.before(info)}
    const status=motivo||((h.chave_racial==='sangue-puro'||h.chave_racial==='sangue-contaminado')&&ativo?`${h.chave_racial==='sangue-puro'?s.puro:s.contaminado} rodada(s) restantes`:d.narrativa?'Efeito conduzido pelo Mestre.':d.limite&&!passiva?`${usados} de ${d.limite} usos neste confronto`:'');
