@@ -18,6 +18,18 @@ async function rolarHumana(f,dado=17){
 }
 const passivaVisivel=(f,key)=>!!f.d.querySelector('.lista-efeitos-v87 [data-efeito-racial="'+key+'"]');
 
+test('V110 Kitsune nas fichas completas: arte, custo e estado sem reload nas duas funções',async()=>{
+ for(const role of ['jogador','mestre']){const f=await fixture(role,'Kitsune',1);try{
+  await until(()=>f.w.RPG_KITSUNE?.estado?.pronto);f.d.querySelector('[data-aba="habilidades"]').click();
+  const note=f.d.querySelector('textarea[name="anotacoes"],textarea[data-field="anotacoes"]');note.value='Texto não salvo preservado';
+  const card=f.d.querySelector('[data-chave-racial="raposas-flamejantes"]');assert.ok(card);assert.match(card.querySelector('img').src,/raposas-flamejantes-v110.webp/);assert.equal(f.d.querySelectorAll('[data-origem="racial"]').length,10);
+  card.querySelector('.usar-habilidade').click();await until(()=>f.d.querySelector('.kitsune-dialog-v110'));
+  f.d.querySelector('.kitsune-dialog-v110 [name="confirmacao"]').checked=true;f.d.querySelector('.kitsune-dialog-v110 form').dispatchEvent(new f.w.Event('submit',{cancelable:true,bubbles:true}));
+  await until(()=>!f.d.querySelector('.kitsune-dialog-v110'));assert.equal(f.row.estado_racial.kitsune.caudas,3);assert.equal(f.d.querySelector('#painel-habilidades').hidden,false);assert.equal(note.value,'Texto não salvo preservado');assert.equal(f.reloads,0);assert.deepEqual(f.errors,[]);
+ }finally{await f.close()}}
+});
+test('V110 Mestre: Vida máxima derivada fica somente leitura no editor',async()=>{const f=await fixture('mestre','Ghoul',1);try{assert.match(f.d.querySelector('.resistencia-vida-v110').textContent,/15 \+ \(5 ×/);f.d.querySelector('#editar-personagem').click();assert.equal(f.d.querySelector('[data-field="vida_max"]').readOnly,true)}finally{await f.close()}});
+
 test('V109 inventário integrado: corações antigos e novos usam a arte exclusiva nas duas fichas',async()=>{
  for(const role of ['jogador','mestre']){const f=await fixture(role,'Vampiro',2,null,false,true,[{id:'coracao-antigo',nome:'Coração de Sangue',vampiro_sangue_v107:37,foto_path:'arte-antiga.webp',bonus:'37/50'},{id:'espada',nome:'Espada comum',foto_path:'espada.webp'}]);try{
   f.d.querySelector('[data-aba="inventario"]').click();
@@ -84,7 +96,7 @@ async function fixture(role='jogador',race='Ghoul',stage=0,stored=null,combat=fa
   let rodada=1,tentativa=null,rodadaAtiva=null,dadoVontade=17,perdaRodada=0;
   const vontadeStatus=()=>({possui:row.raca==='Ghoul'&&row.etapa_raca>=2,ativa:row.raca==='Ghoul'&&row.etapa_raca>=2&&rodadaAtiva===rodada,rodada,rodada_combate:rodada,recarga_restante:Math.max(0,(tentativa??-3)+3-rodada),disponivel:tentativa===null||tentativa+3<=rodada,confronto_id:confronto?.ativo?confronto.id:null,pode_avancar:!confronto?.ativo});
   const passivas=()=>row.raca!=='Ghoul'||bancoAtualizado!==true?[]:[['dieta-humanos','Dieta de Humanos',0],['fome-descontrolada','Fome Descontrolada',0],['regeneracao-natural','Regeneração Natural',0],['instinto-canibal','Instinto Canibal',0],['descontrolado','Descontrolado',0],['fera-enjaulada','Fera Enjaulada',2,2],['predador-completo','Predador Completo',3]].filter(([, ,min,max])=>row.etapa_raca>=min&&(max===undefined||row.etapa_raca<=max)).map(([key,nome])=>({id:key,personagem_id:'teste',nome,origem_habilidade:'racial',raca_origem:'Ghoul',chave_racial:key,categoria_magica:'tecnica',tipo_uso:'passiva',duracao:'Condicional ou permanente',recarga:'Automática',passiva:true,ativa:true,protegida:true}));
-  const habilidades=()=>[...(row.raca==='Ghoul'?[{id:'kagune',personagem_id:'teste',nome:'Expor Kagune',origem_habilidade:'racial',raca_origem:'Ghoul',chave_racial:'controle-kagune',categoria_magica:'tecnica',tipo_uso:'acao_reacao',duracao:'Enquanto estiver exposta',recarga:'Sem recarga',protegida:true},...(row.etapa_raca>=1?[{id:'salto',personagem_id:'teste',nome:'Salto de Kagune',origem_habilidade:'racial',raca_origem:'Ghoul',chave_racial:'salto-kagune',categoria_magica:'tecnica',tipo_uso:'acao',duracao:'Instantânea',protegida:true}]:[]),...(row.etapa_raca>=2?[{id:'vontade',personagem_id:'teste',nome:'Vontade Humana',origem_habilidade:'racial',raca_origem:'Ghoul',chave_racial:'vontade-humana',categoria_magica:'tecnica',tipo_uso:'acao',duracao:'Até o fim da rodada atual',recarga:'3 rodadas',passiva:false,ativa:false,protegida:true}]:[])]:[]),comum];
+  const habilidades=()=>[...(row.raca==='Ghoul'?[{id:'kagune',personagem_id:'teste',nome:'Expor Kagune',origem_habilidade:'racial',raca_origem:'Ghoul',chave_racial:'controle-kagune',categoria_magica:'tecnica',tipo_uso:'acao_reacao',duracao:'Enquanto estiver exposta',recarga:'Sem recarga',protegida:true},...(row.etapa_raca>=1?[{id:'salto',personagem_id:'teste',nome:'Salto de Kagune',origem_habilidade:'racial',raca_origem:'Ghoul',chave_racial:'salto-kagune',categoria_magica:'tecnica',tipo_uso:'acao',duracao:'Instantânea',protegida:true}]:[]),...(row.etapa_raca>=2?[{id:'vontade',personagem_id:'teste',nome:'Vontade Humana',origem_habilidade:'racial',raca_origem:'Ghoul',chave_racial:'vontade-humana',categoria_magica:'tecnica',tipo_uso:'acao',duracao:'Até o fim da rodada atual',recarga:'3 rodadas',passiva:false,ativa:false,protegida:true}]:[])]:[]),...(row.raca==='Kitsune'?Object.values(w.RPG_KITSUNE_CATALOGO_V110||{}).filter(x=>x.min<=row.etapa_raca).map(x=>({id:x.chave,personagem_id:'teste',chave_racial:x.chave,nome:x.nome,origem_habilidade:'racial',raca_origem:'Kitsune',categoria_magica:'tecnica',tipo_uso:x.uso,passiva:x.uso==='passiva',protegida:true})):[]),comum];
   function query(table){
     const q={};let change=null,applied=false;
     for(const name of ['select','eq','neq','order','limit','in','or'])q[name]=()=>q;
@@ -112,6 +124,11 @@ async function fixture(role='jogador',race='Ghoul',stage=0,stored=null,combat=fa
     if(name==='avancar_rodada_racial_v92'){rodada++;data=vontadeStatus()}
     if(name==='definir_presenca_sangue_v103'){if(role!=='mestre')return {data:null,error:{message:'Somente o Mestre'}};row.presenciando_sangue_v103=args.presenciando;data=clone(row)}
     if(name==='nome_jogador_da_ficha')data='Jogador de teste';
+    if(name==='obter_kitsune_v110'||name==='usar_kitsune_v110'){
+      row.estado_racial.kitsune=row.estado_racial.kitsune||{caudas:[2,4,6,9][row.etapa_raca],feridas:0,forma:'corporal',reserva:0,rodada:1,sessao:1,recargas:{},usos:{},jardim_sessao:null};
+      if(name==='usar_kitsune_v110'){const h=w.RPG_KITSUNE_CATALOGO_V110[args.habilidade_alvo];row.estado_racial.kitsune.caudas-=h.caudas;row.energia_atual-=h.pm}
+      data={versao:110,pronto:true,aplica:true,mestre:role==='mestre',personagem:clone(row),estado:clone(row.estado_racial.kitsune),max_caudas:[2,4,6,9][row.etapa_raca],confronto:null};
+    }
     if(name==='resetar_ficha_mestre_v108'){
       Object.assign(row,{nivel:0,experiencia:0,pontos_atributo:5,agilidade:0,forca:0,apt_magica:0,presenca:0,resistencia:0,raca:null,origem:null,etapa_raca:0,estado_racial:{},bonus_pericias:{},vida_atual:15,vida_max:15,energia_atual:0,energia_max:0,sanidade_atual:100,sanidade_max:100,defesa:10,historico_reset_em_v108:'2026-12-15T12:00:00Z'});
       data={versao:108,personagem:clone(row),mensagem:'Ficha resetada.'};

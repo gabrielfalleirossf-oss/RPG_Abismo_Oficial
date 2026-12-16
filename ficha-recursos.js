@@ -14,6 +14,7 @@ window.iniciarRecursosFicha=async function(){
     if(!document.querySelector('link[href*="vampiro-habilidades-v106.css"]')){const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('vampiro-habilidades-v106.css?v=109',window.RPG_RECURSOS_ORIGEM_V98).href;document.head.append(css)}
     for(const [global,arquivo] of [['RPG_VAMPIRO_CATALOGO_V106','vampiro-catalogo-v106.js'],['RPG_VAMPIRO','vampiro-habilidades-v106.js']])if(!window[global])await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=new URL(arquivo+'?v=109',window.RPG_RECURSOS_ORIGEM_V98).href;s.onload=()=>window[global]?resolve():reject(Error('O módulo Vampiro não iniciou.'));s.onerror=()=>reject(Error('Não foi possível carregar '+arquivo));document.head.appendChild(s)});
   }catch(e){const msg=document.querySelector('#mensagem');if(msg)msg.textContent=e.message;console.warn(e.message)}
+  if(rpg==='abismo')try{for(const [global,arquivo] of [['RPG_KITSUNE_CATALOGO_V110','kitsune-catalogo-v110.js'],['RPG_KITSUNE','kitsune-habilidades-v110.js']])if(!window[global])await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=new URL(arquivo+'?v=110',window.RPG_RECURSOS_ORIGEM_V98).href;s.onload=resolve;s.onerror=()=>reject(Error('Não foi possível carregar '+arquivo));document.head.appendChild(s)});if(!document.querySelector('link[href*="kitsune-habilidades-v110.css"]')){const l=document.createElement('link');l.rel='stylesheet';l.href=new URL('kitsune-habilidades-v110.css?v=110',window.RPG_RECURSOS_ORIGEM_V98).href;document.head.appendChild(l)}}catch(e){console.warn(e.message)}
   if(!document.querySelector('link[data-sistema-racial="v87"]')){const racial=document.createElement("link");racial.rel="stylesheet";racial.href="../../../sistema-racial-v87.css?v=87";racial.dataset.sistemaRacial="v87";document.head.appendChild(racial)}
   const estiloTreino=document.createElement("link");estiloTreino.rel="stylesheet";estiloTreino.href="../../../ficha-treino-v21.css?v=23";document.head.appendChild(estiloTreino);
   if(!auth||!id||document.body.dataset.recursosProntos)return;document.body.dataset.recursosProntos="1";
@@ -49,7 +50,7 @@ window.iniciarRecursosFicha=async function(){
       botao.disabled=botao.getAttribute("aria-busy")==="true";
     });
   }
-  function habilidadeAtiva(h){if(window.RPG_VAMPIRO?.definicao(h,personagem))return window.RPG_VAMPIRO.ativa(h,personagem);if(window.RPG_GHOUL_PASSIVAS?.obter(h))return window.RPG_GHOUL_PASSIVAS.ativa(h,personagem);if(h.chave_racial==="vontade-humana")return window.RPG_VONTADE_HUMANA?.ativa===true;const passiva=h.passiva===true||h.tipo_uso==="passiva";if(passiva)return true;if(h.chave_racial==="controle-kagune")return kaguneAtiva();return h.ativa===true}
+  function habilidadeAtiva(h){if(window.RPG_KITSUNE?.definicao(h,personagem))return window.RPG_KITSUNE.ativa(h,personagem);if(window.RPG_VAMPIRO?.definicao(h,personagem))return window.RPG_VAMPIRO.ativa(h,personagem);if(window.RPG_GHOUL_PASSIVAS?.obter(h))return window.RPG_GHOUL_PASSIVAS.ativa(h,personagem);if(h.chave_racial==="vontade-humana")return window.RPG_VONTADE_HUMANA?.ativa===true;const passiva=h.passiva===true||h.tipo_uso==="passiva";if(passiva)return true;if(h.chave_racial==="controle-kagune")return kaguneAtiva();return h.ativa===true}
   function atualizarPassivasGhoul(){
     for(const h of habilidadesCarregadas){
       const d=window.RPG_GHOUL_PASSIVAS?.obter(h);if(!d)continue;
@@ -91,7 +92,7 @@ window.iniciarRecursosFicha=async function(){
     const versao=++versaoHabilidades,{data,error}=await auth.cliente.from("habilidades_personagem").select("*").eq("personagem_id",id).order("criado_em");
     if(versao!==versaoHabilidades||!lista.isConnected)return;
     if(error){lista.innerHTML='<p class="recurso-vazio">Execute database/HABILIDADES-V85-EXECUTAR.sql no Supabase.</p>';return}
-    const fragmento=document.createDocumentFragment();habilidadesCarregadas=(data||[]).map(h=>{let racial=window.RPG_UCHIHA?.normalizar(h,personagem)||h;racial=window.RPG_GHOUL_PASSIVAS?.normalizar(racial,personagem)||racial;return window.RPG_VAMPIRO?.normalizar(racial,personagem)||racial});window.RPG_UCHIHA?.registrar(habilidadesCarregadas,personagem,auth);window.RPG_VAMPIRO?.registrar(habilidadesCarregadas,personagem,auth);renderizarEfeitosCombate();
+    const fragmento=document.createDocumentFragment();habilidadesCarregadas=(data||[]).map(h=>{let racial=window.RPG_UCHIHA?.normalizar(h,personagem)||h;racial=window.RPG_GHOUL_PASSIVAS?.normalizar(racial,personagem)||racial;racial=window.RPG_VAMPIRO?.normalizar(racial,personagem)||racial;return window.RPG_KITSUNE?.normalizar(racial,personagem)||racial});window.RPG_UCHIHA?.registrar(habilidadesCarregadas,personagem,auth);window.RPG_VAMPIRO?.registrar(habilidadesCarregadas,personagem,auth);window.RPG_KITSUNE?.registrar(habilidadesCarregadas,personagem,auth);renderizarEfeitosCombate();
     if(!data.length){lista.innerHTML='<p class="recurso-vazio">Nenhuma habilidade adicionada pelo Mestre.</p>';return}
     const categorias={magia:"Magia",feitico:"Feitiço",tecnica:"Técnica"},usos={acao:"Ação",reacao:"Reação",acao_reacao:"Ação/Reação",passiva:"Passiva"},origens={comum:"Habilidade especial",racial:"Habilidade racial",copiada:"Cópia Carmesim"};
     for(const h of habilidadesCarregadas.filter(h=>!window.RPG_UCHIHA?.oculta(h,personagem)&&!window.RPG_VAMPIRO?.oculta(h,personagem))){
@@ -117,6 +118,9 @@ window.iniciarRecursosFicha=async function(){
         try{
           if(window.RPG_UCHIHA?.reconhece(h,personagem))return await window.RPG_UCHIHA.usar(h);
           if(window.RPG_VAMPIRO?.definicao(h,personagem))return await window.RPG_VAMPIRO.usar(h);
+          if(window.RPG_KITSUNE?.definicao(h,personagem))return await window.RPG_KITSUNE.usar(h);
+          if(h.origem_habilidade==='racial'&&h.raca_origem==='Kitsune')throw Error('O módulo Kitsune V110 não carregou.');
+          if(window.RPG_KITSUNE&&!window.RPG_KITSUNE.permiteComum())throw Error('Nesta forma espiritual, habilidades comuns estão bloqueadas.');
           if(h.origem_habilidade==='racial'&&h.raca_origem==='Vampiro')throw Error('O módulo Vampiro V106 não carregou. Confira os arquivos antes de usar.');
           if(h.chave_racial==="vontade-humana"){if(!window.RPG_VONTADE_HUMANA)throw new Error("Vontade Humana não carregou. Abra a ficha atualizada V92.");return await window.RPG_VONTADE_HUMANA.ativar()}
           if(h.chave_racial==="controle-kagune")return await window.RPG_RACIAL?.alternarKagune();
@@ -130,16 +134,16 @@ window.iniciarRecursosFicha=async function(){
         finally{usar.removeAttribute("aria-busy");usar.disabled=passiva;atualizarBotoesKagune();window.RPG_VONTADE_HUMANA?.renderizar();window.RPG_UCHIHA?.renderizar();window.RPG_AJUSTES_HABILIDADES_V104?.renderizar();window.RPG_VAMPIRO?.renderizar()}
       };
       window.RPG_UCHIHA?.decorar(h,el,personagem);
-      window.RPG_VAMPIRO?.decorar(h,el,personagem);
+      window.RPG_VAMPIRO?.decorar(h,el,personagem);window.RPG_KITSUNE?.decorar(h,el,personagem);
       el.querySelector(".registrar-copia-v86")?.addEventListener("click",()=>window.RPG_RACIAL?.abrirCopia());
       el.querySelector(".editar-recurso-jogador")?.addEventListener("click",()=>modalCadastro("habilidade",h));el.querySelector(".excluir-recurso-jogador")?.addEventListener("click",()=>excluirRecurso("habilidade",h));fragmento.appendChild(el)
     }
     if(versao!==versaoHabilidades||!lista.isConnected)return;lista.replaceChildren(fragmento);atualizarBotoesKagune();atualizarPassivasGhoul();window.RPG_VONTADE_HUMANA?.renderizar();window.RPG_UCHIHA?.renderizar();window.RPG_AJUSTES_HABILIDADES_V104?.filtrar();window.RPG_AJUSTES_HABILIDADES_V104?.renderizar();
-    window.RPG_VAMPIRO?.renderizar();
+    window.RPG_VAMPIRO?.renderizar();window.RPG_KITSUNE?.renderizar();
     await window.RPG_GHOUL_PASSIVAS?.conferirBanco(personagem,habilidadesCarregadas,auth);
     painelHab.classList.toggle("modo-edicao-mestre",editando&&abaAtiva==="habilidades")
   }
-  async function carregarItens(){const gradeInv=document.querySelector("#grade-inventario"),{data,error}=await auth.cliente.from("itens_personagem").select("*").eq("personagem_id",id).order("criado_em");if(error){gradeInv.innerHTML='<p class="recurso-vazio">Execute database/ficha-recursos-schema.sql no Supabase.</p>';return}gradeInv.innerHTML="";for(const item of data){const arte=window.RPG_VAMPIRO?.arteItem(item),foto=arte?.url||await urlFoto(item.foto_path),el=document.createElement("article");el.className="slot-item";el.innerHTML=`${foto?`<img src="${foto}" alt="">`:'<span class="item-vazio">◇</span>'}<h2></h2><strong></strong><p></p><button class="usar-item-v86" type="button">Usar item</button>${ehMestre?'<div class="acoes-item-jogador"><button class="editar-recurso-jogador" type="button">✎</button><button class="excluir-recurso-jogador" type="button">×</button></div>':""}`;if(arte?.classe)el.classList.add(arte.classe);if(arte?.alt&&el.querySelector("img"))el.querySelector("img").alt=arte.alt;el.querySelector("h2").textContent=item.nome;el.querySelector("strong").textContent=item.bonus||"Sem bônus";el.querySelector("p").textContent=item.descricao||"Sem descrição.";el.querySelector(".usar-item-v86").onclick=async()=>{if(window.RPG_RACIAL&&!await window.RPG_RACIAL.autorizarAcao("item"))return;if(window.RPG_VAMPIRO?.arteItem(item))return await window.RPG_VAMPIRO.usarItem(item);mostrarMensagem(`${item.nome} foi preparado para uso.`,true)};el.querySelector(".editar-recurso-jogador")?.addEventListener("click",()=>modalCadastro("item",item));el.querySelector(".excluir-recurso-jogador")?.addEventListener("click",()=>excluirRecurso("item",item));gradeInv.appendChild(el)}for(let i=(data?.length||0);i<12;i++){const vazio=document.createElement("div");vazio.className="slot-item slot-vazio";vazio.innerHTML="<span>+</span>";gradeInv.appendChild(vazio)}painelInv.classList.toggle("modo-edicao-mestre",editando&&abaAtiva==="inventario")}
+  async function carregarItens(){const gradeInv=document.querySelector("#grade-inventario"),{data,error}=await auth.cliente.from("itens_personagem").select("*").eq("personagem_id",id).order("criado_em");if(error){gradeInv.innerHTML='<p class="recurso-vazio">Execute database/ficha-recursos-schema.sql no Supabase.</p>';return}gradeInv.innerHTML="";for(const item of data){const arte=window.RPG_VAMPIRO?.arteItem(item),foto=arte?.url||await urlFoto(item.foto_path),el=document.createElement("article");el.className="slot-item";el.innerHTML=`${foto?`<img src="${foto}" alt="">`:'<span class="item-vazio">◇</span>'}<h2></h2><strong></strong><p></p><button class="usar-item-v86" type="button">Usar item</button>${ehMestre?'<div class="acoes-item-jogador"><button class="editar-recurso-jogador" type="button">✎</button><button class="excluir-recurso-jogador" type="button">×</button></div>':""}`;if(arte?.classe)el.classList.add(arte.classe);if(arte?.alt&&el.querySelector("img"))el.querySelector("img").alt=arte.alt;el.querySelector("h2").textContent=item.nome;el.querySelector("strong").textContent=item.bonus||"Sem bônus";el.querySelector("p").textContent=item.descricao||"Sem descrição.";el.querySelector(".usar-item-v86").onclick=async()=>{if(window.RPG_KITSUNE&&!window.RPG_KITSUNE.permiteComum()){mostrarMensagem("Nesta forma espiritual não pode usar itens.");return}if(window.RPG_RACIAL&&!await window.RPG_RACIAL.autorizarAcao("item"))return;if(window.RPG_VAMPIRO?.arteItem(item))return await window.RPG_VAMPIRO.usarItem(item);mostrarMensagem(`${item.nome} foi preparado para uso.`,true)};el.querySelector(".editar-recurso-jogador")?.addEventListener("click",()=>modalCadastro("item",item));el.querySelector(".excluir-recurso-jogador")?.addEventListener("click",()=>excluirRecurso("item",item));gradeInv.appendChild(el)}for(let i=(data?.length||0);i<12;i++){const vazio=document.createElement("div");vazio.className="slot-item slot-vazio";vazio.innerHTML="<span>+</span>";gradeInv.appendChild(vazio)}painelInv.classList.toggle("modo-edicao-mestre",editando&&abaAtiva==="inventario")}
   function mostrarMensagem(t,s=false){const el=document.querySelector("#mensagem");if(el){el.textContent=t;el.classList.toggle("sucesso",s)}}
   async function excluirRecurso(tipo,item){if(!confirm(`Apagar ${item.nome}?`))return;const tabela=tipo==="habilidade"?"habilidades_personagem":"itens_personagem",{error}=await auth.cliente.from(tabela).delete().eq("id",item.id);if(error)return mostrarMensagem(error.message);tipo==="habilidade"?await carregarHabilidades():await carregarItens();mostrarMensagem(`${tipo==="habilidade"?"Habilidade":"Item"} apagado.`,true)}
   async function modalCadastro(tipo,item=null){
@@ -155,7 +159,7 @@ window.iniciarRecursosFicha=async function(){
     dialog.addEventListener("close",()=>dialog.remove(),{once:true});dialog.showModal()
   }
 
-  function campoNumero(valor,nome){const x=document.createElement("input");x.type="number";x.className="campo-direto-jogador";x.dataset.field=nome;x.value=Number(valor)||0;return x}
+  function campoNumero(valor,nome){const x=document.createElement("input");x.type="number";x.className="campo-direto-jogador";x.dataset.field=nome;x.value=Number(valor)||0;if(nome==='vida_max'&&rpg==='abismo'){x.readOnly=true;x.title='Calculada por 15 + 5 × Resistência total. Não concede cura.'}return x}
   function encerrarEdicaoLocal(){
     editando=false;document.body.classList.remove("edicao-direta-mestre");document.querySelector("#editar-personagem")?.classList.remove("ativo");
     document.querySelectorAll(".painel-recurso-ficha").forEach(p=>{p.classList.remove("modo-edicao-mestre");p.querySelector(".barra-edicao-jogador")?.remove()});
@@ -225,6 +229,7 @@ window.iniciarRecursosFicha=async function(){
   window.addEventListener("rpg:item-adicionado",e=>{if(e.detail?.personagem_id===id)carregarItens()});
   window.addEventListener("rpg:vontade-humana-atualizada",()=>{renderizarEfeitosCombate();atualizarPassivasGhoul();window.RPG_VONTADE_HUMANA?.renderizar()});
   window.addEventListener("rpg:uchiha-atualizada",e=>{if(e.detail?.personagem_id===id)renderizarEfeitosCombate()});
+  window.addEventListener('rpg:kitsune-atualizada',e=>{if(e.detail?.personagem_id===id)renderizarEfeitosCombate()});
   window.addEventListener('rpg:vampiro-atualizado',e=>{if(e.detail?.personagem_id===id)renderizarEfeitosCombate()});
   window.addEventListener("rpg:ficha-atualizada",e=>{
     const atualizada=e.detail;if(atualizada?.id!==id)return;
