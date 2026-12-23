@@ -20,7 +20,7 @@
   "caudas": 0,
   "duracao": "Até acumular 100",
   "recarga": "Reserva de Manifestação",
-  "descricao": "Como Espírito Menor, acumule 100 de Energia na Reserva de Manifestação. Aliados escolhem quanto cedem. Contra inimigo, dispute Aptidão Mágica contra Vontade; vencendo, absorve 1d10. O Mestre confirma a disputa. Ao completar a reserva, retorna com uma cauda, 20% da Vida máxima e 0 de Energia Mágica."
+  "descricao": "Como Espírito Menor, acumule 100 na Reserva de Manifestação. O jogador só ativa no próprio turno de confronto: escolha um aliado para solicitar doação consentida, ou um inimigo para disputar Aptidão Mágica contra Vontade. Vencendo, absorve 1d10, limitado à mana do alvo e à reserva restante. Após a resposta, o turno passa. O Mestre pode escolher alvo e quantidade diretamente. Ao completar a reserva, retorna com uma cauda, 20% da Vida máxima e 0 de Energia Mágica."
  },
  "raposa-espiritual": {
   "chave": "raposa-espiritual",
@@ -31,7 +31,7 @@
   "caudas": 0,
   "duracao": "Até encerrar a forma",
   "recarga": "Uma cauda por rodada",
-  "descricao": "Assume uma pequena raposa espiritual semitransparente para recuperar uma cauda por rodada. Não pode mover-se, atacar, defender ou usar outras habilidades nesta forma e recebe dano dobrado. Caudas feridas só se recuperam nesta forma durante um descanso completo."
+  "descricao": "Assume Raposa Espiritual para recuperar uma cauda por rodada. Em confronto, ativar passa seu turno imediatamente. Na próxima vez, escolha desativar e jogar ou continuar recuperando e passar. Não pode mover-se, atacar, defender ou usar outras habilidades nesta forma e recebe dano dobrado. Caudas feridas só se recuperam nesta forma durante descanso completo."
  },
  "extincao-caudas": {
   "chave": "extincao-caudas",
