@@ -67,6 +67,7 @@
   "descricao": "Um único ataque dirigido a uma cauda que retire pelo menos 30% da Vida máxima a deixa ferida: ela não pode ser sacrificada nem alimentar habilidades. Recupera-se assumindo Raposa Espiritual durante descanso completo. O Mestre marca a lesão e confirma o descanso."
  },
  "raposas-flamejantes": {
+  "max": 1,
   "chave": "raposas-flamejantes",
   "nome": "Raposas Flamejantes",
   "min": 0,
@@ -78,6 +79,7 @@
   "descricao": "Sacrifica uma cauda para manifestar uma raposa de chamas que explode ao tocar o inimigo, causando 2d4 + Aptidão Mágica. Alvo, acerto e aplicação do dano são conduzidos pelo Mestre."
  },
  "hiraishin": {
+  "max": 1,
   "chave": "hiraishin",
   "nome": "Hiraishin",
   "min": 0,
@@ -90,6 +92,7 @@
   "rodadas": 4
  },
  "raposa-traicoeira": {
+  "max": 1,
   "chave": "raposa-traicoeira",
   "nome": "Raposa Traiçoeira",
   "min": 1,
@@ -101,6 +104,7 @@
   "descricao": "Sacrifica uma cauda para criar uma ilusão que afeta visão e audição do inimigo. Alvo, resistência e duração são conduzidos pelo Mestre."
  },
  "protecao-raposa": {
+  "max": 1,
   "chave": "protecao-raposa",
   "nome": "Proteção da Raposa",
   "min": 1,

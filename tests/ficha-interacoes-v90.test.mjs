@@ -28,6 +28,15 @@ test('V110 Kitsune nas fichas completas: arte, custo e estado sem reload nas dua
   await until(()=>!f.d.querySelector('.kitsune-dialog-v110'));assert.equal(f.row.estado_racial.kitsune.caudas,3);assert.equal(f.d.querySelector('#painel-habilidades').hidden,false);assert.equal(note.value,'Texto não salvo preservado');assert.equal(f.reloads,0);assert.deepEqual(f.errors,[]);
  }finally{await f.close()}}
 });
+test('V112 Kitsune evoluída: fichas de jogador e Mestre filtram até linhas antigas do banco',async()=>{
+ for(const role of ['jogador','mestre']){const f=await fixture(role,'Kitsune',3);try{
+  await until(()=>f.w.RPG_KITSUNE?.estado?.pronto);f.d.querySelector('[data-aba="habilidades"]').click();
+  assert.equal(f.d.querySelectorAll('[data-origem="racial"]').length,11);
+  for(const key of ['hiraishin','raposas-flamejantes','raposa-traicoeira','protecao-raposa'])assert.equal(f.d.querySelector('[data-chave-racial="'+key+'"]'),null);
+  for(const key of ['hiraishin-iryo','tempestade-flamejante','mundo-mentira','blindagem-nove-caudas'])assert.match(f.d.querySelector('[data-chave-racial="'+key+'"] img').src,new RegExp(key+'-v110.webp'));
+  assert.match(f.d.querySelector('#lista-habilidades').textContent,/Barreira/);assert.equal(f.d.querySelector('[data-mestre]').hidden,role!=='mestre');assert.equal(f.reloads,0);assert.deepEqual(f.errors,[]);
+ }finally{await f.close()}}
+});
 test('V110 Mestre: Vida máxima derivada fica somente leitura no editor',async()=>{const f=await fixture('mestre','Ghoul',1);try{assert.match(f.d.querySelector('.resistencia-vida-v110').textContent,/15 \+ \(5 ×/);f.d.querySelector('#editar-personagem').click();assert.equal(f.d.querySelector('[data-field="vida_max"]').readOnly,true)}finally{await f.close()}});
 
 test('V109 inventário integrado: corações antigos e novos usam a arte exclusiva nas duas fichas',async()=>{
