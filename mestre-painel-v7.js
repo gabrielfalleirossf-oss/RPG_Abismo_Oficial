@@ -5,11 +5,21 @@ window.iniciarPainelMestreV7=async function(){
   const estilo=document.createElement("link");estilo.rel="stylesheet";estilo.href="../../../mestre-painel-v7.css?v=95";document.head.appendChild(estilo);const estiloConfronto=document.createElement("link");estiloConfronto.rel="stylesheet";estiloConfronto.href="../../../confronto-v9.css?v=36";document.head.appendChild(estiloConfronto);
   const main=document.querySelector(".pagina-mestre"),grade=document.querySelector("#grade-mestre"),cabecalho=document.querySelector(".mestre-cabecalho");
   const nav=document.createElement("nav");nav.className="painel-mestre-abas";nav.setAttribute("aria-label","Área da campanha");
-  for(const [chave,nome] of [["jogadores","Fichas dos jogadores"],["escudo","Escudo do Mestre"],["npcs","NPCs/Monstros"],...(mensagensEmGuia?[["mensagens","Mensagens"]]:[])]){
+  for(const [chave,nome] of [["jogadores","Fichas dos jogadores"],["escudo","Escudo do Mestre"],["npcs","NPCs/Monstros"],...(mensagensEmGuia?[["mensagens","Mensagens"],["sessoes","Sessões"]]:[])]){
     const b=document.createElement("button");b.type="button";b.dataset.painel=chave;b.textContent=nome;nav.appendChild(b);
     if(chave==="mensagens"){const badge=document.createElement("span");badge.className="badge-mensagens-v95";badge.hidden=true;badge.setAttribute("aria-hidden","true");b.appendChild(badge);b.setAttribute("aria-controls","painel-mensagens-v95")}
   }
   cabecalho.after(nav);
+  const painelSessoes=mensagensEmGuia?document.createElement('section'):null;
+  if(painelSessoes){
+    painelSessoes.id='painel-sessoes-v120';painelSessoes.className='sessoes-v120';painelSessoes.hidden=true;painelSessoes.setAttribute('aria-label','Sessões da campanha');
+    painelSessoes.innerHTML='<p role="status">Carregando o arquivo de sessões…</p>';main.append(painelSessoes);
+    nav.querySelector('[data-painel="sessoes"]').setAttribute('aria-controls',painelSessoes.id);
+    const css=document.createElement('link');css.rel='stylesheet';css.href='../../../sessoes-mestre-v120.css?v=120';document.head.append(css);
+    const script=document.createElement('script');script.src='../../../sessoes-mestre-v120.js?v=120';
+    script.onload=()=>window.iniciarSessoesMestreV120?.({auth,campanha,painel:painelSessoes});
+    script.onerror=()=>{painelSessoes.textContent='Não foi possível carregar as sessões. Confira sessoes-mestre-v120.js e atualize a página.';};document.head.append(script);
+  }
   const escudo=document.createElement("section");escudo.className="escudo-campanha";escudo.hidden=true;
   escudo.innerHTML='<aside class="historico-mestre"><header><h2>Histórico de dados</h2><small>Rolagens de jogadores, NPCs e monstros</small></header><div id="historico-dados" aria-live="polite"></div><button id="mais-historico" type="button">Carregar anteriores</button></aside><section><section class="confrontos-escudo"><header class="escudo-resumo-topo"><div><small>Tempo real</small><h2>Confrontos ativos</h2></div></header><div id="confrontos-ativos" class="lista-confrontos-ativos"></div></section><header class="escudo-resumo-topo"><h2>Jogadores da campanha</h2><div class="acoes-escudo-topo"><button id="restaurar-todos" type="button">♥ Restaurar jogadores</button><button id="limpar-historico" type="button">🗑 Limpar histórico</button><button id="testar-animacao" type="button">▶ Ver animação</button><button id="atualizar-escudo" type="button">↻ Atualizar</button></div></header><div id="resumos-campanha" class="resumos-campanha"></div></section>';
   main.appendChild(escudo);
@@ -39,7 +49,7 @@ window.iniciarPainelMestreV7=async function(){
     if(!npc){const {data:nome}=await auth.cliente.rpc("nome_jogador_da_ficha",{ficha_id:p.id});info.appendChild(texto("p",nome||"Jogador"))}
     header.appendChild(info);card.appendChild(header);
     const attrs=document.createElement("div");attrs.className="resumo-atributos";atributos.forEach(([campo,label])=>{const cel=document.createElement("div");cel.append(texto("small",label),texto("strong",p[campo]??0));attrs.appendChild(cel)});card.appendChild(attrs);
-    card.append(barra("Vida",p.vida_atual??15,p.vida_max??15,"vida"),barra("Energia Mágica",p.energia_atual??0,p.energia_max??0,"energia"),barra("Sanidade",p.sanidade_atual??100,p.sanidade_max??100,"sanidade"));
+    card.append(barra("Vida",p.vida_atual??15,p.vida_max??15,"vida"),barra("Energia Mágica",p.energia_atual??0,p.energia_max??0,"energia"));if(rpg==='abismo')card.append(barra("Sanidade",p.sanidade_atual??100,p.sanidade_max??100,"sanidade"));
     card.appendChild(texto("p","Defesa "+(p.defesa??10),"resumo-defesa"));
     if(npc){
       const acoes=document.createElement("div");acoes.className="acoes-cartao-npc";const b=texto("a","Abrir ficha →");b.href="../npc/ficha/index.html?campanha="+encodeURIComponent(campanha)+"&id="+p.id;
@@ -131,8 +141,10 @@ window.iniciarPainelMestreV7=async function(){
     tab=b.dataset.painel;nav.querySelectorAll("button").forEach(el=>{el.classList.toggle("ativa",el===b);el.setAttribute("aria-pressed",String(el===b))});
     grade.hidden=tab!=="jogadores";escudo.hidden=tab!=="escudo";npcs.hidden=tab!=="npcs";
     if(painelMensagens)painelMensagens.hidden=tab!=="mensagens";
+    if(painelSessoes)painelSessoes.hidden=tab!=="sessoes";
     cabecalho.querySelector("h1").textContent=tab==="jogadores"?"Fichas dos jogadores":tab==="escudo"?"Escudo do Mestre":tab==="mensagens"?"Mensagens da campanha":"NPCs/Monstros";
     cabecalho.querySelector("p").textContent=tab==="jogadores"?"Selecione um personagem para abrir a ficha completa.":tab==="escudo"?"Visão da campanha · atualização em tempo real.":tab==="mensagens"?"Recados e conversas da campanha · atualização em tempo real.":"Crie e edite suas criaturas e personagens livremente.";
+    if(tab==='sessoes'){cabecalho.querySelector('h1').textContent='Sessões';cabecalho.querySelector('p').textContent='Planejamento e memória da campanha · arquivo privado do Mestre.';}
     main.dataset.abaMestre=tab;
     document.dispatchEvent(new CustomEvent("rpg:aba-mestre-alterada",{detail:{rpg,campanha,aba:tab}}));
     if(tab==="escudo")await atualizar();if(tab==="npcs")await carregarNpcs();

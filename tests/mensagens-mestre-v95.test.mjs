@@ -68,7 +68,7 @@ async function fixture({rows=[],saved=null,campanha='Testes',uid='master',rpg='a
 
 for(const panelFirst of [false,true])test(`V95: tab mounts independently of startup order (${panelFirst})`,async()=>{
  const f=await fixture({panelFirst});try{
-  assert.deepEqual([...f.d.querySelectorAll('.painel-mestre-abas button')].map(b=>b.dataset.painel),['jogadores','escudo','npcs','mensagens']);
+  assert.deepEqual([...f.d.querySelectorAll('.painel-mestre-abas button')].map(b=>b.dataset.painel),['jogadores','escudo','npcs','mensagens','sessoes']);
   assert.equal(f.d.querySelectorAll('.central-mensagens-v61').length,1);
   assert.equal(f.d.querySelector('.escudo-campanha .central-mensagens-v61'),null);
   assert.equal(f.d.querySelector('.escudo-campanha').classList.contains('com-mensagens-v61'),false);
@@ -78,6 +78,8 @@ for(const panelFirst of [false,true])test(`V95: tab mounts independently of star
   await f.open('escudo');assert.equal(f.d.querySelectorAll('#resumos-campanha .resumo-jogador').length,8);
   await f.open('mensagens');assert.equal(f.d.querySelector('.escudo-campanha').hidden,true);assert.equal(f.d.querySelector('#grade-mestre').hidden,true);assert.equal(f.d.querySelector('.painel-npcs').hidden,true);
   assert.equal(f.d.querySelector('#painel-mensagens-v95').hidden,false);assert.equal(f.d.querySelector('.mestre-cabecalho h1').textContent,'Mensagens da campanha');
+  await f.open('sessoes');assert.equal(f.d.querySelector('#painel-sessoes-v120').hidden,false);assert.equal(f.d.querySelector('#painel-mensagens-v95').hidden,true);assert.equal(f.d.querySelector('.mestre-cabecalho h1').textContent,'Sessões');assert.ok(f.d.querySelector('#painel-sessoes-v120 [data-nova]'));
+  await f.open('mensagens');assert.equal(f.d.querySelector('#painel-sessoes-v120').hidden,true);
   assert.deepEqual(f.errors,[]);assert.equal(f.reloads,0);
  }finally{await f.close()}
 });
@@ -208,6 +210,6 @@ test('V95: desktop four-column and responsive rules scoped to mini player sheets
  for(const width of [1199,900,560])assert.ok(css.includes(`@media(max-width:${width}px)`));
  assert.match(css,/#resumos-campanha\{grid-template-columns:repeat\(3/);assert.match(css,/#resumos-campanha\{grid-template-columns:repeat\(2/);assert.match(css,/#resumos-campanha\{grid-template-columns:minmax\(0,1fr\)/);
  assert.ok(!css.includes('#grade-npcs{grid-template-columns:repeat(4'));
- const html=fs.readFileSync(path.join(ROOT,'rpg/mestre/personagens/index.html'),'utf8');assert.ok(html.includes('mestre.js?v=95'));assert.ok(html.includes('interface-global-v61.js?v=103'));
- assert.match(fs.readFileSync(path.join(ROOT,'mestre.js'),'utf8'),/mestre-painel-v7.js\?v=95/);
+ const html=fs.readFileSync(path.join(ROOT,'rpg/mestre/personagens/index.html'),'utf8');assert.ok(html.includes('mestre.js?v=120'));assert.ok(html.includes('interface-global-v61.js?v=120'));
+ assert.match(fs.readFileSync(path.join(ROOT,'mestre.js'),'utf8'),/mestre-painel-v7.js\?v=120/);
 });

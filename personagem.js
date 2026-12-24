@@ -4,7 +4,7 @@ const rpg = document.body.dataset.rpg;
 const pagina = document.body.dataset.pagina;
 let auth, personagemCriadoId, personagemSelecionadoId;
 
-const ORIGENS = {
+const ORIGENS = rpg==="abismo" ? {
   Nerd:{imagem:"../../../assets/origens/nerd.png?v=23",descricao:"Um jovem extremamente focado nos estudos. Sua busca incansável por conhecimento cobrou um preço: alimentação ruim, nenhuma atividade física e um corpo pouco saudável.",pericias:{Medicina:2,"Sobrevivência":1,"Percepção":3,"Investigação":1},atributos:{presenca:3,apt_magica:2,forca:-2,agilidade:-2,resistencia:-2}},
   Lutador:{imagem:"../../../assets/origens/lutador.png?v=23",descricao:"Desde cedo encontrou sua paixão nas artes marciais e fez do treino uma obsessão. Seu corpo tornou-se uma arma letal e um escudo impenetrável, mas seu crescente ceticismo o fez acreditar que tudo pode ser resolvido com os punhos.",pericias:{Esquiva:2,HtH:3,Bloqueio:2},atributos:{agilidade:2,forca:1,apt_magica:-4}},
   Bodybuilder:{imagem:"../../../assets/origens/bodybuilder.png?v=23",descricao:"Encontrou na academia sua própria forma de superação. Treina de maneira obstinada, transformando o corpo enquanto ignora dores e articulações sobrecarregadas. Não acredita no sobrenatural: acredita apenas em si mesmo.",pericias:{Bloqueio:3,Vontade:3,Iniciativa:1},atributos:{forca:3,resistencia:2,agilidade:-2,apt_magica:-3}},
@@ -15,7 +15,7 @@ const ORIGENS = {
   "Funcionário da escola":{imagem:"../../../assets/origens/funcionario-escola.webp?v=67",descricao:"Conhecia os corredores da escola melhor do que muitos conheciam a própria casa. Acostumado a resolver problemas, carregar materiais e lidar diariamente com alunos e professores, tornou-se alguém resistente e prático, ainda que jamais tenha dado atenção ao inexplicável.",pericias:{"Percepção":3,"Sobrevivência":2,Bloqueio:2},atributos:{resistencia:2,forca:2,presenca:1,agilidade:-2,apt_magica:-3}},
   "Ex-militar":{imagem:"../../../assets/origens/ex-militar.webp?v=67",descricao:"Mesmo depois de abandonar o serviço, jamais conseguiu esquecer os anos de treinamento e disciplina. Seu corpo ainda responde ao perigo antes mesmo que sua mente compreenda a situação, mas as experiências do passado o tornaram rígido, desconfiado e distante.",pericias:{Pontaria:3,Bloqueio:2,Iniciativa:2},atributos:{resistencia:2,forca:2,agilidade:1,apt_magica:-3,presenca:-2}},
   Angatubense:{imagem:"../../../assets/origens/angatubense.webp?v=67",descricao:"Anos e anos vivendo em uma cidade esquecida pela tecnologia e completamente perdida no tempo fortaleceram seus instintos a um nível quase sobrenatural. Entretanto, por sua cidade natal ter sido ignorada durante séculos, seu conhecimento é raso e quase superficial — sequer sabe que o Canva tem multiplayer. Mas, ao trabalhar com seus sentidos aguçados, tudo pode acontecer.",pericias:{"Sobrevivência":3,"Percepção":3,Pontaria:3},atributos:{apt_magica:3,resistencia:2,forca:-1,presenca:-2}}
-};
+} : {};
 window.RPG_ORIGENS=ORIGENS;
 function dadosOrigem(nome){return ORIGENS[nome]||{pericias:{},atributos:{}}}
 function bonusRacial(valores){return window.RPG_bonusRacial?window.RPG_bonusRacial(valores):{atributos:{},pericias:{},recursos:{}}}
@@ -48,7 +48,7 @@ async function iniciarCriacao(){
   document.querySelector("#campanha-atual").textContent=campanha;
   const form=document.querySelector("#form-personagem"),arquivo=document.querySelector("#foto"),preview=document.querySelector("#preview"),upload=document.querySelector(".upload"),irFicha=document.querySelector("#ir-ficha");let origemSelecionada="";
   const origemArea=document.createElement("section");origemArea.className="selecao-origem campo largo";origemArea.innerHTML='<header><label>Origem do personagem</label><p>Escolha uma origem para conhecer sua história e seus modificadores.</p></header><div class="grade-origens"></div>';
-  form.querySelector(".campos").insertBefore(origemArea,form.querySelector(".campo.historia"));
+  if(rpg==="abismo")form.querySelector(".campos").insertBefore(origemArea,form.querySelector(".campo.historia"));
   const nomesAtributos={agilidade:"Agilidade",forca:"Força",apt_magica:"Aptidão Mágica",presenca:"Presença",resistencia:"Resistência"};
   const listaBonus=(objeto,nomes={})=>Object.entries(objeto).map(([nome,valor])=>`<li class="${valor<0?'negativo':'positivo'}"><b>${valor>0?'+':''}${valor}</b> ${nomes[nome]||nome}</li>`).join("");
   const atualizarResumo=()=>{const caixa=origemArea.querySelector(".grade-origens"),o=ORIGENS[origemSelecionada];caixa.innerHTML=o?`<article class="origem-escolhida-criacao"><img src="${o.imagem}" alt=""><div><small>Origem escolhida</small><strong>${origemSelecionada}</strong><span>${o.descricao}</span></div><button type="button" class="botao alterar-origem-criacao">Alterar origem</button></article>`:'<button type="button" class="botao principal abrir-origens-criacao">Escolher origem</button>';caixa.querySelector("button").onclick=abrirSeletor};
@@ -60,16 +60,16 @@ async function iniciarCriacao(){
     const voltar=()=>{candidata="";detalhe.hidden=true;galeria.hidden=false;dialog.querySelector(".origens-criacao-conteudo>header").hidden=false};
     dialog.querySelector(".voltar-origens-criacao").onclick=voltar;dialog.querySelector(".confirmar-origem-criacao").onclick=()=>{if(!ORIGENS[candidata])return;origemSelecionada=candidata;atualizarResumo();dialog.close()};dialog.querySelector(".fechar-origens-criacao").onclick=()=>dialog.close();dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close()});dialog.addEventListener("close",()=>{dialog.remove();origemArea.querySelector("button")?.focus()},{once:true});dialog.showModal();
   }
-  atualizarResumo();
+  if(rpg==="abismo")atualizarResumo();
   arquivo.addEventListener("change",()=>{const f=arquivo.files[0];if(!f)return;if(f.size>5*1024*1024){mensagem("A imagem precisa ter no máximo 5 MB.");arquivo.value="";return}preview.src=URL.createObjectURL(f);upload.classList.add("tem-foto")});
   document.querySelectorAll("textarea[maxlength]").forEach(el=>{const out=el.parentElement.querySelector(".contador");const atualizar=()=>out.textContent=`${el.value.length}/${el.maxLength}`;el.addEventListener("input",atualizar);atualizar()});
   form.addEventListener("submit",async e=>{
     e.preventDefault();mensagem("");const salvar=document.querySelector("#criar-personagem");salvar.disabled=true;salvar.textContent="Criando...";
     try{
-      if(!origemSelecionada)throw Error("Escolha uma origem para o personagem.");
+      if(rpg==="abismo"&&!origemSelecionada)throw Error("Escolha uma origem para o personagem.");
       const id=crypto.randomUUID();let fotoPath=null;const foto=arquivo.files[0];
       if(foto){const ext=(foto.name.split(".").pop()||"jpg").toLowerCase();fotoPath=`${auth.usuario.id}/${rpg}/${campanha}/${id}.${ext}`;const {error}=await auth.cliente.storage.from("personagens").upload(fotoPath,foto,{upsert:false});if(error)throw error}
-      const registro={id,usuario_id:auth.usuario.id,rpg,campanha,origem:origemSelecionada,nome:form.nome.value.trim(),historia:form.historia.value.trim(),personalidade:form.personalidade.value.trim(),objetivos:form.objetivos.value.trim(),anotacoes:form.anotacoes.value.trim(),foto_path:fotoPath};
+      const registro={id,usuario_id:auth.usuario.id,rpg,campanha,origem:rpg==="abismo"?origemSelecionada:null,nome:form.nome.value.trim(),historia:form.historia.value.trim(),personalidade:form.personalidade.value.trim(),objetivos:form.objetivos.value.trim(),anotacoes:form.anotacoes.value.trim(),foto_path:fotoPath};
       const {error}=await auth.cliente.from("personagens").insert(registro);if(error)throw error;
       personagemCriadoId=id;irFicha.disabled=false;mensagem("Personagem criado com sucesso!",true);salvar.textContent="Personagem criado";
     }catch(err){mensagem(err.message||"Não foi possível criar o personagem.");salvar.disabled=false;salvar.textContent="Criar personagem"}
@@ -182,5 +182,5 @@ function rolarDados(quantidade=1,modificador=0,prefixo=""){
   saida.textContent=`${prefixo}${detalhe} = ${total}`;saida.classList.remove("animando");void saida.offsetWidth;saida.classList.add("animando");
 }
 
-async function carregarRecursosDaFicha(){const estilo=document.createElement("link");estilo.rel="stylesheet";estilo.href="../../../ficha-recursos.css?v=90";document.head.appendChild(estilo);await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="../../../ficha-recursos.js?v=119";script.onload=resolve;script.onerror=reject;document.head.appendChild(script)});await window.iniciarRecursosFicha()}
+async function carregarRecursosDaFicha(){const estilo=document.createElement("link");estilo.rel="stylesheet";estilo.href="../../../ficha-recursos.css?v=90";document.head.appendChild(estilo);await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="../../../ficha-recursos.js?v=120";script.onload=resolve;script.onerror=reject;document.head.appendChild(script)});await window.iniciarRecursosFicha()}
 document.addEventListener("DOMContentLoaded",async()=>{auth=await obterAuth();document.querySelector(".pagina").hidden=false;if(pagina==="criar")await iniciarCriacao();if(pagina==="selecionar")await iniciarSelecao();if(pagina==="ficha"){await iniciarFicha();await carregarRecursosDaFicha()}});

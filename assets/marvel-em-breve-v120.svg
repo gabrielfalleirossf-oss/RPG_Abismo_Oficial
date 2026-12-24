@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" role="img" aria-labelledby="titulo descricao">
+ <title id="titulo">Marvel RPG — Em breve</title><desc id="descricao">Cartão escuro com uma moldura vermelha e o aviso Em breve.</desc>
+ <defs><radialGradient id="f"><stop stop-color="#3c1520"/><stop offset="1" stop-color="#080c13"/></radialGradient></defs>
+ <rect x="4" y="4" width="712" height="412" rx="18" fill="url(#f)" stroke="#9b3449" stroke-width="2"/>
+ <path d="M28 90V28h90M602 28h90v62M28 330v62h90M602 392h90v-62" fill="none" stroke="#df6e82" stroke-width="2"/>
+ <text x="360" y="125" fill="#c3a5ad" font-family="Arial,sans-serif" font-size="22" text-anchor="middle" letter-spacing="8">MARVEL RPG</text>
+ <path d="M260 160h200" stroke="#9b3449"/>
+ <text x="360" y="241" fill="#fff3f3" font-family="Georgia,serif" font-weight="bold" font-size="69" text-anchor="middle" letter-spacing="3">EM BREVE</text>
+ <text x="360" y="298" fill="#b899a2" font-family="Arial,sans-serif" font-size="17" text-anchor="middle" letter-spacing="2">UM NOVO UNIVERSO EM PREPARAÇÃO</text>
+</svg>

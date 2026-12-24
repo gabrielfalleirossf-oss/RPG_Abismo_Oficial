@@ -10,5 +10,5 @@ test('V103: compêndio separa Fome dos bônus da forma base',()=>{
 });
 test('V103: livro e fichas carregam arquivos corrigidos sem cache antigo',()=>{
  const s=fs.readFileSync(path.join(ROOT,'interface-global-v61.js'),'utf8');assert.ok(s.includes('documentos/racas_abismo.pdf?v=103'));
- for(const file of ['rpg/jogadores/ficha/index.html','rpg/mestre/ficha/index.html']){const h=fs.readFileSync(path.join(ROOT,file),'utf8');assert.ok(h.includes('interface-global-v61.js?v=103'));assert.ok(h.includes('ghoul-passivas-v93.js?v=104'));assert.ok(h.includes('ghoul-passivas-v93.css?v=103'));}
+ for(const file of ['rpg/jogadores/ficha/index.html','rpg/mestre/ficha/index.html']){const h=fs.readFileSync(path.join(ROOT,file),'utf8');assert.ok(h.includes('interface-global-v61.js?v=120'));assert.ok(h.includes('ghoul-passivas-v93.js?v=104'));assert.ok(h.includes('ghoul-passivas-v93.css?v=103'));}
 });

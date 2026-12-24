@@ -1,0 +1,42 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+import {Window} from 'happy-dom';
+const root=new URL('../',import.meta.url),source=fs.readFileSync(new URL('sessoes-mestre-v120.js',root),'utf8');
+const pause=()=>new Promise(r=>setTimeout(r,2));async function until(fn){for(let i=0;i<200;i++){if(fn())return;await pause()}throw Error('Timeout da aba Sessões')}
+const sample=(id='s1',extra={})=>({id,campanha:'Principal',numero:1,titulo:'O portão norte',prevista_em:'2026-12-24',planejamento:'A cidade espera.',relato:'',status:'planejada',versao:1,...extra});
+async function fixture({rpg='abismo',perfil='mestre',rows=[sample()],logs=[],failure=null}={}){
+ const w=new Window({url:'https://test.invalid/rpg/mestre/personagens/index.html?campanha=Principal',settings:{disableJavaScriptFileLoading:true,disableCSSFileLoading:true}}),d=w.document;d.body.dataset.rpg=rpg;d.body.innerHTML='<section id="sessoes"></section>';
+ const painel=d.querySelector('#sessoes'),requests=[],rpc=[],errors=[];let sessions=structuredClone(rows),events=structuredClone(logs),fail=failure;
+ w.confirm=()=>true;w.addEventListener('error',e=>{errors.push(e.error?.message||e.message);e.preventDefault()});
+ const cliente={from(table){const filters=[],query={};let asc=false,sort='numero',n=40,single=false;
+  query.select=()=>query;query.eq=(k,v)=>{filters.push(x=>x[k]===v);return query};query.lt=(k,v)=>{filters.push(x=>x[k]<v);return query};query.order=(k,opt)=>{sort=k;asc=opt?.ascending;return query};query.limit=v=>{n=v;return query};query.single=()=>{single=true;return query};
+  query.then=async resolve=>{requests.push(table);if(fail==='read'){fail=null;return resolve({error:{message:'Sem conexão'}})}const data=structuredClone((table==='sessoes_abismo_v120'?sessions:events).filter(x=>filters.every(f=>f(x))).sort((a,b)=>(a[sort]>b[sort]?1:-1)*(asc?1:-1)).slice(0,n));resolve({data:single?data[0]:data,error:null})};return query;},
+  async rpc(name,args){rpc.push({name,args});await pause();if(fail==='rpc'){fail=null;return{error:{message:'Sessão mudou em outra aba'}}}let s=sessions.find(s=>s.id===args.sessao_alvo);
+   if(name==='salvar_sessao_v120'){if(!s){s=sample('s'+(sessions.length+1),{numero:sessions.length+1});sessions.push(s)}Object.assign(s,{titulo:args.titulo_novo,planejamento:args.plano,relato:args.resumo,prevista_em:args.data_prevista,versao:s.versao+1});}
+   if(name==='gerir_sessao_v120'){Object.assign(s,{status:args.acao==='iniciar'?'ativa':'encerrada',versao:s.versao+1,iniciada_em:'2026-12-24T14:00:00Z'});}
+   if(name==='anotar_sessao_v120')events.unshift({id:events.length+1,sessao_id:args.sessao_alvo,tipo:'anotacao',descricao:args.anotacao,criado_em:'2026-12-24T14:00:00Z'});
+   return{data:structuredClone(s),error:null};}};
+ w.eval(source);w.iniciarSessoesMestreV120({auth:{perfil,cliente},campanha:'Principal',painel});await pause();
+ const Q=s=>painel.querySelector(s),open=async(id='s1')=>{Q(`[data-sessao="${id}"]`).click();await until(()=>Q('[data-titulo]').textContent===sessions.find(s=>s.id===id).titulo);await pause();};
+ return{w,d,painel,Q,open,rpc,requests,errors,get sessions(){return sessions},fail(v){fail=v},close:()=>w.happyDOM.close()};
+}
+test('V120: lista, planejamento e data da campanha; abrir não executa mutações',async()=>{
+ const f=await fixture({rows:[sample(),sample('s2',{campanha:'Testes',numero:2})]});try{await f.open();assert.equal(f.Q('[data-numero]').textContent,'Sessão 1');assert.equal(f.Q('[name="planejamento"]').value,'A cidade espera.');assert.equal(f.Q('[data-eventos]').textContent,'Nenhum evento registrado neste filtro.');assert.equal(f.Q('[data-lista]').children.length,1);assert.equal(f.rpc.length,0);assert.deepEqual(f.errors,[]);}finally{await f.close()}
+});
+test('V120: criar, salvar, iniciar e encerrar sem recarregar ou duplicar envios',async()=>{
+ const f=await fixture({rows:[]});try{f.Q('[data-nova]').click();const form=f.Q('[data-editor]');form.elements.titulo.value='A floresta';form.elements.planejamento.value='Investigar';form.dispatchEvent(new f.w.Event('submit',{cancelable:true}));form.dispatchEvent(new f.w.Event('submit',{cancelable:true}));await until(()=>f.Q('.sessoes-status-v120').textContent==='Sessão salva.');assert.equal(f.rpc.length,1);assert.equal(f.sessions[0].titulo,'A floresta');f.Q('[data-iniciar]').click();await until(()=>f.Q('[data-estado]').textContent==='Em andamento');await until(()=>!f.Q('[data-encerrar]').disabled);f.Q('[data-encerrar]').click();await until(()=>f.Q('[data-estado]').textContent==='Encerrada');assert.equal(f.rpc.filter(x=>x.name==='gerir_sessao_v120').length,2);assert.equal(f.Q('[data-iniciar]').hidden,true);assert.deepEqual(f.errors,[]);}finally{await f.close()}
+});
+test('V120: erro de gravação mantém textos e versão esperada; não descarta rascunho',async()=>{
+ const f=await fixture();try{await f.open();const form=f.Q('[data-editor]');form.elements.relato.value='Não perder este relato';form.dispatchEvent(new f.w.Event('input'));f.fail('rpc');form.dispatchEvent(new f.w.Event('submit',{cancelable:true}));await until(()=>f.Q('.erro'));assert.equal(form.elements.relato.value,'Não perder este relato');assert.equal(f.w.RPG_SESSOES_V120.sujo,true);assert.equal(f.rpc[0].args.versao_esperada,1);assert.equal(f.Q('[data-salvar]').disabled,false);}finally{await f.close()}
+});
+test('V120: trocar de sessão pede confirmação e preserva formulário quando recusada',async()=>{
+ const f=await fixture({rows:[sample(),sample('s2',{numero:2,titulo:'Segundo encontro'})]});try{await f.open();f.Q('[name="relato"]').value='Rascunho';f.Q('[data-editor]').dispatchEvent(new f.w.Event('input'));f.w.confirm=()=>false;f.Q('[data-sessao="s2"]').click();await pause();assert.equal(f.w.RPG_SESSOES_V120.selecionada.id,'s1');assert.equal(f.Q('[name="relato"]').value,'Rascunho');f.Q('[data-iniciar]').click();assert.match(f.Q('.sessoes-status-v120').textContent,/Salve suas alterações/);assert.equal(f.rpc.length,0);}finally{await f.close()}
+});
+test('V120: histórico, filtro, anotações e snapshots são texto seguro, não HTML executável',async()=>{
+ const f=await fixture({rows:[sample('s1',{titulo:'<img src=x onerror=alert(1)>'})],logs:[{id:1,sessao_id:'s1',tipo:'nivel',descricao:'<script>alert(1)</script>',criado_em:'2026-12-24T14:00:00Z'}]});try{await f.open();assert.equal(f.Q('[data-titulo] img'),null);assert.equal(f.Q('[data-eventos] script'),null);assert.match(f.Q('[data-eventos]').textContent,/<script>/);const filter=f.Q('[data-tipo]');filter.value='item';filter.dispatchEvent(new f.w.Event('change'));await until(()=>f.Q('[data-eventos]').textContent.includes('Nenhum evento'));filter.value='';const form=f.Q('[data-nota]');form.elements.anotacao.value='Uma revelação';form.dispatchEvent(new f.w.Event('submit',{cancelable:true}));await until(()=>f.Q('[data-eventos]').textContent.includes('Uma revelação'));assert.equal(form.elements.anotacao.value,'');assert.deepEqual(f.errors,[]);}finally{await f.close()}
+});
+test('V120: registros anteriores são paginados sem perdas',async()=>{
+ const logs=Array.from({length:65},(_,i)=>({id:i+1,sessao_id:'s1',tipo:'item',descricao:'Item '+i,criado_em:'2026-12-24T14:00:00Z'}));const f=await fixture({logs});try{await f.open();assert.equal(f.Q('[data-eventos]').children.length,50);assert.equal(f.Q('[data-mais-eventos]').hidden,false);f.Q('[data-mais-eventos]').click();await until(()=>f.Q('[data-eventos]').children.length===65);assert.equal(f.Q('[data-mais-eventos]').hidden,true);}finally{await f.close()}
+});
+test('V120: instalação ausente exibe orientação e não apresenta falso sucesso',async()=>{const f=await fixture({failure:'read'});try{assert.match(f.Q('.sessoes-status-v120').textContent,/SQL V120/);assert.ok(f.Q('.erro'));}finally{await f.close()}});
+for(const [rpg,perfil]of[['marvel','mestre'],['abismo','jogador']])test(`V120: não monta ou consulta sessões para ${rpg}/${perfil}`,async()=>{const f=await fixture({rpg,perfil});try{assert.equal(f.requests.length+f.rpc.length,0);assert.equal(f.painel.children.length,0);}finally{await f.close()}});
+test('V120: inicialização repetida não cria painéis, handlers ou timers duplicados',async()=>{const f=await fixture();try{f.w.iniciarSessoesMestreV120({auth:{perfil:'mestre'},campanha:'Principal',painel:f.painel});assert.equal(f.painel.querySelectorAll('[data-editor]').length,1);await f.open();assert.deepEqual(f.errors,[]);}finally{await f.close()}});

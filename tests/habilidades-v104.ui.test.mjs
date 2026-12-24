@@ -22,13 +22,13 @@ async function fixture({role='jogador',serverMaster=role==='mestre',used=0,rpg='
  d.write('<html><head></head><body data-rpg="'+rpg+'"><p id="mensagem"></p><output id="resultado-dados">Rolagem preservada</output><textarea id="nota">Rascunho preservado</textarea><section id="painel-habilidades"><div id="lista-habilidades"></div></section></body></html>');
  const style=d.createElement('style');style.textContent=fs.readFileSync(new URL('habilidades-ajustes-v104.css',root),'utf8')+'.cartao-habilidade{display:grid}';d.head.append(style);
  const make=([name,uso,origem,categoria,key])=>{const a=d.createElement('article');a.className='cartao-habilidade'+(uso==='passiva'?' passiva-v86':'');Object.assign(a.dataset,{uso,origem,categoria,chaveRacial:key});a.innerHTML='<h2></h2><div class="acoes-recurso-jogador"><button class="usar-habilidade" type="button">Usar</button></div>';a.querySelector('h2').textContent=name;return a};
- for(const h of defs)d.querySelector('#lista-habilidades').append(make(h));
+ for(const h of (rpg==='abismo'?defs:defs.filter(h=>h[2]==='comum')))d.querySelector('#lista-habilidades').append(make(h));
  if(rpg==='abismo')w.eval(fs.readFileSync(new URL('ghoul-passivas-v93.js',root),'utf8'));
  w.eval(source);d.dispatchEvent(new w.Event('DOMContentLoaded'));
  await until(()=>d.querySelector('.filtros-habilidades-v104')&&(rpg!=='abismo'||w.RPG_AJUSTES_HABILIDADES_V104.estado||d.querySelector('[data-salto-contador-v104]')?.textContent.includes('SQL')));
  const select=(name,value)=>{const el=d.querySelector('[data-filtro="'+name+'"]');el.value=value;el.dispatchEvent(new w.Event(name==='busca'?'input':'change'))};
  const visible=()=>[...d.querySelectorAll('.cartao-habilidade')].filter(el=>!el.hidden).map(el=>el.querySelector('h2').textContent);
- const b=d.querySelector('[data-chave-racial="salto-kagune"] .usar-habilidade');b.onclick=()=>w.RPG_AJUSTES_HABILIDADES_V104.usarSalto({id:'salto'});
+ const b=d.querySelector('[data-chave-racial="salto-kagune"] .usar-habilidade');if(b)b.onclick=()=>w.RPG_AJUSTES_HABILIDADES_V104.usarSalto({id:'salto'});
  return{w,d,calls,errors,select,visible,make,button:b,api:w.RPG_AJUSTES_HABILIDADES_V104,get p(){return p},get usos(){return usos},get reloads(){return reloads},failWrite:()=>{failWrite=true},deny:()=>{deny=true},newFight:()=>{ctx={...ctx,id:'g2'};usos=0},close:()=>w.happyDOM.close()};
 }
 test('V104: filtros de uso, origem e categoria combinam sem recarregar',async()=>{
@@ -51,7 +51,7 @@ test('V104: busca ignora acentos e mantém seleção depois de atualizar cartõe
  }finally{await f.close()}
 });
 test('V104: filtros funcionam também no Marvel sem chamar RPC de Ghoul',async()=>{
- const f=await fixture({rpg:'marvel'});try{f.select('origem','comum');assert.deepEqual(f.visible(),['Bola de Fogo','Escudo Mágico']);assert.equal(f.calls.length,0)}finally{await f.close()}
+ const f=await fixture({rpg:'marvel'});try{assert.equal(f.d.querySelector('[data-filtro="origem"]'),null);assert.deepEqual(f.visible(),['Bola de Fogo','Escudo Mágico']);f.select('uso','reacoes');assert.deepEqual(f.visible(),['Escudo Mágico']);assert.equal(f.calls.length,0)}finally{await f.close()}
 });
 test('V104: Mestre marca sangue pelo botão principal; jogador não recebe o comando',async()=>{
  for(const role of ['mestre','jogador']){const f=await fixture({role});try{
@@ -86,7 +86,7 @@ test('V104: instinto negado não consome usos e exibe o motivo',async()=>{
  const f=await fixture();try{f.deny();f.button.click();await until(()=>!f.api.ocupado&&f.d.querySelector('#mensagem').textContent.includes('instinto'));assert.equal(f.usos,0);assert.equal(f.button.disabled,false)}finally{await f.close()}
 });
 test('V104: entrypoints e ligação com os cartões usam os arquivos novos',()=>{
- for(const file of ['rpg/jogadores/ficha/index.html','rpg/mestre/ficha/index.html','marvel/jogadores/ficha/index.html','marvel/mestre/ficha/index.html']){const h=fs.readFileSync(new URL(file,root),'utf8');assert.ok(h.includes('habilidades-ajustes-v104.js?v=105'));assert.ok(h.includes('habilidades-ajustes-v104.css?v=105'))}
+ for(const file of ['rpg/jogadores/ficha/index.html','rpg/mestre/ficha/index.html','marvel/jogadores/ficha/index.html','marvel/mestre/ficha/index.html']){const h=fs.readFileSync(new URL(file,root),'utf8');assert.ok(h.includes('habilidades-ajustes-v104.js?v=120'));assert.ok(h.includes('habilidades-ajustes-v104.css?v=105'))}
  const s=fs.readFileSync(new URL('ficha-recursos.js',root),'utf8');assert.ok(s.includes('el.dataset.uso=uso'));assert.ok(s.includes('RPG_AJUSTES_HABILIDADES_V104.usarSalto(h)'));
 });
 test('V105: Salto recolhido bloqueia antes do clique e explica no cartão',async()=>{

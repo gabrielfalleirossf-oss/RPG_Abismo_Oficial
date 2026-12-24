@@ -1,4 +1,4 @@
-(()=>{'use strict';
+(()=>{'use strict';if(document.body.dataset.rpg!=='abismo')return;
 const RACAS=['Humano','Ghoul','Uchiha','Elfo','Fada','Vampiro','Kitsune'];
 const esperar=()=>window.RPG_AUTH?Promise.resolve(window.RPG_AUTH):new Promise(r=>document.addEventListener('rpg:auth-pronto',e=>r(e.detail),{once:true}));
 async function iniciar(){

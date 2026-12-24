@@ -1,0 +1,226 @@
+{
+  "versao": 120,
+  "base": "1854265d6861298598369eb6a680bc52de58f24e",
+  "arquivos": [
+    {
+      "arquivo": "LEIA-ME-V120.md",
+      "bytes": 5262,
+      "sha256": "08d3e732dc7b2aea575318102c474616440a0f8557b64f35a93dabea7607d7a2"
+    },
+    {
+      "arquivo": "assets/marvel-em-breve-v120.svg",
+      "bytes": 1098,
+      "sha256": "00bfbd6a581477f7fce056a615b262e81c92e669c17fdf0fbaaf7a6caccfc6b3"
+    },
+    {
+      "arquivo": "database/SESSOES-E-MARVEL-V120.sql",
+      "bytes": 20967,
+      "sha256": "d9dc077655a0215dcea8587089d03e5bb8e4866e49b14040d4ccc9ba0798a726"
+    },
+    {
+      "arquivo": "ficha-dados-v5.js",
+      "bytes": 10873,
+      "sha256": "5417eab90340c8589fd092f0fa220a076a73ec39976e8e532d80eeb75aeae766"
+    },
+    {
+      "arquivo": "ficha-recursos.js",
+      "bytes": 58442,
+      "sha256": "cdf4a5c51cb22f979c49ee7603f1f32c4d6852c7c79e379a3d67f95644098287"
+    },
+    {
+      "arquivo": "habilidades-ajustes-v104.js",
+      "bytes": 9625,
+      "sha256": "07ece8d20abeb3232d06c5331616dd224933a76c5ba752f54f934db2022f5557"
+    },
+    {
+      "arquivo": "historico-ficha-v60.js",
+      "bytes": 11977,
+      "sha256": "938cad2029431325a23271f2dbc3815c5d87d1d12db3884fcfb3329999fe9854"
+    },
+    {
+      "arquivo": "index.html",
+      "bytes": 2863,
+      "sha256": "62360fa3c6c2b3062703574ab46768a26b529436cc9b497d44696fd75a092330"
+    },
+    {
+      "arquivo": "interface-global-v61.js",
+      "bytes": 12929,
+      "sha256": "0465be39410de409b3c389a2ac95c0740894f4568c50ecfc0dba3102399354a3"
+    },
+    {
+      "arquivo": "marvel/index.html",
+      "bytes": 2853,
+      "sha256": "033bf4626cb61d293c2a415099625dc3576df7fe6a54a41ae098664c885f01dc"
+    },
+    {
+      "arquivo": "marvel/jogadores/ficha/index.html",
+      "bytes": 5126,
+      "sha256": "56b5d1c2d19f49f9f8faaf7fc63256391d04e206b21d247f5d4e913353b27f44"
+    },
+    {
+      "arquivo": "marvel/jogadores/personagem/index.html",
+      "bytes": 2612,
+      "sha256": "6d1ae1e6b6715fb0e67ae06d02a16d24b3a1e177107534dda66f285f97eb1275"
+    },
+    {
+      "arquivo": "marvel/jogadores/personagens/index.html",
+      "bytes": 1181,
+      "sha256": "841a6572486fcb2bfc860a88edc1bcd03b380dfbe40f372cfe1f04449dff4c1c"
+    },
+    {
+      "arquivo": "marvel/mestre/ficha/index.html",
+      "bytes": 7342,
+      "sha256": "f51d0f910a92d7b681b263b26d9fa95ea650d25cae05cd8abc48fff64a1df4b4"
+    },
+    {
+      "arquivo": "marvel/mestre/npc/ficha/index.html",
+      "bytes": 1715,
+      "sha256": "4e974a69efb2a980ffd7f5ef924fb1f7e7e0cef022086c0e3c51ee688a83b9a0"
+    },
+    {
+      "arquivo": "marvel/mestre/personagens/index.html",
+      "bytes": 1173,
+      "sha256": "0abc423c1605af3e1b616d1351d637f18cd1efdac3d5f593eadd606a91352633"
+    },
+    {
+      "arquivo": "mestre-ficha-completa.js",
+      "bytes": 10367,
+      "sha256": "b5e9e21fc08ba2c3ab328201ebe1d98e8f6aca1401873ffbe47373dea277b1b1"
+    },
+    {
+      "arquivo": "mestre-painel-v7.js",
+      "bytes": 28860,
+      "sha256": "c067dcb59ca089838d309ca8555fb7a0b218b7f55ef558916c76c6a4b7f88d2e"
+    },
+    {
+      "arquivo": "mestre.js",
+      "bytes": 8204,
+      "sha256": "1a9d8d82c800ba590cccedec0eb045683a69a104d8cf09849268898b60afe726"
+    },
+    {
+      "arquivo": "personagem.js",
+      "bytes": 22758,
+      "sha256": "7f0d44152a3221b6fbb727b13833c92814f4d3ebea44a9c470a88965d9b12eb6"
+    },
+    {
+      "arquivo": "progressao-racial-v62.js",
+      "bytes": 13971,
+      "sha256": "1f441990d850aacffc25981c89e83bf5370d9c88b1c744aebfea4096eec9d3d6"
+    },
+    {
+      "arquivo": "racas-mestre-v72.js",
+      "bytes": 2333,
+      "sha256": "32c96e5897d3dd8f2129093dbb5a2a15bbfb231c83cdb55eda311cec218a5c83"
+    },
+    {
+      "arquivo": "rpg/jogadores/ficha/index.html",
+      "bytes": 7042,
+      "sha256": "807132db388f71bd4de3f8ca4b3982bf9eed8beff2f355007587d93a146b4c3a"
+    },
+    {
+      "arquivo": "rpg/jogadores/personagem/index.html",
+      "bytes": 2914,
+      "sha256": "c2fc35e0d458af1dbb549a5a66f8eda04dd72ced9d8fc7c09d772d3afcdca2b7"
+    },
+    {
+      "arquivo": "rpg/jogadores/personagens/index.html",
+      "bytes": 1483,
+      "sha256": "48e1b1aaa65241ff0a1dde466c306de0f238fab8eb73a8211dc4250ad136df10"
+    },
+    {
+      "arquivo": "rpg/mestre/ficha/index.html",
+      "bytes": 9345,
+      "sha256": "0a145923909470d8c3e60a097b179f038723e34d3a1374a73125fc2ab06a846b"
+    },
+    {
+      "arquivo": "rpg/mestre/npc/ficha/index.html",
+      "bytes": 2316,
+      "sha256": "02d684adacd49fcccf44c460e27fa6f420ae16e26c9a89866f83f5b1fb67814b"
+    },
+    {
+      "arquivo": "rpg/mestre/personagens/index.html",
+      "bytes": 1475,
+      "sha256": "f94d3dcc2092d1961fef4edb75466a29b1ac7952dfce0f709b49b2d503c50b91"
+    },
+    {
+      "arquivo": "sessoes-mestre-v120.css",
+      "bytes": 5444,
+      "sha256": "653ea1e716283b3f5464a1405bbe2474eac0e43cada12e0e1c32fada1f14f3af"
+    },
+    {
+      "arquivo": "sessoes-mestre-v120.js",
+      "bytes": 13721,
+      "sha256": "2502867f1190af596cd9de7ecf9ff729a8422cd28c036f32df984746d564a8ae"
+    },
+    {
+      "arquivo": "style.css",
+      "bytes": 6129,
+      "sha256": "cbdc3b21c91f9f11d0757c85ff569ebacb5e3e97cd255c3473c7258fd8633038"
+    },
+    {
+      "arquivo": "tests/compendio-v103.test.cjs",
+      "bytes": 1345,
+      "sha256": "a4173e2a73e9bdd1bbc904e1fecc32db415087168d5218fbfedd767fc00493f7"
+    },
+    {
+      "arquivo": "tests/empacotar-v120.mjs",
+      "bytes": 2037,
+      "sha256": "9a7963051d5828702e687f3219fe5bc577daefa9d21e96dcbf19db5f36b0cc6e"
+    },
+    {
+      "arquivo": "tests/favicon-v91.test.cjs",
+      "bytes": 2279,
+      "sha256": "ae88b224f02dc066eae568fea38153d1e2a011819e988ca01d2a5746e00dd1d0"
+    },
+    {
+      "arquivo": "tests/habilidades-v104.ui.test.mjs",
+      "bytes": 12725,
+      "sha256": "22be65af82a251ab88f27c0ca784508176f6e332cab5ccbea9381031e234bd8e"
+    },
+    {
+      "arquivo": "tests/marvel-v120.ui.test.mjs",
+      "bytes": 6240,
+      "sha256": "40e8dc05ad05dc99182ee89881306796de4af215cc8b0165adaf74088d7ec46b"
+    },
+    {
+      "arquivo": "tests/mensagens-mestre-v95.test.mjs",
+      "bytes": 19163,
+      "sha256": "a5aafc153b951d1c96a4f03da851511296a374c7602aa909b8d4a13331bd84e9"
+    },
+    {
+      "arquivo": "tests/origens-v102.ui.test.mjs",
+      "bytes": 9715,
+      "sha256": "cc88c5f9be72adf833b8448a2865b633d78d79293771e8b3157289d837f5c234"
+    },
+    {
+      "arquivo": "tests/package.json",
+      "bytes": 2513,
+      "sha256": "1dd66dfa4f01125a2e3ffc3b796c3d748f9a7d9bb1a9ea3859a9bffa02a45115"
+    },
+    {
+      "arquivo": "tests/racas-visuais-v89.test.cjs",
+      "bytes": 6663,
+      "sha256": "ca77d38fcff94b8f3304b429a2d5e20b1be841be63b949108c367de676792e6a"
+    },
+    {
+      "arquivo": "tests/reset-v108.ui.test.mjs",
+      "bytes": 8145,
+      "sha256": "547249cfd7dc8895625096c42ad1a0698ab07378a8610a59f7f78f97c1d9d28d"
+    },
+    {
+      "arquivo": "tests/sessoes-v120.sql.test.mjs",
+      "bytes": 12220,
+      "sha256": "9bbdacf51619674c3ef3901dd3288f4603dfc5384da91093e63b5a91f734f6d9"
+    },
+    {
+      "arquivo": "tests/sessoes-v120.ui.test.mjs",
+      "bytes": 8474,
+      "sha256": "f2fada09781d1597c98a609ce449aa18cfea15254b3ffd22993a7fc68a84fe1e"
+    },
+    {
+      "arquivo": "tests/uchiha-v98.ui.test.mjs",
+      "bytes": 21920,
+      "sha256": "2064886a27ab41ea0c130b73472efc1c41ce4ba6b0c75f85caf6b0f5ea5eacc3"
+    }
+  ]
+}

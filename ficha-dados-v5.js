@@ -9,6 +9,7 @@ window.atualizarFichaV5=async function(personagem){
   document.querySelectorAll(".identidade-dados div").forEach(div=>{const campo=div.querySelector("dt")?.textContent.trim().toLowerCase();if(campo==="classe")div.querySelector("dd").textContent="Desconhecida";if(campo==="origem")div.querySelector("dd").textContent=personagem.origem||"Desconhecida"});
   ["agilidade","forca","apt_magica","presenca","resistencia"].forEach(campo=>{const valor=document.querySelector(`.atributo[data-atributo="${campo}"] strong`);if(valor)valor.textContent=(Number(personagem[campo])||0)+(Number(origem.atributos?.[campo])||0)});
   const energia=document.querySelector(".recurso.energia");
+  if(document.body.dataset.rpg==="abismo"){
   if(!document.querySelector("#sanidade-ficha")){
     const sanidade=document.createElement("div");sanidade.className="recurso sanidade";
     sanidade.innerHTML='<div class="recurso-titulo"><span>Sanidade</span><strong id="sanidade-ficha"></strong></div><div class="recurso-trilho"><i id="barra-sanidade"></i></div>';
@@ -17,6 +18,7 @@ window.atualizarFichaV5=async function(personagem){
   const atual=personagem.sanidade_atual??100,max=personagem.sanidade_max??100;
   document.querySelector("#sanidade-ficha").textContent=atual+" / "+max;
   document.querySelector("#barra-sanidade").style.setProperty("--valor",(max?Math.min(100,Math.max(0,atual/max*100)):0)+"%");
+  }
   const atributos=document.querySelector(".atributos");
   const escudo=document.createElement("div");escudo.className="defesa-pentagrama";escudo.setAttribute("aria-label","Defesa: "+(personagem.defesa??10));
   escudo.innerHTML='<svg viewBox="0 0 64 76" aria-hidden="true"><path d="M32 4 58 14v22c0 18-12 29-26 36C18 65 6 54 6 36V14Z"/></svg><strong></strong><small>Defesa</small>';
