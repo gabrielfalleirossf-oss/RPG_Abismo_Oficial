@@ -1,0 +1,288 @@
+{
+  "versao": 118,
+  "base_combate": "58bd47f",
+  "remoto_compativel": "062387e",
+  "testes_passaram": 651,
+  "arquivos": [
+    {
+      "arquivo": "FADAS-REGRAS-REVISAO-V118.md",
+      "bytes": 1228,
+      "sha256": "3719740b63a99c2bc1d3027f5a66a243d728eae005490f3cfb72e186bc3a6459"
+    },
+    {
+      "arquivo": "PREPARACAO-FADAS-V118.md",
+      "bytes": 2384,
+      "sha256": "3ca3d4c4a26dc93c856d346989ea886cd7e37d418e8a343da3eeef40838a7947"
+    },
+    {
+      "arquivo": "README-FADAS-V118.md",
+      "bytes": 5658,
+      "sha256": "5c21d8271ee1f57b6a1298c327b40ddcbe879bbe0d6aaa031cd19bf8d17ee5d4"
+    },
+    {
+      "arquivo": "assets/fada/guardiao-cenario-v118.webp",
+      "bytes": 225526,
+      "sha256": "eb87b0e9740b8833c7bf487d6dacea4ec4f4064c5e58c6e1b47aabede8bcd1ee"
+    },
+    {
+      "arquivo": "assets/fada/habilidades/asas-primordiais-v118.webp",
+      "bytes": 93056,
+      "sha256": "81b720903018726a07cafd19b74f6bb21fabbd6d4e117cacea112def577ab0c3"
+    },
+    {
+      "arquivo": "assets/fada/habilidades/aumentar-aprimorado-v118.webp",
+      "bytes": 72900,
+      "sha256": "e2c4e003f3d4a90e07abe24fac35323376c40ea8cb6cd2fe5c0caefad4a62f19"
+    },
+    {
+      "arquivo": "assets/fada/habilidades/aumentar-v118.webp",
+      "bytes": 60230,
+      "sha256": "58b1f0e8e1e6f6f71edbfebcc2a327eab7643a1eedd8b016a4df2d8f91866361"
+    },
+    {
+      "arquivo": "assets/fada/habilidades/chastiefol-aprimorado-v118.webp",
+      "bytes": 55578,
+      "sha256": "e969d6ce186ff3b0c9940e9ee5bb3d86e0be65aadfc20603959494b72c927dba"
+    },
+    {
+      "arquivo": "assets/fada/habilidades/chastiefol-v118.webp",
+      "bytes": 36574,
+      "sha256": "9acf9d7b75e8b37efce973fe50b9e9ca16dacc358147c5c9785205f32481f639"
+    },
+    {
+      "arquivo": "assets/fada/habilidades/corpo-fragil-v118.webp",
+      "bytes": 46238,
+      "sha256": "76ea76d1f2e0da19cd44fa1fe985beb8c814c49f03f038c7beaaff173b999469"
+    },
+    {
+      "arquivo": "assets/fada/habilidades/fossilizacao-v118.webp",
+      "bytes": 55574,
+      "sha256": "a15a23a5bd13fcf263d6c4b17ffef2ba19671e8605e148931b5aba1c9c6918a7"
+    },
+    {
+      "arquivo": "assets/fada/habilidades/girassol-aprimorado-v118.webp",
+      "bytes": 83148,
+      "sha256": "d5b963ac35b1abc80207dade6c5665b741accff5aba3a6443406aa59d180a729"
+    },
+    {
+      "arquivo": "assets/fada/habilidades/girassol-v118.webp",
+      "bytes": 80336,
+      "sha256": "933df473286e06de5040e73b59cc405d068244c70feb5433b07a9c84cd8666b8"
+    },
+    {
+      "arquivo": "assets/fada/habilidades/guardiao-aprimorado-v118.webp",
+      "bytes": 77606,
+      "sha256": "614e7b25a242bdfab985476b3d7f5ff1e962fd3479f60f4e5b6aaa2f4fd47f83"
+    },
+    {
+      "arquivo": "assets/fada/habilidades/guardiao-v118.webp",
+      "bytes": 67264,
+      "sha256": "f90d90d8afc4bbf5be92e24ba086d75434152f1753e04c54c02d218938ae525e"
+    },
+    {
+      "arquivo": "assets/fada/habilidades/jardim-polen-v118.webp",
+      "bytes": 197786,
+      "sha256": "f94482815ebd9484764623523a79e9e9144804a07261dd10fbb6736d4ff00eb2"
+    },
+    {
+      "arquivo": "assets/fada/habilidades/luminosidade-v118.webp",
+      "bytes": 79146,
+      "sha256": "db9dc1b3886860bc9678699cf2a34000c5a823e9eb705d781952b3f245815b05"
+    },
+    {
+      "arquivo": "assets/fada/habilidades/repouso-feerico-v118.webp",
+      "bytes": 67282,
+      "sha256": "6a857ccbb05d33e73565032c86aec64f989e6ef5d5ea2cf3900b2c56197f1a1a"
+    },
+    {
+      "arquivo": "assets/fada/habilidades/tesouro-espiritual-v118.webp",
+      "bytes": 51014,
+      "sha256": "ecbc2dbc61dc170968807d2e66c961de7833d8c88198d64d02f7a0e1a6afac85"
+    },
+    {
+      "arquivo": "assets/fada/habilidades/vestimenta-yggdra-v118.webp",
+      "bytes": 85476,
+      "sha256": "fde5fb4c79700e234dab2fbfb5e5ab10f925180a9e2061882f32ce3815875162"
+    },
+    {
+      "arquivo": "assets/fada/habilidades/voo-feerico-v118.webp",
+      "bytes": 71006,
+      "sha256": "d8c51b8d36ee059965157f94a90ee6281f35e2fc4b290f09148b0c2f92894bae"
+    },
+    {
+      "arquivo": "combate-resultados-v101.js",
+      "bytes": 3938,
+      "sha256": "e0528659a804eab66f9337a32f4bda6e21fc9ee731ee88f189c4ec3e1f0ac4c4"
+    },
+    {
+      "arquivo": "database/FADA-COMBATE-V118.sql",
+      "bytes": 52247,
+      "sha256": "70752dce87fe6991789699f25e5694aecabfce26c3477afd7847f2a4fcdfa4ac"
+    },
+    {
+      "arquivo": "database/INSTALAR-FADAS-V118.sql",
+      "bytes": 62192,
+      "sha256": "43ac0d625edd5268d09a73bd0a40a685fe8443a7707555d1fd5aab3dff6c3054"
+    },
+    {
+      "arquivo": "fada-catalogo-v118.js",
+      "bytes": 9290,
+      "sha256": "c4588c5aaa8dec72ffbc45a8f676924b508bb1352f63e1c0e79724ffbe73454a"
+    },
+    {
+      "arquivo": "fada-habilidades-v118.css",
+      "bytes": 2772,
+      "sha256": "08b331cba8cb6e57888ae8383dc7b2b869d3536146146a66caf8fd2adbab0d80"
+    },
+    {
+      "arquivo": "fada-habilidades-v118.js",
+      "bytes": 20348,
+      "sha256": "cc23aba117e1f9e49d60e2e6c8cd4c0797b44788891f70d1661016b0f55ba093"
+    },
+    {
+      "arquivo": "fada-lancas-v118.js",
+      "bytes": 2822,
+      "sha256": "cf205b415f23e80aa0154f008bc5a20ff264e06a996f0f5a347c4d8afb66e03c"
+    },
+    {
+      "arquivo": "ficha-recursos.js",
+      "bytes": 57876,
+      "sha256": "959e5ad14a1dca6e43a8fe356c321baef61d2f0419b606e6ccdc921e6f74e75d"
+    },
+    {
+      "arquivo": "marvel/jogadores/ficha/index.html",
+      "bytes": 5173,
+      "sha256": "ecffd0eeef4412c812b2d3344d5ea70817b25d4ca86f48d7d4714ea9c3751280"
+    },
+    {
+      "arquivo": "marvel/jogadores/personagem/index.html",
+      "bytes": 2612,
+      "sha256": "fc40f75146e17a88ca83130e06d908bfc6b692ab07d1224bcf0453d9d10812dd"
+    },
+    {
+      "arquivo": "marvel/jogadores/personagens/index.html",
+      "bytes": 1181,
+      "sha256": "dfdc9bac45f90c601fc4f31be737dc34f0eac9884fae37120ac83f7605cd94a4"
+    },
+    {
+      "arquivo": "marvel/mestre/ficha/index.html",
+      "bytes": 7388,
+      "sha256": "091b2f989a57500858da04db826eac19e8f7aaf85d480b311e075457c63c65c5"
+    },
+    {
+      "arquivo": "mestre-ficha-completa.js",
+      "bytes": 10293,
+      "sha256": "6732813ab4948fc6fc52f9bd9a83407d3f206c53afd6c3fb94f119572eea0caa"
+    },
+    {
+      "arquivo": "personagem.js",
+      "bytes": 22664,
+      "sha256": "67ebaa6dd8250cec90918aecdc6dc7b7452f1e2a612b9249842b6d1671902ffd"
+    },
+    {
+      "arquivo": "racas-visuais-v89.js",
+      "bytes": 3729,
+      "sha256": "128fd368d2ca2f90a4df88b43b931958f65d1f3339449fb581344e2d7c56b425"
+    },
+    {
+      "arquivo": "rpg/jogadores/ficha/index.html",
+      "bytes": 7042,
+      "sha256": "1b8f7f2f5d712e551e8cee3a1babfd8f8dee9f15cd9566d213136d5d70e9739b"
+    },
+    {
+      "arquivo": "rpg/jogadores/personagem/index.html",
+      "bytes": 2914,
+      "sha256": "151dfb9e1bd3a93fed38c987d589f9f7c39ffd89a5d3fadcbd72ee85db4865ed"
+    },
+    {
+      "arquivo": "rpg/jogadores/personagens/index.html",
+      "bytes": 1483,
+      "sha256": "f61b4d3cb14e675de84dc57973d70f4b1d9325979f3826ce0a283f81509896d6"
+    },
+    {
+      "arquivo": "rpg/mestre/confronto/index.html",
+      "bytes": 1835,
+      "sha256": "2a8c8f4fd9e0bfac702df7118a172d35ed690263ee8f51d4ebc46d5c478760e6"
+    },
+    {
+      "arquivo": "rpg/mestre/ficha/index.html",
+      "bytes": 9345,
+      "sha256": "6feec547a1eed0dbf7548fe1607bd9796676289d2aed6c5bc2f8fe8bb12aa4a3"
+    },
+    {
+      "arquivo": "rpg/mestre/npc/ficha/index.html",
+      "bytes": 2316,
+      "sha256": "e06df6c5894e2729abb66464f9f8d044bd8951922ce61b19ed31fcd6523b32b4"
+    },
+    {
+      "arquivo": "tests/RESULTADO-FADAS-V118.md",
+      "bytes": 955,
+      "sha256": "c1647d8fe095d443e37f8c4d84d24904d8125899d1b91a368e43c183a20fab3b"
+    },
+    {
+      "arquivo": "tests/empacotar-fadas-v118.mjs",
+      "bytes": 2515,
+      "sha256": "ca52933d4938074040f309108cee810321a9536f24306839a7fe9eca1af77d5f"
+    },
+    {
+      "arquivo": "tests/exportar-fada-v118.mjs",
+      "bytes": 851,
+      "sha256": "3dee5695beafeeaee8606a3da4b9c38f4a73e5017f333442ac7dcee2d91a039d"
+    },
+    {
+      "arquivo": "tests/fada-v118.catalogo.test.mjs",
+      "bytes": 3674,
+      "sha256": "eb13ba2df90989d73b24abfc63bca5156db99314f1bc7a5f8f951e40047110e6"
+    },
+    {
+      "arquivo": "tests/fada-v118.sql.test.mjs",
+      "bytes": 14955,
+      "sha256": "7d6dc13c1d7f7c50305e19e6589580ed29d776fd17d69467008db04478686e5c"
+    },
+    {
+      "arquivo": "tests/fada-v118.ui.test.mjs",
+      "bytes": 8332,
+      "sha256": "63d2a47c24b59f159eed56762944fb4eba6073defb43d24819852a58e0d52ecc"
+    },
+    {
+      "arquivo": "tests/favicon-v91.test.cjs",
+      "bytes": 2279,
+      "sha256": "bbe170e76984160fccebefd40239798cea5deb11fc871402e747488e52d9720f"
+    },
+    {
+      "arquivo": "tests/fixture-combate-v117.mjs",
+      "bytes": 14073,
+      "sha256": "a2ba2d3181fdf55b97c7abf637de775421e8534648e11950ede41794ba3cf84e"
+    },
+    {
+      "arquivo": "tests/origens-v102.ui.test.mjs",
+      "bytes": 9724,
+      "sha256": "0f8f63da302070ce18c162e84b92a30a9d2ffc1f587f86876216e6e3ecde9628"
+    },
+    {
+      "arquivo": "tests/package.json",
+      "bytes": 2164,
+      "sha256": "13de19490468a816535d53c02e912ad804fab1f71ad01fee610b20a94e765833"
+    },
+    {
+      "arquivo": "tests/racas-visuais-v89.test.cjs",
+      "bytes": 6663,
+      "sha256": "98cc039ec094cec2d8a8ec838d52920cdcfa1364be9dc81cdc1c271e743513c8"
+    },
+    {
+      "arquivo": "tests/reset-v108.ui.test.mjs",
+      "bytes": 8120,
+      "sha256": "207eac9ff9d4205aaa186788e113ff835fa011db097f774b8d0c90312793ca8a"
+    },
+    {
+      "arquivo": "tests/resultados-v101.test.mjs",
+      "bytes": 5229,
+      "sha256": "f4ed9d52b2207c54936c873d94e25988cee521b818f2d07eb94bccaebee69884"
+    },
+    {
+      "arquivo": "tests/uchiha-v98.ui.test.mjs",
+      "bytes": 21920,
+      "sha256": "a8d096c9ae32af1d2a9760f655ae0d51b53e9bc64b4a8ce69a0781ced62ed53d"
+    }
+  ]
+}

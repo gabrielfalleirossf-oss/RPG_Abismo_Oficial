@@ -8,7 +8,8 @@
    const a=e.atacante_nome||'Atacante',d=e.defensor_nome||'Defensor';
    const detalhes=[`${a} — ${e.ataque_pericia||'Ataque'}: dados ${lista(e.ataque_dados)} · bônus ${e.ataque_bonus??0} → ${ataque}.`];
    let titulo;
-   if(e.acerto_garantido){titulo=e.acertou?`${a} acertou ${d} automaticamente.`:`${d} não recebeu dano: proteção da forma ativa.`;detalhes.splice(0,1,`${e.ataque_pericia||'Ataque'} — poder ${e.kitsune_v117?.poder_atacante??'—'} contra ${e.kitsune_v117?.poder_alvo??'—'}. Sem rolagem de ataque ou defesa.`)}
+   if(e.guardiao_interceptou){titulo=`O Guardião interceptou o golpe contra ${d}.`;detalhes.push(`Guardião: −${e.guardiao_dano||0} de Vida. Dano excedente: ${e.guardiao_excesso||0}; aplica as proteções e vulnerabilidades da Fada.`)}
+   else if(e.acerto_garantido){titulo=e.acertou?`${a} acertou ${d} automaticamente.`:`${d} não recebeu dano: proteção da forma ativa.`;detalhes.splice(0,1,e.kitsune_v117?.fada_v118&&e.kitsune_v117?.chave?.startsWith('girassol')?'Girassol — acerto garantido da configuração. Sem rolagem de ataque ou defesa.':`${e.ataque_pericia||'Ataque'} — poder ${e.kitsune_v117?.poder_atacante??'—'} contra ${e.kitsune_v117?.poder_alvo??'—'}. Sem rolagem de ataque ou defesa.`)}
    else if(e.esquiva_automatica){titulo=`${d} evitou o golpe com ${e.defesa||e.defesa_pericia||'Salto de Kagune'}.`;detalhes.push('Esquiva automática: não há dado nem disputa de defesa.');}
    else{
     detalhes.push(`${d} — ${e.defesa||e.defesa_pericia||'Defesa'}: dados ${lista(e.dados)}${defesa==null?'':` · bônus ${e.defesa_bonus??0} → ${defesa}`}.`);
@@ -18,6 +19,7 @@
    }
    detalhes.push(`Dano: ${e.dano||0} · Defesa −${e.dano_defesa||0} · Vida −${e.dano_vida||0}.`);
    if(e.dano_formula)detalhes.push(`Dano ${e.dano_formula}: dados ${lista(e.dano_dados)}.`);
+   if(e.kitsune_v117?.fada_v118&&e.kitsune_v117?.chave==='fossilizacao'&&e.acertou)detalhes.push('Lança fixada: retire-a gastando sua ação, sem teste. Após duas rodadas sem retirada, a Fossilização causa morte.');
    if(e.paralisia_acao)detalhes.push(e.paralisia_reacao?'Paralisia: próxima ação e reações bloqueadas até passar essa ação.':'Paralisia: perde a próxima ação; pode reagir.');
    if(e.teste_instinto?.dados)detalhes.push(`Vontade: dados ${lista(e.teste_instinto.dados)} · total ${e.teste_instinto.total} contra CD ${e.teste_instinto.dificuldade} — ${e.teste_instinto.sucesso?'SUCESSO':'FALHA'}.`);
    if(e.vencedor_equipe)detalhes.push(`Confronto encerrado — equipe vencedora: ${e.vencedor_equipe}.`);

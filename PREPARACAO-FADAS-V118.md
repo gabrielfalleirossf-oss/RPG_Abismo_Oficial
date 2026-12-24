@@ -1,5 +1,7 @@
 # Fadas — preparação visual e catálogo V118
 
+> Registro histórico da primeira etapa, substituído pela integração completa. Para instalar a versão atual, siga `README-FADAS-V118.md` e use `database/INSTALAR-FADAS-V118.sql`. As perguntas abaixo já foram respondidas pelo Mestre e aplicadas ao catálogo atual.
+
 **Esta é uma prévia técnica, não um instalador da habilidade no site. Não publicar como implementação concluída.**
 
 O catálogo e as artes foram preparados a partir das páginas 28–32 do compêndio atual do repositório. A base consultada é o commit `58bd47f` (poder), com a V117 já presente.
