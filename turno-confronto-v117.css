@@ -1,0 +1,5 @@
+.turno-pular-v117{display:flex;flex-wrap:wrap;align-items:center;gap:.65rem;margin:0 0 1rem;padding:.8rem;border:1px solid var(--raca-cor,#61c7e7);background:rgba(4,10,17,.94)}
+.turno-pular-v117 button{border:1px solid var(--raca-cor,#61c7e7);border-radius:5px;padding:.65rem 1rem;background:#141c26;color:#f4f4f4;font:inherit;cursor:pointer}
+.turno-pular-v117 button:disabled{opacity:.5;cursor:not-allowed}.turno-pular-v117 small{flex:1;min-width:12rem;color:#c8cbd2;line-height:1.45}
+.turno-pular-v117 output:empty{display:none}.turno-pular-v117 output{width:100%;color:#d6c9af}
+.kitsune-ataque-v117 label{display:grid;gap:.4rem;margin:.8rem 0}.kitsune-ataque-v117 select{padding:.6rem;background:#0d1520;color:#fff;border:1px solid #a46f35}.kitsune-ataque-v117 output{display:block;min-height:1.4em;color:#ffacaa}

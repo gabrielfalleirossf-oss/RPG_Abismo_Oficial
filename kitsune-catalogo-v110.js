@@ -76,7 +76,7 @@
   "caudas": 1,
   "duracao": "Instantânea",
   "recarga": "Sem recarga",
-  "descricao": "Sacrifica uma cauda para manifestar uma raposa de chamas que explode ao tocar o inimigo, causando 2d4 + Aptidão Mágica. Alvo, acerto e aplicação do dano são conduzidos pelo Mestre."
+  "descricao": "Sacrifica uma cauda e causa 2d4 + Aptidão Mágica. Poder é a soma dos cinco atributos totais. Contra poder igual ou menor, acerta sem teste de ataque ou defesa. Contra poder maior, rola Aptidão Mágica e o alvo escolhe Esquiva ou Bloqueio. No confronto facilitado, dano, custo e passagem de turno são automáticos."
  },
  "hiraishin": {
   "max": 1,
@@ -125,7 +125,7 @@
   "caudas": 2,
   "duracao": "Dano e paralisia de 1 turno",
   "recarga": "4 rodadas",
-  "descricao": "Sacrifica duas caudas para manifestar uma grande raposa de chamas azuis e raios. Causa 4d8 + Aptidão Mágica e paralisa por um turno. Uma vez a cada quatro rodadas. O Mestre resolve acerto, dano e paralisia.",
+  "descricao": "Sacrifica duas caudas, causa 4d8 + Aptidão Mágica e recarrega em quatro rodadas. Poder é a soma dos cinco atributos totais. Contra poder igual ou menor, acerta automaticamente e paralisa a próxima ação e as reações até passar essa ação. Contra poder maior, rola Aptidão Mágica contra Esquiva ou Bloqueio; se acertar, paralisa somente a próxima ação. Use Pular turno para encerrar a ação paralisada.",
   "rodadas": 4
  },
  "hiraishin-iryo": {
