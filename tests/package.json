@@ -6,7 +6,7 @@
     "@electric-sql/pglite": "0.6.2"
   },
   "scripts": {
-    "test": "node --test --test-concurrency=3 ficha-interacoes-v90.test.mjs racas-visuais-v89.test.cjs favicon-v91.test.cjs vontade-humana-v92.sql.test.mjs ghoul-passivas-v93.test.cjs mensagens-mestre-v95.test.mjs ghoul-combate-v96.sql.test.mjs ghoul-combate-v96.ui.test.mjs uchiha-v97.sql.test.mjs uchiha-v97.ui.test.mjs uchiha-v98.sql.test.mjs uchiha-v98.ui.test.mjs confronto-grupo-v99.ui.test.mjs ghoul-grupo-v101.sql.test.mjs resultados-v101.test.mjs origens-v102.ui.test.mjs ghoul-fome-v103.sql.test.mjs compendio-v103.test.cjs habilidades-v104.ui.test.mjs ghoul-salto-v104.sql.test.mjs dependencias-v105.sql.test.mjs vampiro-v106.sql.test.mjs vampiro-v106.ui.test.mjs vampiro-v107.sql.test.mjs vampiro-v107.ui.test.mjs reset-v108.sql.test.mjs reset-v108.ui.test.mjs vampiro-v109.sql.test.mjs vampiro-v109.ui.test.mjs kitsune-v110.sql.test.mjs kitsune-v110.ui.test.mjs instalacao-v111.sql.test.mjs kitsune-v112.sql.test.mjs kitsune-v113.sql.test.mjs kitsune-v113.ui.test.mjs ghoul-ataque-v114.sql.test.mjs ghoul-ataque-v114.ui.test.mjs kitsune-v117.sql.test.mjs turno-v117.sql.test.mjs kitsune-v117.ui.test.mjs turno-v117.ui.test.mjs fada-v118.catalogo.test.mjs fada-v118.sql.test.mjs fada-v118.ui.test.mjs",
+    "test": "node --test --test-concurrency=3 ficha-interacoes-v90.test.mjs racas-visuais-v89.test.cjs favicon-v91.test.cjs vontade-humana-v92.sql.test.mjs ghoul-passivas-v93.test.cjs mensagens-mestre-v95.test.mjs ghoul-combate-v96.sql.test.mjs ghoul-combate-v96.ui.test.mjs uchiha-v97.sql.test.mjs uchiha-v97.ui.test.mjs uchiha-v98.sql.test.mjs uchiha-v98.ui.test.mjs confronto-grupo-v99.ui.test.mjs ghoul-grupo-v101.sql.test.mjs resultados-v101.test.mjs origens-v102.ui.test.mjs ghoul-fome-v103.sql.test.mjs compendio-v103.test.cjs habilidades-v104.ui.test.mjs ghoul-salto-v104.sql.test.mjs dependencias-v105.sql.test.mjs vampiro-v106.sql.test.mjs vampiro-v106.ui.test.mjs vampiro-v107.sql.test.mjs vampiro-v107.ui.test.mjs reset-v108.sql.test.mjs reset-v108.ui.test.mjs vampiro-v109.sql.test.mjs vampiro-v109.ui.test.mjs kitsune-v110.sql.test.mjs kitsune-v110.ui.test.mjs instalacao-v111.sql.test.mjs kitsune-v112.sql.test.mjs kitsune-v113.sql.test.mjs kitsune-v113.ui.test.mjs ghoul-ataque-v114.sql.test.mjs ghoul-ataque-v114.ui.test.mjs kitsune-v117.sql.test.mjs turno-v117.sql.test.mjs kitsune-v117.ui.test.mjs turno-v117.ui.test.mjs fada-v118.catalogo.test.mjs fada-v118.sql.test.mjs fada-v118.ui.test.mjs fada-v119.sql.test.mjs fada-v119.ui.test.mjs",
     "test:confronto-grupo": "node --test confronto-grupo-v99.ui.test.mjs",
     "test:uchiha": "node --test uchiha-v97.sql.test.mjs uchiha-v97.ui.test.mjs uchiha-v98.sql.test.mjs uchiha-v98.ui.test.mjs",
     "test:ghoul-combate": "node --test ghoul-combate-v96.sql.test.mjs ghoul-combate-v96.ui.test.mjs",
@@ -14,6 +14,7 @@
     "test:interacoes": "node --test ficha-interacoes-v90.test.mjs",
     "test:sql": "node --test vontade-humana-v92.sql.test.mjs",
     "test:v117": "node --test --test-concurrency=2 kitsune-v117.sql.test.mjs turno-v117.sql.test.mjs kitsune-v117.ui.test.mjs turno-v117.ui.test.mjs",
-    "test:fadas": "node exportar-fada-v118.mjs && node --test fada-v118.catalogo.test.mjs fada-v118.sql.test.mjs fada-v118.ui.test.mjs"
+    "test:fadas": "node exportar-fada-v118.mjs && node --test fada-v118.catalogo.test.mjs fada-v118.sql.test.mjs fada-v118.ui.test.mjs",
+    "test:fada-facilitado": "node exportar-fada-v119.mjs && node --test fada-v119.sql.test.mjs fada-v119.ui.test.mjs"
   }
 }
