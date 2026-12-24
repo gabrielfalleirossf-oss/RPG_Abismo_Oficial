@@ -34,6 +34,7 @@
     const resTotal=Math.max(0,numero(p.resistencia)+numero(origem.atributos?.resistencia)+numero(racial.atributos?.resistencia));
     const recursoVida=q('#vida-ficha')?.closest('.recurso');if(recursoVida){let info=recursoVida.querySelector('.resistencia-vida-v110');if(!info){info=document.createElement('small');info.className='resistencia-vida-v110';recursoVida.append(info)}info.textContent=`Vida máxima: 15 + (5 × ${resTotal} RES)`+(p.vida_max!==15+5*resTotal?' · confira o SQL V110':'');}
     document.querySelectorAll("#lista-pericias .pericia:not(.cabeca)").forEach(linha => {
+      if (linha.dataset.ataqueKaguneV116) return; // Ataque racial nativo, sem bônus/treino de perícia comum.
       const nome = linha.dataset.pericia || linha.children[0]?.textContent.trim();
       const base = Object.prototype.hasOwnProperty.call(p.bonus_pericias || {}, nome) ? numero(p.bonus_pericias[nome]) : numero(origem.pericias?.[nome]);
       const bonus = base + numero(racial.pericias?.[nome]), el = linha.children[2];

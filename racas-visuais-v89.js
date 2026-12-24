@@ -59,13 +59,13 @@
       url: arquivo(`ghoul/passivas/${habilidade.chave_racial}-v93.webp`),
       alt: `${passiva.nome} — passiva racial Ghoul`
     };
-    if (habilidade.chave_racial !== "controle-kagune") return null;
+    if (!["controle-kagune", "ataque-kagune"].includes(habilidade.chave_racial)) return null;
     const etapa = Number(personagem.etapa_raca);
     const quantidade = Math.min(4, Math.max(1, (Number.isFinite(etapa) ? Math.trunc(etapa) : 0) + 1));
     return {
       quantidade,
       url: arquivo(`ghoul/expor-kagune/expor-kagune-${quantidade}.webp`),
-      alt: `Expor Kagune — ${quantidade === 1 ? "1 kagune exposta" : `${quantidade} kagunes expostas`}`
+      alt: `${habilidade.chave_racial === "ataque-kagune" ? "Ataque de Kagune" : "Expor Kagune"} — ${quantidade === 1 ? "1 kagune exposta" : `${quantidade} kagunes expostas`}`
     };
   }
 
