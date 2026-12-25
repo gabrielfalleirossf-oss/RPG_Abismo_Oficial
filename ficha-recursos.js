@@ -10,6 +10,7 @@ window.RPG_CARREGAR_UCHIHA_V98=async function(){
 window.iniciarRecursosFicha=async function(){
   const auth=window.RPG_AUTH,id=new URLSearchParams(location.search).get("id"),rpg=document.body.dataset.rpg,ehMestre=auth?.perfil==="mestre";
   try{await window.RPG_CARREGAR_UCHIHA_V98()}catch(e){const msg=document.querySelector('#mensagem');if(msg)msg.textContent='As artes e o menu Uchiha não carregaram. Confira os arquivos V98 e atualize a página. '+e.message;console.warn(e.message)}
+  if(rpg==='abismo')try{if(!window.RPG_UCHIHA_BONUS_V122)await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=new URL('uchiha-bonus-v122.js?v=122',window.RPG_RECURSOS_ORIGEM_V98).href;s.onload=resolve;s.onerror=()=>reject(Error('Não foi possível carregar a correção de bônus do Sharingan.'));document.head.append(s)});if(!document.querySelector('link[href*="uchiha-bonus-v122.css"]')){const l=document.createElement('link');l.rel='stylesheet';l.href=new URL('uchiha-bonus-v122.css?v=122',window.RPG_RECURSOS_ORIGEM_V98).href;document.head.append(l)}}catch(e){console.warn(e.message)}
   if(rpg==='abismo')try{
     if(!document.querySelector('link[href*="vampiro-habilidades-v106.css"]')){const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('vampiro-habilidades-v106.css?v=109',window.RPG_RECURSOS_ORIGEM_V98).href;document.head.append(css)}
     for(const [global,arquivo] of [['RPG_VAMPIRO_CATALOGO_V106','vampiro-catalogo-v106.js'],['RPG_VAMPIRO','vampiro-habilidades-v106.js']])if(!window[global])await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=new URL(arquivo+'?v=109',window.RPG_RECURSOS_ORIGEM_V98).href;s.onload=()=>window[global]?resolve():reject(Error('O módulo Vampiro não iniciou.'));s.onerror=()=>reject(Error('Não foi possível carregar '+arquivo));document.head.appendChild(s)});
@@ -39,6 +40,7 @@ window.iniciarRecursosFicha=async function(){
   painelDesc.id="painel-descricao";painelDesc.classList.add("painel-recurso-ficha");
   let {data:personagem}=await auth.cliente.from("personagens").select("*").eq("id",id).eq("rpg",rpg).maybeSingle();
   if(!personagem)return;
+  window.RPG_UCHIHA_BONUS_V122?.registrar(personagem,auth);
   window.RPG_FICHA_ESTADO?.iniciar(personagem,auth);
   window.RPG_VISUAIS_RACIAIS?.aplicar(personagem);
   if(!ehMestre)painelDesc.innerHTML=montarDescricao(personagem);else painelDesc.innerHTML=montarDescricaoMestreDireta(personagem);

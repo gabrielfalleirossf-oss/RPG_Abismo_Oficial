@@ -1,0 +1,141 @@
+{
+  "versao": 122,
+  "base": "Arquivos Abismo-Elfos-V121 sobre 3a90e15",
+  "arquivos": [
+    {
+      "arquivo": "README-SHARINGAN-V122.md",
+      "bytes": 3568,
+      "sha256": "dc4945d78eb68cc618442821298c0f0620f302cc355e841e1eb6df555622bc44"
+    },
+    {
+      "arquivo": "ficha-recursos.js",
+      "bytes": 60749,
+      "sha256": "86a1f8dea0b273089874e9f22ac29d2a5ba96e9ee4346230d13360f6bac276f1"
+    },
+    {
+      "arquivo": "personagem.js",
+      "bytes": 22758,
+      "sha256": "c926c5083d83dc4e976b5937b9ed8e3fea6cfc9410dc7e7cfd08eb5df5feefba"
+    },
+    {
+      "arquivo": "mestre-ficha-completa.js",
+      "bytes": 10367,
+      "sha256": "052556142acaeaceba39519538e321a777daf52fe77ae67e1d9abea0dd37836d"
+    },
+    {
+      "arquivo": "progressao-racial-v62.js",
+      "bytes": 14317,
+      "sha256": "e13b3167c8068eb2ba0b19541045a96912924c3c50c8ac1bfca811f3776c3785"
+    },
+    {
+      "arquivo": "uchiha-bonus-v122.js",
+      "bytes": 4030,
+      "sha256": "28dd87fbd5ea7e7e41b7f1f736409875f2380afbf77e39065c448fb4961fffcd"
+    },
+    {
+      "arquivo": "uchiha-bonus-v122.css",
+      "bytes": 271,
+      "sha256": "63c5a306ca0935978edd0155d58f1799489f09e99fca9ae0c5abfa23d65f0a8c"
+    },
+    {
+      "arquivo": "database/UCHIHA-BONUS-SHARINGAN-V122.sql",
+      "bytes": 10042,
+      "sha256": "de5c45457b8a06aa7789b54545a474ade8fdf2475addd7fbaf40546c9232d344"
+    },
+    {
+      "arquivo": "tests/uchiha-v122.sql.test.mjs",
+      "bytes": 10489,
+      "sha256": "c2b0978ede2c19cdb5dc467a01e217b28dfe26d5abbf5c0e5ef9d5c0053f234b"
+    },
+    {
+      "arquivo": "tests/uchiha-v122.ui.test.mjs",
+      "bytes": 7185,
+      "sha256": "f9c97626a5cbd11e67ed97f8b479c0d33ea4715c4aee458152633bd18f72a0b8"
+    },
+    {
+      "arquivo": "tests/empacotar-sharingan-v122.mjs",
+      "bytes": 2281,
+      "sha256": "7f8cfcbeffaae4e0f16d0c2a262a2143281fbbf870b930ba03948dff813a4314"
+    },
+    {
+      "arquivo": "tests/package.json",
+      "bytes": 2844,
+      "sha256": "600b1b3f21afe0686c383860a8fb0efcad26a634679da9697e184330ea4f1138"
+    },
+    {
+      "arquivo": "tests/RESULTADO-SHARINGAN-V122.md",
+      "bytes": 2276,
+      "sha256": "291714439f7f861e14ae70922fccbae150763bb96007b41c1ac1661e5d454368"
+    },
+    {
+      "arquivo": "tests/favicon-v91.test.cjs",
+      "bytes": 2279,
+      "sha256": "ad375e04697edf6a280875bb54bffa120f9fd4a1001b328300de3e37b0128aa2"
+    },
+    {
+      "arquivo": "tests/origens-v102.ui.test.mjs",
+      "bytes": 9715,
+      "sha256": "d331c0fbb2153c07096c1c5542b0f702d9991c1dc9971a46e75274ce395a48d0"
+    },
+    {
+      "arquivo": "tests/racas-visuais-v89.test.cjs",
+      "bytes": 6663,
+      "sha256": "516357a5e410d54714c49d195dac142ab85fd73bf43216cbd313f6d28688e644"
+    },
+    {
+      "arquivo": "tests/reset-v108.ui.test.mjs",
+      "bytes": 8145,
+      "sha256": "aaee7d828121738405f3045a86f969cc28722d53e81f2d4502f66b323c56336a"
+    },
+    {
+      "arquivo": "tests/uchiha-v98.ui.test.mjs",
+      "bytes": 21920,
+      "sha256": "b537d3c46a6645c814701b29c400f958f5088e94ef4f1d92de68d37a7495e59f"
+    },
+    {
+      "arquivo": "tests/kitsune-v117.sql.test.mjs",
+      "bytes": 15302,
+      "sha256": "dc963ec41a47c1e09a9da6b202dcf9f5559e121b0831ccb9d176b45e25f79951"
+    },
+    {
+      "arquivo": "rpg/jogadores/ficha/index.html",
+      "bytes": 7042,
+      "sha256": "42fe5b2cfc9b4bb1c486024f0d1f1588500555dbcf6a1f63856961e45256c7e0"
+    },
+    {
+      "arquivo": "rpg/jogadores/personagem/index.html",
+      "bytes": 2914,
+      "sha256": "c7c1cf765bd2efa77b5cfb664f8121145286a38a8f411c2b632970cd16b3b59a"
+    },
+    {
+      "arquivo": "rpg/jogadores/personagens/index.html",
+      "bytes": 1483,
+      "sha256": "ca5fb377155336742d3e5112a7d8d2672bc7b1cfa2d3130dfff51c0023b9e039"
+    },
+    {
+      "arquivo": "rpg/mestre/ficha/index.html",
+      "bytes": 9345,
+      "sha256": "ef72cba39448d2f5e34e854a9a84bf4e74d0339d0c1173a801bbbfbed74aacb3"
+    },
+    {
+      "arquivo": "marvel/jogadores/ficha/index.html",
+      "bytes": 5126,
+      "sha256": "31e2dcd90c3d00a6e7ea0f18b1a5f0c25af0e596d1384215ddbbbcb232fca0e8"
+    },
+    {
+      "arquivo": "marvel/jogadores/personagem/index.html",
+      "bytes": 2612,
+      "sha256": "2f97f70e93216c57d3013f40b544b7403109416a7eed0f65eb9b1429627b0156"
+    },
+    {
+      "arquivo": "marvel/jogadores/personagens/index.html",
+      "bytes": 1181,
+      "sha256": "9678726fe64fa9530fcb101a5044aae4dec4524dfaec0d5a0f6769e62059f7eb"
+    },
+    {
+      "arquivo": "marvel/mestre/ficha/index.html",
+      "bytes": 7342,
+      "sha256": "84638ea9919c4b38aceb1d1aa1d866daab6f4433e5608fd973857408b2bd5308"
+    }
+  ]
+}
