@@ -1,0 +1,206 @@
+{
+  "versao": 121,
+  "base": "3a90e15c849efa292f1d6265667852f79d2886e6",
+  "arquivos": [
+    {
+      "arquivo": "README-ELFO-V121.md",
+      "bytes": 7761,
+      "sha256": "b11b9da533a120352eed201972d5cf1f7bf7fa315b2f030b905233585dac9d5c"
+    },
+    {
+      "arquivo": "assets/elfo/atlas-1-v121.png",
+      "bytes": 3460941,
+      "sha256": "7225600f6a78ec2d94b4c3a55efa712e6153272ea566fd69d7e6f798cb95d672"
+    },
+    {
+      "arquivo": "assets/elfo/atlas-2-v121.png",
+      "bytes": 3599889,
+      "sha256": "eaadd0589543186d434dbcb465dad29da1c108e7be19179d22fbef42c8345d23"
+    },
+    {
+      "arquivo": "assets/elfo/atlas-3-v121.png",
+      "bytes": 3588660,
+      "sha256": "44c7e2b00d74bcfe06e7bd7c562d6d249debfdf7d886e64856af9c2171f16878"
+    },
+    {
+      "arquivo": "assets/elfo/atlas-4-v121.png",
+      "bytes": 3544222,
+      "sha256": "a7b3cfd75da3801b8001676e2f7a1549e496bedfad0806c248b15d0b18eeb47f"
+    },
+    {
+      "arquivo": "database/ELFO-COMBATE-V121.sql",
+      "bytes": 34141,
+      "sha256": "50fa384f12dd4be10952468125884187c245e33a91d40bab98b6359639680c20"
+    },
+    {
+      "arquivo": "database/ELFO-INTEGRACAO-V121.sql",
+      "bytes": 17634,
+      "sha256": "ef8e297600aef2d1c1f39d647ae121e5d64bac85725980453f369fbabaea9681"
+    },
+    {
+      "arquivo": "database/ELFO-V121.sql",
+      "bytes": 18999,
+      "sha256": "828e5382bd7e08a9fe6494affe7c5453fadd18ec1280b803544f66f038860770"
+    },
+    {
+      "arquivo": "database/INSTALAR-ELFOS-V121.sql",
+      "bytes": 86532,
+      "sha256": "a1319d3f95559e8488ac599681f657bc59c6945fca8cdeabef512fd90893b77c"
+    },
+    {
+      "arquivo": "elfo-campo-v121.js",
+      "bytes": 5707,
+      "sha256": "6430bb7985e2bcb36c289a2024f263a9a31c31d7cb3512e16a3b13c36bfa0742"
+    },
+    {
+      "arquivo": "elfo-catalogo-v121.js",
+      "bytes": 12158,
+      "sha256": "f0703fdc4dedc37013f3a6b4bbfb309e299327d1f56b3b5a50076fedcd205674"
+    },
+    {
+      "arquivo": "elfo-habilidades-v121.js",
+      "bytes": 14816,
+      "sha256": "b4ec0c992c01a6fcd55abed60f11c0e1b69087ca48052f6dbdd2e5434b8ca8de"
+    },
+    {
+      "arquivo": "elfo-v121.css",
+      "bytes": 2629,
+      "sha256": "29295535e6d22969ef926f5c8d02a506c7bc2b529d0600e62b78d0815de3756c"
+    },
+    {
+      "arquivo": "ficha-recursos.js",
+      "bytes": 60069,
+      "sha256": "6ca058b36f5ab81e55a168b12bff94bb2309338f719cdf319bfb77690184c3cf"
+    },
+    {
+      "arquivo": "marvel/jogadores/ficha/index.html",
+      "bytes": 5126,
+      "sha256": "7f577cfd522e5afd6ebb872a40a5db663b789ef3fdcf323394230d9dae0b1268"
+    },
+    {
+      "arquivo": "marvel/jogadores/personagem/index.html",
+      "bytes": 2612,
+      "sha256": "c45b8a9f6ab6975176a7c9366cb669a530c57284d7462ef5a08e7a39218f3639"
+    },
+    {
+      "arquivo": "marvel/jogadores/personagens/index.html",
+      "bytes": 1181,
+      "sha256": "6f70b9195fc982aa5f9403fd3d22d7e8aa9b067b4e9e2ed6d5315015f25201a0"
+    },
+    {
+      "arquivo": "marvel/mestre/ficha/index.html",
+      "bytes": 7342,
+      "sha256": "621989c78f9885897b8ac43fd03f9b3fc1fd620f7f702cc40805ed2474d770c2"
+    },
+    {
+      "arquivo": "marvel/mestre/npc/ficha/index.html",
+      "bytes": 1715,
+      "sha256": "2a5e8f6ffe039cb1aa7824fb5f7f73a692edec49c2eb92234e9e5dcd7a777b28"
+    },
+    {
+      "arquivo": "mestre-ficha-completa.js",
+      "bytes": 10367,
+      "sha256": "5630bd0b082bbe1a99339db383f91945236df3e87f09c97b15bb6062db226fd5"
+    },
+    {
+      "arquivo": "personagem.js",
+      "bytes": 22758,
+      "sha256": "5c19e66f4cb5918d82e3d21279e21e705a586888db4c74ad7aab46e1fc2d809d"
+    },
+    {
+      "arquivo": "racas-visuais-v89.js",
+      "bytes": 3810,
+      "sha256": "59681b2a4f048f039653fc2b328a9d92e79d1d2304766eea96206ea64adcdcbf"
+    },
+    {
+      "arquivo": "rpg/jogadores/ficha/index.html",
+      "bytes": 7042,
+      "sha256": "3744a0101ad2c6e9ed8db6c905d92657c2e02500178fbd0aece561f2d9e5c536"
+    },
+    {
+      "arquivo": "rpg/jogadores/personagem/index.html",
+      "bytes": 2914,
+      "sha256": "4c74175daeda559517aee2472fded865df041bef38c2d4e46e56687dca8008dc"
+    },
+    {
+      "arquivo": "rpg/jogadores/personagens/index.html",
+      "bytes": 1483,
+      "sha256": "c9c6c81876a72ebb6dbd1ba87482108916978904ecec9ca6643ebec4c4d2c921"
+    },
+    {
+      "arquivo": "rpg/mestre/ficha/index.html",
+      "bytes": 9345,
+      "sha256": "c52603d66ea0fc365b740c5b10bd9fbc19ffbac2bf0e2daa7777326c8b830718"
+    },
+    {
+      "arquivo": "rpg/mestre/npc/ficha/index.html",
+      "bytes": 2316,
+      "sha256": "3c914bec9418a249e2938182d120eee695419df6702ea3b185f5e041fed5d179"
+    },
+    {
+      "arquivo": "tests/RESULTADO-ELFO-V121.md",
+      "bytes": 2877,
+      "sha256": "5a2ce46a99185368af4ac90e0fda49af3c74d74b40daa6277d9e4d93fde214ae"
+    },
+    {
+      "arquivo": "tests/elfo-v121.sql.test.mjs",
+      "bytes": 19074,
+      "sha256": "76ccf4a8a62b30b9139eb0464bef4b853b84b37d308e9e60330c1d3c2b7ddf74"
+    },
+    {
+      "arquivo": "tests/elfo-v121.ui.test.mjs",
+      "bytes": 9851,
+      "sha256": "0a8c23d7d27bfd49b6d37d451b8cbbc9ff92bf2cc910a652696e093073e3f9c6"
+    },
+    {
+      "arquivo": "tests/empacotar-elfo-v121.mjs",
+      "bytes": 2216,
+      "sha256": "ec44c569ab3306cfa1635a7580d618072abc83205ecdb37317d242c46eac50c0"
+    },
+    {
+      "arquivo": "tests/exportar-elfo-v121.mjs",
+      "bytes": 1622,
+      "sha256": "3b5da98b90a292ce4692d6dc96f882fd71d30676184f82d7e0bd8df1846871bf"
+    },
+    {
+      "arquivo": "tests/favicon-v91.test.cjs",
+      "bytes": 2279,
+      "sha256": "5cfc35b180331b578a744a1fa3b02c58ff83f47e631ccd8dfdfe6cd0292cc678"
+    },
+    {
+      "arquivo": "tests/origens-v102.ui.test.mjs",
+      "bytes": 9715,
+      "sha256": "a233272a1a08e43774bae8861a0b1e8d9e4054c0270f4e0fe3317ed3eaa67edf"
+    },
+    {
+      "arquivo": "tests/package.json",
+      "bytes": 2688,
+      "sha256": "b11366e018181e657a26250cb59e83e468bb586a304ed6212d37b89275897e0f"
+    },
+    {
+      "arquivo": "tests/racas-visuais-v89.test.cjs",
+      "bytes": 6663,
+      "sha256": "29576f7728b8e4b06f97d03af63665736e8c88a876bc33e30c589ab7a759af68"
+    },
+    {
+      "arquivo": "tests/reset-v108.ui.test.mjs",
+      "bytes": 8145,
+      "sha256": "3ce5990ff46c9cbccb75890f8883cd4de01a4e3c2a9c8abb2e07c266244b2a21"
+    },
+    {
+      "arquivo": "tests/turno-v117.ui.test.mjs",
+      "bytes": 5356,
+      "sha256": "3ad3041362535b2cb15764b102d9a15b4cebe6772939119c438e13f96e188f7b"
+    },
+    {
+      "arquivo": "tests/uchiha-v98.ui.test.mjs",
+      "bytes": 21920,
+      "sha256": "8155c7de80869e2d7d146f6ae2f948925b4d7d8e779884442e96fd0c580bffc7"
+    },
+    {
+      "arquivo": "turno-confronto-v117.js",
+      "bytes": 7549,
+      "sha256": "d34cb200b02233385bc76cb88263fd18b55f6f37e43df4d2469857b8b3cadd66"
+    }
+  ]
+}

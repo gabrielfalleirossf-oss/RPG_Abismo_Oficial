@@ -1,0 +1,13 @@
+import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import{execFileSync}from'node:child_process';
+const root=path.resolve(new URL('../',import.meta.url).pathname),out=path.resolve(root,'../entregas-elfo-v121');
+const zip=path.join(out,'Abismo-Elfos-V121.zip'),sql=path.join(out,'Abismo-Instalar-Elfos-V121.sql');
+if(fs.existsSync(zip)||fs.existsSync(sql))throw Error('Não sobrescrever uma entrega já salva.');
+const files=new Set(execFileSync('git',['diff','--name-only'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean));
+for(const f of ['README-ELFO-V121.md','elfo-campo-v121.js','elfo-catalogo-v121.js','elfo-habilidades-v121.js','elfo-v121.css','database/ELFO-V121.sql','database/ELFO-COMBATE-V121.sql','database/ELFO-INTEGRACAO-V121.sql','database/INSTALAR-ELFOS-V121.sql','tests/exportar-elfo-v121.mjs','tests/empacotar-elfo-v121.mjs','tests/elfo-v121.sql.test.mjs','tests/elfo-v121.ui.test.mjs','tests/RESULTADO-ELFO-V121.md'])files.add(f);
+for(const f of fs.readdirSync(path.join(root,'assets/elfo')))files.add('assets/elfo/'+f);
+const entries=[...files].sort();for(const f of entries)if(f.includes('node_modules')||f.includes('..')||!fs.statSync(path.join(root,f)).isFile())throw Error('Arquivo inválido: '+f);
+const manifest={versao:121,base:'3a90e15c849efa292f1d6265667852f79d2886e6',arquivos:entries.map(f=>({arquivo:f,bytes:fs.statSync(path.join(root,f)).size,sha256:crypto.createHash('sha256').update(fs.readFileSync(path.join(root,f))).digest('hex')}))};
+fs.writeFileSync(path.join(root,'MANIFESTO-ELFO-V121.json'),JSON.stringify(manifest,null,2)+'\n');entries.push('MANIFESTO-ELFO-V121.json');
+fs.mkdirSync(out,{recursive:true});fs.copyFileSync(path.join(root,'database/INSTALAR-ELFOS-V121.sql'),sql);execFileSync('zip',['-q',zip,...entries],{cwd:root});execFileSync('zip',['-T',zip]);
+for(const f of entries)if(!execFileSync('unzip',['-p',zip,f],{maxBuffer:20*1024*1024}).equals(fs.readFileSync(path.join(root,f))))throw Error('Conteúdo divergente: '+f);
+console.log(JSON.stringify({zip,sql,arquivos:entries.length,zip_bytes:fs.statSync(zip).size,sql_bytes:fs.statSync(sql).size,integridade:'Todos os arquivos conferidos byte a byte.'},null,2));

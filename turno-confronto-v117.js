@@ -1,5 +1,10 @@
 (() => {
  'use strict';if(window.RPG_TURNO_V117)return;
+ if(document.body.dataset.rpg==='abismo'){
+  const base=document.currentScript?.src||new URL('../../../turno-confronto-v117.js',location.href).href;
+  if(!window.RPG_ELFO_CAMPO_V121&&!document.querySelector('script[src*="elfo-campo-v121.js"]')){const script=document.createElement('script');script.src=new URL('elfo-campo-v121.js?v=121',base).href;document.head.append(script)}
+  if(!document.querySelector('link[href*="elfo-v121.css"]')){const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('elfo-v121.css?v=121',base).href;document.head.append(css)}
+ }
  const id=new URLSearchParams(location.search).get('id'),tipo=document.body.classList.contains('npc-ficha')?'npc':'personagem';
  let auth,estado,erro='',ocupado=false,lendo=false,timer,interval,versao=0,pendente,ultimoEvento,mensagemAcao='';const bloqueados=new Map();
  const text=(el,t)=>{if(el&&el.textContent!==String(t))el.textContent=String(t)};
@@ -16,7 +21,7 @@
   text(aceitar,estado.paralisia_reacao?'Receber golpe · reação paralisada':'Resolver golpe · forma espiritual');text(painel.querySelector('[data-turno-mensagem-v117]'),mensagemAcao);
   text(painel.querySelector('small'),motivo||(estado.guardiao_pendente?'O Guardião age primeiro. Passar aqui encerra só a ação dele; a Fada mantém a sua.':estado.paralisia_acao?'Sua ação está paralisada. Passe a vez para continuar o confronto.':'Você pode abrir mão desta ação. Nenhum dado será rolado.'));
  }
- function motivoParalisia(){return estado?.confronto?.vez&&estado.paralisia_acao?'Ação paralisada: use Pular turno.':estado?.confronto?.fase==='defesa'&&estado.paralisia_reacao?'Reação paralisada: receba o golpe sem rolagem de defesa.':''}
+ function motivoParalisia(){if(estado?.elfo_flecha)return 'Aguarde as flechas do Elfo. O alvo responde por Esquiva no painel de Ressonância.';return estado?.confronto?.vez&&estado.paralisia_acao?'Ação paralisada: use Pular turno.':estado?.confronto?.fase==='defesa'&&estado.paralisia_reacao?'Reação paralisada: receba o golpe sem rolagem de defesa.':''}
  function decorarParalisia(){const motivo=motivoParalisia();if(!motivo){if(!bloqueados.size)return;for(const[b,antes]of bloqueados){b.disabled=antes.disabled;b.title=antes.title;b.closest('[data-chave-racial],.cartao-habilidade')?.querySelector('[data-paralisia-v117]')?.remove()}bloqueados.clear();for(const api of ['RPG_KITSUNE','RPG_VAMPIRO','RPG_UCHIHA','RPG_ATAQUE_KAGUNE_V114','RPG_AJUSTES_HABILIDADES_V104'])window[api]?.renderizar?.();return}
   for(const b of document.querySelectorAll('.pericia:not(.cabeca),.usar-habilidade')){if(!bloqueados.has(b))bloqueados.set(b,{disabled:b.disabled,title:b.title});b.disabled=true;b.title=motivo;const card=b.closest('[data-chave-racial],.cartao-habilidade');if(card){let info=card.querySelector('[data-paralisia-v117]');if(!info){info=document.createElement('small');info.dataset.paralisiaV117='1';info.setAttribute('role','status');b.before(info)}text(info,motivo)}}
  }

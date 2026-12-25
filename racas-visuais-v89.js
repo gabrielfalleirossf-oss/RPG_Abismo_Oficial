@@ -44,6 +44,7 @@
   }
 
   function arteHabilidade(habilidade, personagem) {
+    const elfo=window.RPG_ELFO?.arte(habilidade,personagem);if(elfo)return elfo;
     const fada=window.RPG_FADA?.arte(habilidade,personagem);if(fada)return fada;
     const kitsune=window.RPG_KITSUNE?.arte(habilidade,personagem);if(kitsune)return kitsune;
     const vampiro=window.RPG_VAMPIRO?.arte(habilidade,personagem);if(vampiro)return vampiro;
